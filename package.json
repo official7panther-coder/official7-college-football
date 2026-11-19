@@ -1,6 +1,6 @@
 {
   "name": "official7-big-board",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Official 7 — 2027 Big Board desktop app",
   "main": "main.js",
   "author": "Official 7",
@@ -29,6 +29,7 @@
       "main.js",
       "preload.js",
       "lib/**",
+      "data/**",
       "official7-college-football.html",
       "assets\\official7-logo.png",
       "assets\\official7-icon.ico",
@@ -61,7 +62,6 @@
     }
   },
   "dependencies": {
-    "cheerio": "^1.2.0",
     "electron-updater": "^6.8.11"
   }
 }

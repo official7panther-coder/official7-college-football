@@ -16,6 +16,5 @@ contextBridge.exposeInMainWorld("official7", {
   removeCfbdKey: () => ipcRenderer.invoke("official7:remove-cfbd-key"),
   getPlayerStats: (query) => ipcRenderer.invoke("official7:get-player-stats", query),
   getEspnPlayerGameLog: (query) => ipcRenderer.invoke("official7:get-espn-player-game-log", query),
-  searchPlayers: (query) => ipcRenderer.invoke("official7:search-players", query),
-  refreshTankathonRankings: (players) => ipcRenderer.invoke("official7:refresh-tankathon-rankings", players)
+  searchPlayers: (query) => ipcRenderer.invoke("official7:search-players", query)
 });

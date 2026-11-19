@@ -268,8 +268,7 @@ button{font-family:inherit;}
 .btn svg{width:14px;height:14px;}
 .spacer{flex:1;}
 .count-pill{font-size:11.5px;color:var(--muted-dim);font-family:'JetBrains Mono',monospace;}
-.tankathon-status{font-size:10px;line-height:1.35;color:var(--muted-dim);flex:1 1 190px;}
-.app-update-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.app-update-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto;}
 .app-version{font:10px 'JetBrains Mono',monospace;color:var(--muted-dim);white-space:nowrap;}
 .app-update-status{font-size:10px;line-height:1.35;color:var(--muted-dim);max-width:210px;}
 .app-update-status.error{color:var(--faller);}
@@ -808,6 +807,12 @@ select:focus{border-color:var(--chrome);}
 .watch-film-data-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin:12px 0;}
 .watch-film-data-panel{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;}
 .watch-film-data-panel h4{font-size:11px;color:var(--chrome-2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;}
+.imported-stats-heading{font-size:11px;color:var(--chrome-2);text-transform:uppercase;letter-spacing:.05em;margin:2px 0 8px;}
+.imported-stats-note{font-size:10px;color:var(--muted-dim);margin:0 0 12px;}
+.watch-film-stats-subhead{font-size:10px;color:var(--chrome-2);margin:12px 0 4px;}
+.watch-film-data-panel details>summary{cursor:pointer;color:var(--chrome-2);font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;margin-bottom:8px;}
+.watch-film-stat-filter-label{display:block;color:var(--muted);font-size:10px;margin:8px 0 4px;}
+#watch-film-stat-filter{width:100%;margin-bottom:8px;background:var(--panel-2);border:1px solid var(--line);color:var(--ice);padding:7px 9px;border-radius:8px;font-size:11px;}
 .watch-film-data-empty{font-size:11px;color:var(--muted);line-height:1.5;padding:8px 0;}
 .watch-film-game-entry{background:var(--panel-2);border:1px solid var(--line-soft);border-radius:9px;padding:9px 10px;margin:7px 0;}
 .watch-film-game-entry.active{border-color:var(--chrome);}
@@ -856,7 +861,7 @@ footer{text-align:center;padding:26px;color:var(--muted-dim);font-size:11.5px;}
   </div>
   <div class="hero-bottom">
     <h1 class="hero-title">My <em>Big Board</em></h1>
-    <p class="hero-sub">Your own ranking of the 2027 draft class — drag to reorder, break it into tiers, add film, and compare against Tankathon's reference board.</p>
+    <p class="hero-sub">Your own ranking of the 2027 draft class — drag to reorder, break it into tiers, add film, and compare against the imported workbook ranks.</p>
     <div class="hero-stats">
       <div class="hero-stat"><b id="stat-total">70</b><span>PROSPECTS</span></div>
       <div class="hero-stat"><b id="stat-risers">0</b><span>RISERS</span></div>
@@ -877,25 +882,23 @@ footer{text-align:center;padding:26px;color:var(--muted-dim);font-size:11.5px;}
   <div class="toolbar-row" style="margin-top:10px;">
     <button class="btn primary" id="btn-exit-home" style="display:none;">← Home</button>
     <div class="spacer"></div>
-    <span class="count-pill" id="showing-count"></span>
-  </div>
-  <div class="toolbar-row2" id="board-tools-row">
-    <button class="btn primary" id="btn-add-player">＋ Add prospect</button>
-    <button class="btn" id="btn-add-tier">＋ Add tier break</button>
-    <button class="btn ghost" id="btn-reset">↺ Reset to reference</button>
-    <button class="btn" id="tankathon-refresh-btn">↻ Refresh Tankathon ranks</button>
-    <span class="tankathon-status" id="tankathon-status" aria-live="polite">Reference ranks have not been refreshed from Tankathon.</span>
-    <div class="spacer"></div>
-    <button class="btn" id="btn-share">🔗 Copy share link</button>
-    <button class="btn" id="btn-export">⭳ Export</button>
-    <button class="btn" id="btn-import">⭱ Import</button>
-    <button class="btn" id="cfbd-settings-open">CFBD Settings</button>
     <div class="app-update-controls">
       <span class="app-version" id="app-version">Version unavailable</span>
       <span class="app-update-status" id="app-update-status" role="status" aria-live="polite"></span>
       <progress class="app-update-progress" id="app-update-progress" max="100" value="0" hidden></progress>
       <button class="btn" id="app-update-action">Update now</button>
     </div>
+    <span class="count-pill" id="showing-count"></span>
+  </div>
+  <div class="toolbar-row2" id="board-tools-row">
+    <button class="btn primary" id="btn-add-player">＋ Add prospect</button>
+    <button class="btn" id="btn-add-tier">＋ Add tier break</button>
+    <button class="btn ghost" id="btn-reset">↺ Reset to imported ranks</button>
+    <div class="spacer"></div>
+    <button class="btn" id="btn-share">🔗 Copy share link</button>
+    <button class="btn" id="btn-export">⭳ Export</button>
+    <button class="btn" id="btn-import">⭱ Import</button>
+    <button class="btn" id="cfbd-settings-open">CFBD Settings</button>
     <input type="file" id="file-import" accept="application/json" style="display:none;">
   </div>
 </div>
@@ -914,7 +917,7 @@ footer{text-align:center;padding:26px;color:var(--muted-dim);font-size:11.5px;}
       <div class="nav-card" data-goto="board">
         <span class="nav-eyebrow">Live Rankings</span>
         <h3>Big Board</h3>
-        <p>Your personal ranking — drag to reorder, break it into tiers, and compare with Tankathon's reference board.</p>
+        <p>Your personal ranking — drag to reorder, break it into tiers, and compare with the imported workbook ranks.</p>
         <span class="nav-cta">Open the board →</span>
       </div>
       <div class="nav-card" data-goto="watch-film">
@@ -1076,9 +1079,15 @@ footer{text-align:center;padding:26px;color:var(--muted-dim);font-size:11.5px;}
             <div id="watch-film-season-stats"><div class="watch-film-data-empty">Select a player to load available season stats.</div></div>
           </section>
           <section class="watch-film-data-panel">
-            <h4>2026 game log · select a game to filter film</h4>
-            <div class="cfbd-status" id="watch-film-game-log-status">ESPN game logs load without a CFBD API key when an exact roster match is available.</div>
-            <div id="watch-film-game-log"><div class="watch-film-data-empty">Select a player to load the game log.</div></div>
+            <details id="watch-film-game-log-details" open>
+              <summary>2026 game log · select a game to filter film</summary>
+              <div class="cfbd-status" id="watch-film-game-log-status">ESPN game logs load without a CFBD API key when an exact roster match is available.</div>
+              <label class="watch-film-stat-filter-label" for="watch-film-stat-filter">Per-game stat</label>
+              <select id="watch-film-stat-filter" aria-label="Filter game log by stat">
+                <option value="all">All available stats</option>
+              </select>
+              <div id="watch-film-game-log"><div class="watch-film-data-empty">Select a player to load the game log.</div></div>
+            </details>
           </section>
         </div>
         <div class="video-box" id="video-box">
@@ -1141,10 +1150,12 @@ footer{text-align:center;padding:26px;color:var(--muted-dim);font-size:11.5px;}
       <div class="mpane active" id="mpane-overview">
         <div class="rank-compare">
           <div class="rc-item"><b id="ov-current">1</b><span>Your Rank</span></div>
-          <div class="rc-item"><b id="ov-consensus">1</b><span id="ov-reference-label">Reference rank</span></div>
+          <div class="rc-item"><b id="ov-consensus">1</b><span id="ov-reference-label">Imported rank</span></div>
           <div class="rc-item"><b id="ov-delta">—</b><span>Movement</span></div>
         </div>
+        <h4 class="imported-stats-heading">Imported season totals</h4>
         <div class="stat-grid" id="ov-stats"></div>
+        <div class="imported-stats-note" id="ov-stats-note"></div>
         <div class="cfbd-section">
           <div class="cfbd-head">
             <h4>College football stats</h4>
@@ -1203,10 +1214,12 @@ footer{text-align:center;padding:26px;color:var(--muted-dim);font-size:11.5px;}
 
 <div class="toast" id="toast"></div>
 
+<script src="data/official7-board-2027.js"></script>
 <script>
-const PLAYERS = [{"id": "p1", "consensusRank": 1, "name": "Jeremiah Smith", "pos": "WR", "school": "Ohio State", "height": "6'4\"", "weight": 222, "stats": {"REC": 8, "REC YDS": 151, "TD": 2, "YDS/CATCH": 18.9, "REC YDS/G": 151.0, "FORTY": 4.32, "NFLDB RTG": 95.3}, "videoUrl": null, "notes": [], "photo": "https://www.nfldraftbuzz.com/Content/PlayerHeadShotsSmall/Jeremiah-Smith-WR-OhioState.png"}, {"id": "p2", "consensusRank": 2, "name": "Arch Manning", "pos": "QB", "school": "Texas", "height": "6'4\"", "weight": 222, "stats": {"PASS YDS": 305, "TD": 4, "INT": 1, "RATING": 210.4, "PASS YDS/G": 305.0, "FORTY": 4.62, "NFLDB RTG": 91.3}, "videoUrl": null, "notes": [], "photo": "https://www.nfldraftbuzz.com/Content/PlayerHeadShotsSmall/Arch-Manning-QB-Texas.png"}, {"id": "p3", "consensusRank": 3, "name": "Colin Simmons", "pos": "EDGE", "school": "Texas", "height": "6'3\"", "weight": 246, "stats": {"TACKLES": 1, "SACKS": 0.0, "FF": 0, "TKL/G": 1.0}, "videoUrl": null, "notes": [], "photo": "https://www.nfldraftbuzz.com/Content/PlayerHeadShotsSmall/Colin-Simmons-LB-Texas.png"}, {"id": "p4", "consensusRank": 4, "name": "Dante Moore", "pos": "QB", "school": "Oregon", "height": "6'3\"", "weight": 220, "stats": {"PASS YDS": 378, "TD": 3, "INT": 0, "RATING": 188.2, "PASS YDS/G": 378.0, "FORTY": 4.9, "NFLDB RTG": 91.5}, "videoUrl": null, "notes": [], "photo": "https://www.nfldraftbuzz.com/Content/PlayerHeadShotsSmall/Dante-Moore-QB-UCLA.png"}, {"id": "p5", "consensusRank": 5, "name": "Leonard Moore", "pos": "CB", "school": "Notre Dame", "height": "6'2\"", "weight": 197, "stats": {"TACKLES": 5, "PASS DEF": 1, "INT": 0, "TKL/G": 5.0}, "videoUrl": null, "notes": [], "photo": "https://www.nfldraftbuzz.com/Content/PlayerHeadShotsSmall/Leonard-Moore-CB-NotreDame.png"}, {"id": "p6", "consensusRank": 6, "name": "Dylan Stewart", "pos": "EDGE", "school": "South Carolina", "height": "6'5\"", "weight": 250, "stats": {"TACKLES": 33, "SACKS": 4.5, "FF": 3, "TKL/G": 3.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p7", "consensusRank": 7, "name": "Cam Coleman", "pos": "WR", "school": "Texas", "height": "6'3\"", "weight": 204, "stats": {"REC": 3, "REC YDS": 70, "TD": 2, "YDS/CATCH": 23.3, "REC YDS/G": 70.0, "FORTY": 4.42, "NFLDB RTG": 88.1}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p8", "consensusRank": 8, "name": "Trevor Goosby", "pos": "OT", "school": "Texas", "height": "6'7\"", "weight": 325, "stats": {"GAMES": 1, "GP": 1, "FORTY": 4.8, "NFLDB RTG": 87.6}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p9", "consensusRank": 9, "name": "Jordan Seaton", "pos": "OT", "school": "LSU", "height": "6'5\"", "weight": 307, "stats": {"GAMES": 1, "GP": 1, "FORTY": 5.0, "NFLDB RTG": 87.1}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p10", "consensusRank": 10, "name": "CJ Carr", "pos": "QB", "school": "Notre Dame", "height": "6'2\"", "weight": 215, "stats": {"PASS YDS": 239, "TD": 2, "INT": 0, "RATING": 157.5, "PASS YDS/G": 239.0, "FORTY": 4.7, "NFLDB RTG": 87.1}, "videoUrl": null, "notes": [], "photo": "https://www.nfldraftbuzz.com/Content/PlayerHeadShotsSmall/CJ-Carr-QB-NotreDame.png"}, {"id": "p11", "consensusRank": 11, "name": "David Stone", "pos": "DL", "school": "Oklahoma", "height": "6'3\"", "weight": 315, "stats": {"TACKLES": 2, "SACKS": 0.0, "TKL/G": 2.0}, "videoUrl": null, "notes": [], "photo": "https://www.nfldraftbuzz.com/Content/PlayerHeadShotsSmall/David-Stone-DL-Oklahoma.png"}, {"id": "p12", "consensusRank": 12, "name": "Ellis Robinson IV", "pos": "CB", "school": "Georgia", "height": "6'0\"", "weight": 180, "stats": {"TACKLES": 0, "PASS DEF": 0, "TKL/G": 0.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p13", "consensusRank": 13, "name": "KJ Bolden", "pos": "S", "school": "Georgia", "height": "6'0\"", "weight": 195, "stats": {"TACKLES": 1, "PASS DEF": 0, "TKL/G": 1.0}, "videoUrl": null, "notes": [], "photo": "https://www.nfldraftbuzz.com/Content/PlayerHeadShotsSmall/KJ-Bolden-S-Georgia.png"}, {"id": "p14", "consensusRank": 14, "name": "Julian Sayin", "pos": "QB", "school": "Ohio State", "height": "6'1\"", "weight": 214, "stats": {"PASS YDS": 320, "TD": 3, "INT": 0, "RATING": 231.1, "PASS YDS/G": 320.0, "FORTY": 4.7, "NFLDB RTG": 88.9}, "videoUrl": null, "notes": [], "photo": "https://www.nfldraftbuzz.com/Content/PlayerHeadShotsSmall/Julian-Sayin-QB-OhioState.png"}, {"id": "p15", "consensusRank": 15, "name": "Jamari Johnson", "pos": "TE", "school": "Oregon", "height": "6'5\"", "weight": 255, "stats": {"REC": 4, "REC YDS": 57, "TD": 1, "YDS/CATCH": 14.3, "REC YDS/G": 57.0, "FORTY": 4.74, "NFLDB RTG": 86.8}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p16", "consensusRank": 16, "name": "A'Mauri Washington", "pos": "DL", "school": "Oregon", "height": "6'3\"", "weight": 325, "stats": {"TACKLES": 1, "SACKS": 0.0, "TKL/G": 1.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p17", "consensusRank": 17, "name": "Will Echoles", "pos": "DL", "school": "Ole Miss", "height": "6'3\"", "weight": 315, "stats": {"TACKLES": 2, "SACKS": 0.0, "TKL/G": 2.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p18", "consensusRank": 18, "name": "Charlie Becker", "pos": "WR", "school": "Indiana", "height": "6'4\"", "weight": 207, "stats": {"REC": 4, "REC YDS": 64, "TD": 2, "YDS/CATCH": 16.0, "REC YDS/G": 64.0, "FORTY": 4.48, "NFLDB RTG": 86.7}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p19", "consensusRank": 19, "name": "Trey'Dez Green", "pos": "TE", "school": "LSU", "height": "6'7\"", "weight": 237, "stats": {"REC": 4, "REC YDS": 58, "TD": 0, "YDS/CATCH": 14.5, "REC YDS/G": 58.0, "FORTY": 4.65, "NFLDB RTG": 87.3}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p20", "consensusRank": 20, "name": "Ahmad Hardy", "pos": "RB", "school": "Missouri", "height": "5'10\"", "weight": 210, "stats": {"RUSH YDS": 1649, "TD": 16, "AVG": 6.4, "REC YDS": 22, "RUSH YDS/G": 126.8, "FORTY": 4.59, "NFLDB RTG": 87.1}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p21", "consensusRank": 21, "name": "Ryan Coleman-Williams", "pos": "WR", "school": "Alabama", "height": "6'0\"", "weight": 182, "stats": {"REC": 5, "REC YDS": 130, "TD": 0, "YDS/CATCH": 26.0, "REC YDS/G": 130.0, "FORTY": 4.28, "NFLDB RTG": 86.4}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p22", "consensusRank": 22, "name": "Darian Mensah", "pos": "QB", "school": "Miami", "height": "6'3\"", "weight": 205, "stats": {"PASS YDS": 401, "TD": 5, "INT": 0, "RATING": 257.3, "PASS YDS/G": 401.0, "FORTY": 4.75, "NFLDB RTG": 86.5}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p23", "consensusRank": 23, "name": "Tae Johnson", "pos": "S", "school": "Notre Dame", "height": "6'2\"", "weight": 200, "stats": {"TACKLES": 1, "PASS DEF": 1, "TKL/G": 1.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p24", "consensusRank": 24, "name": "Kewan Lacy", "pos": "RB", "school": "Ole Miss", "height": "5'11\"", "weight": 205, "stats": {"RUSH YDS": 61, "TD": 1, "AVG": 3.6, "REC YDS": 19, "RUSH YDS/G": 61.0, "FORTY": 4.48, "NFLDB RTG": 86.6}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p25", "consensusRank": 25, "name": "Justin Scott", "pos": "DL", "school": "Miami", "height": "6'4\"", "weight": 303, "stats": {"TACKLES": 1, "SACKS": 0.0, "TKL/G": 1.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p26", "consensusRank": 26, "name": "Kelley Jones", "pos": "CB", "school": "Mississippi State", "height": "6'4\"", "weight": 195, "stats": {"TACKLES": 0, "PASS DEF": 1, "TKL/G": 0.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p27", "consensusRank": 27, "name": "Sammy Brown", "pos": "LB", "school": "Clemson", "height": "6'2\"", "weight": 235, "stats": {"TACKLES": 10, "SACKS": 0.0, "TKL/G": 10.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p28", "consensusRank": 28, "name": "Ashton Hampton", "pos": "CB", "school": "Clemson", "height": "6'2\"", "weight": 200, "stats": {"TACKLES": 2, "INT": 1, "TKL/G": 2.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p29", "consensusRank": 29, "name": "Ahmad Moten Sr.", "pos": "DL", "school": "Miami", "height": "6'3\"", "weight": 300, "stats": {"TACKLES": 0, "SACKS": 0.0, "TKL/G": 0.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p30", "consensusRank": 30, "name": "Nick Marsh", "pos": "WR", "school": "Indiana", "height": "6'3\"", "weight": 213, "stats": {"REC": 2, "REC YDS": 17, "TD": 1, "YDS/CATCH": 8.5, "REC YDS/G": 17.0, "FORTY": 4.38, "NFLDB RTG": 86.2}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p31", "consensusRank": 31, "name": "Zabien Brown", "pos": "CB", "school": "Alabama", "height": "6'0\"", "weight": 194, "stats": {"TACKLES": 3, "PASS DEF": 0, "TKL/G": 3.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p32", "consensusRank": 32, "name": "Trevor Lauck", "pos": "OT", "school": "Iowa", "height": "6'5\"", "weight": 310, "stats": {"GAMES": 1, "GP": 1, "FORTY": 5.3, "NFLDB RTG": 86.8}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p33", "consensusRank": 33, "name": "Drew Mestemaker", "pos": "QB", "school": "Oklahoma State", "height": "6'3\"", "weight": 211, "stats": {"PASS YDS": 241, "TD": 1, "INT": 2, "RATING": 99.1, "PASS YDS/G": 241.0, "FORTY": 4.75, "NFLDB RTG": 87.2}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p34", "consensusRank": 34, "name": "Cayden Green", "pos": "OT/IOL", "school": "Missouri", "height": "6'5\"", "weight": 324, "stats": {"GAMES": 11, "GP": 11, "FORTY": 5.2, "NFLDB RTG": 88.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p35", "consensusRank": 35, "name": "Jadan Baugh", "pos": "RB", "school": "Florida", "height": "6'1\"", "weight": 225, "stats": {"RUSH YDS": 160, "TD": 3, "AVG": 11.4, "RUSH YDS/G": 160.0, "FORTY": 4.46, "NFLDB RTG": 86.7}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p36", "consensusRank": 36, "name": "Kade Pieper", "pos": "IOL", "school": "Iowa", "height": "6'4\"", "weight": 290, "stats": {"GAMES": 1, "GP": 1, "FORTY": 5.2, "NFLDB RTG": 86.5}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p37", "consensusRank": 37, "name": "Matayo Uiagalelei", "pos": "EDGE", "school": "Oregon", "height": "6'5\"", "weight": 265, "stats": {"TACKLES": 8, "SACKS": 1.0, "TKL/G": 8.0}, "videoUrl": null, "notes": [], "photo": "https://www.nfldraftbuzz.com/Content/PlayerHeadShotsSmall/Matayo-Uiagalelei-DE-Oregon.png"}, {"id": "p38", "consensusRank": 38, "name": "Carter Smith", "pos": "OT", "school": "Indiana", "height": "6'5\"", "weight": 313, "stats": {"GAMES": 1, "GP": 1, "FORTY": 5.18, "NFLDB RTG": 88.1}, "videoUrl": null, "notes": [], "photo": "https://www.nfldraftbuzz.com/Content/PlayerHeadShotsSmall/Carter-Smith-OL-Indiana.png"}, {"id": "p39", "consensusRank": 39, "name": "Yhonzae Pierre", "pos": "EDGE", "school": "Alabama", "height": "6'3\"", "weight": 253, "stats": {"TACKLES": 3, "SACKS": 1.0, "INT": 1, "TKL/G": 3.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p40", "consensusRank": 40, "name": "Mario Craver", "pos": "WR", "school": "Texas A&M", "height": "5'9\"", "weight": 165, "stats": {"REC": 5, "REC YDS": 41, "TD": 1, "YDS/CATCH": 8.2, "REC YDS/G": 41.0, "FORTY": 4.25, "NFLDB RTG": 85.8}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p41", "consensusRank": 41, "name": "Kyngstonn Viliamu-Asa", "pos": "LB", "school": "Notre Dame", "height": "6'3\"", "weight": 234, "stats": {"TACKLES": 48, "SACKS": 3.0, "PASS DEF": 2, "INT": 1, "TKL/G": 4.4}, "videoUrl": null, "notes": [], "photo": "https://www.nfldraftbuzz.com/Content/PlayerHeadShotsSmall/Kyngstonn-ViliamuAsa-LB-NotreDame.png"}, {"id": "p42", "consensusRank": 42, "name": "Greg Johnson", "pos": "IOL", "school": "Minnesota", "height": "6'6\"", "weight": 325, "stats": {"GAMES": 1, "GP": 1, "FORTY": 5.25, "NFLDB RTG": 85.9}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p43", "consensusRank": 43, "name": "Austin Siereveld", "pos": "OT", "school": "Ohio State", "height": "6'5\"", "weight": 327, "stats": {"GAMES": 1, "GP": 1, "FORTY": 5.2, "NFLDB RTG": 86.6}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p44", "consensusRank": 44, "name": "Quincy Rhodes Jr.", "pos": "EDGE", "school": "Arkansas", "height": "6'6\"", "weight": 277, "stats": {"TACKLES": 1, "SACKS": 0.0, "TKL/G": 1.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p45", "consensusRank": 45, "name": "Kenyatta Jackson Jr.", "pos": "EDGE", "school": "Ohio State", "height": "6'6\"", "weight": 263, "stats": {"TACKLES": 3, "SACKS": 0.0, "TKL/G": 3.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p46", "consensusRank": 46, "name": "Melvin Siani", "pos": "OT", "school": "Texas", "height": "6'6\"", "weight": 317, "stats": {"GAMES": 1, "GP": 1}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p47", "consensusRank": 47, "name": "Omarion Miller", "pos": "WR", "school": "Arizona State", "height": "6'2\"", "weight": 210, "stats": {"REC": 8, "REC YDS": 102, "TD": 1, "YDS/CATCH": 12.8, "REC YDS/G": 102.0, "FORTY": 4.48, "NFLDB RTG": 85.9}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p48", "consensusRank": 48, "name": "OJ Frederique Jr.", "pos": "CB", "school": "Miami", "height": "6'0\"", "weight": 185, "stats": {"TACKLES": 1, "PASS DEF": 0, "TKL/G": 1.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p49", "consensusRank": 49, "name": "Chris Cole", "pos": "LB", "school": "Georgia", "height": "6'3\"", "weight": 235, "stats": {"TACKLES": 3, "SACKS": 0.5, "PASS DEF": 1, "TKL/G": 3.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p50", "consensusRank": 50, "name": "Jayden Maiava", "pos": "QB", "school": "USC", "height": "6'4\"", "weight": 230, "stats": {"PASS YDS": 635, "TD": 5, "INT": 0, "RATING": 218.2, "PASS YDS/G": 317.5, "FORTY": 4.75, "NFLDB RTG": 85.8}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p51", "consensusRank": 51, "name": "KJ Duff", "pos": "WR", "school": "Rutgers", "height": "6'6\"", "weight": 225, "stats": {"REC": 9, "REC YDS": 196, "TD": 3, "YDS/CATCH": 21.8, "REC YDS/G": 196.0, "FORTY": 4.58, "NFLDB RTG": 86.7}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p52", "consensusRank": 52, "name": "Will Heldt", "pos": "EDGE", "school": "Clemson", "height": "6'6\"", "weight": 260, "stats": {"TACKLES": 4, "SACKS": 0.0, "TKL/G": 4.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p53", "consensusRank": 53, "name": "Jacarrius Peak", "pos": "OT", "school": "South Carolina", "height": "6'4\"", "weight": 305, "stats": {"GAMES": 13, "GP": 13, "FORTY": 5.1, "NFLDB RTG": 86.4}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p54", "consensusRank": 54, "name": "Koi Perich", "pos": "S", "school": "Oregon", "height": "6'1\"", "weight": 202, "stats": {"TACKLES": 11, "SACKS": 0.0, "TKL/G": 11.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p55", "consensusRank": 55, "name": "LaNorris Sellers", "pos": "QB", "school": "South Carolina", "height": "6'3\"", "weight": 238, "stats": {"PASS YDS": 270, "TD": 3, "INT": 0, "RATING": 224.3, "PASS YDS/G": 270.0, "FORTY": 4.55, "NFLDB RTG": 86.4}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p56", "consensusRank": 56, "name": "Damon Wilson II", "pos": "EDGE", "school": "Miami", "height": "6'4\"", "weight": 250, "stats": {"TACKLES": 0, "PASS DEF": 1, "TKL/G": 0.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p57", "consensusRank": 57, "name": "Jordan Ross", "pos": "EDGE", "school": "LSU", "height": "6'5\"", "weight": 246, "stats": {"TACKLES": 4, "SACKS": 1.0, "INT": 1, "TKL/G": 4.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p58", "consensusRank": 58, "name": "A.J. Holmes Jr.", "pos": "DL", "school": "Texas Tech", "height": "6'3\"", "weight": 300, "stats": {"TACKLES": 2, "SACKS": 0.5, "TKL/G": 2.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p59", "consensusRank": 59, "name": "Rasheem Biles", "pos": "LB", "school": "Texas", "height": "6'1\"", "weight": 222, "stats": {"TACKLES": 5, "INT": 1, "FF": 1, "TKL/G": 5.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p60", "consensusRank": 60, "name": "Brendan Sorsby", "pos": "QB", "school": "Texas Tech", "height": "6'3\"", "weight": 235, "stats": {"PASS YDS": 2800, "TD": 27, "INT": 5, "RATING": 155.1, "PASS YDS/G": 233.3, "FORTY": 4.65, "NFLDB RTG": 85.6}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p61", "consensusRank": 61, "name": "Jelani McDonald", "pos": "S", "school": "Texas", "height": "6'2\"", "weight": 200, "stats": {"TACKLES": 8, "SACKS": 0.0, "TKL/G": 8.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p62", "consensusRank": 62, "name": "Trinidad Chambliss", "pos": "QB", "school": "Ole Miss", "height": "6'0\"", "weight": 200, "stats": {"PASS YDS": 336, "TD": 3, "INT": 1, "RATING": 158.7, "PASS YDS/G": 336.0, "FORTY": 4.45, "NFLDB RTG": 86.4}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p63", "consensusRank": 63, "name": "Clev Lubin", "pos": "EDGE", "school": "Louisville", "height": "6'3\"", "weight": 260, "stats": {"TACKLES": 3, "FF": 1, "TKL/G": 3.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p64", "consensusRank": 64, "name": "Brice Pollock", "pos": "CB", "school": "Texas Tech", "height": "6'0\"", "weight": 195, "stats": {"TACKLES": 3, "PASS DEF": 1, "TKL/G": 3.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p65", "consensusRank": 65, "name": "Bray Hubbard", "pos": "S", "school": "Alabama", "height": "6'2\"", "weight": 217, "stats": {"TACKLES": 3, "SACKS": 0.0, "TKL/G": 3.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p66", "consensusRank": 66, "name": "PJ Williams", "pos": "OT", "school": "SMU", "height": "6'5\"", "weight": 313, "stats": {"GAMES": 1, "GP": 1, "FORTY": 5.2, "NFLDB RTG": 86.4}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p67", "consensusRank": 67, "name": "Jaylen McClain", "pos": "S", "school": "Ohio State", "height": "6'0\"", "weight": 203, "stats": {"TACKLES": 1, "SACKS": 0.0, "TKL/G": 1.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p68", "consensusRank": 68, "name": "Tavion Gadson", "pos": "DL", "school": "Kentucky", "height": "6'5\"", "weight": 303, "stats": {"TACKLES": 0, "SACKS": 0.0, "TKL/G": 0.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p69", "consensusRank": 69, "name": "Zach Lutmer", "pos": "S/CB", "school": "Iowa", "height": "6'0\"", "weight": 205, "stats": {"TACKLES": 4, "PASS DEF": 1, "TKL/G": 4.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p70", "consensusRank": 70, "name": "Wyatt Young", "pos": "WR", "school": "Oklahoma State", "height": "6'0\"", "weight": 199, "stats": {"REC": 8, "REC YDS": 84, "TD": 0, "YDS/CATCH": 10.5, "REC YDS/G": 84.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p71", "consensusRank": 71, "name": "Ryan Wingo", "pos": "WR", "school": "Texas", "height": "6'2\"", "weight": 214, "stats": {"REC": 7, "REC YDS": 121, "TD": 1, "YDS/CATCH": 17.3, "REC YDS/G": 121.0, "FORTY": 4.36, "NFLDB RTG": 86.4}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p72", "consensusRank": 72, "name": "Boubacar Traore", "pos": "EDGE", "school": "Notre Dame", "height": "6'5\"", "weight": 253, "stats": {"TACKLES": 3, "SACKS": 1.0, "TKL/G": 3.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p73", "consensusRank": 73, "name": "Nate Frazier", "pos": "RB", "school": "Georgia", "height": "5'10\"", "weight": 205, "stats": {"RUSH YDS": 72, "TD": 3, "AVG": 18.0, "RUSH YDS/G": 72.0, "FORTY": 4.35, "NFLDB RTG": 86.4}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p74", "consensusRank": 74, "name": "Jamari Sharpe", "pos": "CB", "school": "Indiana", "height": "6'1\"", "weight": 188, "stats": {"TACKLES": 1, "PASS DEF": 0, "TKL/G": 1.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p75", "consensusRank": 75, "name": "Terrance Carter Jr.", "pos": "TE", "school": "Texas Tech", "height": "6'2\"", "weight": 245, "stats": {"REC": 3, "REC YDS": 28, "TD": 0, "YDS/CATCH": 9.3, "REC YDS/G": 28.0, "FORTY": 4.75, "NFLDB RTG": 84.8}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p76", "consensusRank": 76, "name": "Isaac Brown", "pos": "RB", "school": "Louisville", "height": "5'9\"", "weight": 190, "stats": {"RUSH YDS": 36, "TD": 0, "AVG": 2.3, "REC YDS": 32, "RUSH YDS/G": 36.0, "FORTY": 4.48, "NFLDB RTG": 82.9}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p77", "consensusRank": 77, "name": "Vicari Swain", "pos": "CB", "school": "South Carolina", "height": "6'0\"", "weight": 193, "stats": {"TACKLES": 0, "PASS DEF": 0, "TKL/G": 0.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p78", "consensusRank": 78, "name": "Chris Peal", "pos": "CB", "school": "Syracuse", "height": "6'1\"", "weight": 200, "stats": {"TACKLES": 5, "PASS DEF": 0, "TKL/G": 5.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p79", "consensusRank": 79, "name": "Bryant Wesco Jr.", "pos": "WR", "school": "Clemson", "height": "6'2\"", "weight": 190, "stats": {"REC": 2, "REC YDS": 29, "TD": 0, "YDS/CATCH": 14.5, "REC YDS/G": 29.0, "FORTY": 4.4, "NFLDB RTG": 86.4}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p80", "consensusRank": 80, "name": "Duce Robinson", "pos": "WR", "school": "Florida State", "height": "6'6\"", "weight": 230, "stats": {"REC": 5, "REC YDS": 75, "TD": 0, "YDS/CATCH": 15.0, "REC YDS/G": 37.5, "FORTY": 4.65, "NFLDB RTG": 86.7}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p81", "consensusRank": 81, "name": "Teitum Tuioti", "pos": "EDGE", "school": "Oregon", "height": "6'3\"", "weight": 263, "stats": {"TACKLES": 6, "SACKS": 1.0, "TKL/G": 6.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p82", "consensusRank": 82, "name": "Mark Fletcher Jr.", "pos": "RB", "school": "Miami", "height": "6'2\"", "weight": 225, "stats": {"RUSH YDS": 40, "TD": 0, "AVG": 3.1, "REC YDS": 10, "RUSH YDS/G": 40.0, "FORTY": 4.52, "NFLDB RTG": 86.2}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p83", "consensusRank": 83, "name": "Iapani Laloulu", "pos": "IOL", "school": "Oregon", "height": "6'2\"", "weight": 325, "stats": {"GAMES": 1, "GP": 1}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p84", "consensusRank": 84, "name": "Evan Tengesdahl", "pos": "IOL", "school": "Cincinnati", "height": "6'3\"", "weight": 323, "stats": {"GAMES": 1, "GP": 1, "FORTY": 5.3, "NFLDB RTG": 84.9}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p85", "consensusRank": 85, "name": "Dashawn Spears", "pos": "S", "school": "LSU", "height": "6'3\"", "weight": 209, "stats": {"TACKLES": 5, "SACKS": 0.0, "TKL/G": 5.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p86", "consensusRank": 86, "name": "Jyaire Hill", "pos": "CB", "school": "Michigan", "height": "6'2\"", "weight": 190, "stats": {"TACKLES": 7, "PASS DEF": 0, "TKL/G": 7.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p87", "consensusRank": 87, "name": "Lance Heard", "pos": "OT", "school": "Kentucky", "height": "6'6\"", "weight": 325, "stats": {"GAMES": 1, "GP": 1, "NFLDB RTG": 85.6}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p88", "consensusRank": 88, "name": "Niki Prongos", "pos": "OT", "school": "Stanford", "height": "6'7\"", "weight": 315, "stats": {"GAMES": 12, "GP": 12}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p89", "consensusRank": 89, "name": "Whit Weeks", "pos": "LB", "school": "LSU", "height": "6'3\"", "weight": 223, "stats": {"TACKLES": 6, "SACKS": 0.0, "TKL/G": 6.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p90", "consensusRank": 90, "name": "T.J. Moore", "pos": "WR", "school": "Clemson", "height": "6'3\"", "weight": 205, "stats": {"REC": 4, "REC YDS": 31, "TD": 0, "YDS/CATCH": 7.8, "REC YDS/G": 31.0, "FORTY": 4.42, "NFLDB RTG": 86.2}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p91", "consensusRank": 91, "name": "Anthony Smith", "pos": "EDGE", "school": "Minnesota", "height": "6'6\"", "weight": 285, "stats": {"TACKLES": 1, "SACKS": 0.0, "TKL/G": 1.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p92", "consensusRank": 92, "name": "John Henry Daley", "pos": "EDGE", "school": "Michigan", "height": "6'4\"", "weight": 255, "stats": {"TACKLES": 3, "SACKS": 0.0, "TKL/G": 3.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p93", "consensusRank": 93, "name": "Princewill Umanmielen", "pos": "EDGE", "school": "LSU", "height": "6'4\"", "weight": 244, "stats": {"TACKLES": 6, "SACKS": 2.0, "TKL/G": 6.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p94", "consensusRank": 94, "name": "Anthonie Knapp", "pos": "IOL", "school": "Notre Dame", "height": "6'5\"", "weight": 305, "stats": {"GAMES": 1, "GP": 1}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p95", "consensusRank": 95, "name": "Ben Roberts", "pos": "LB", "school": "Texas Tech", "height": "6'3\"", "weight": 245, "stats": {"TACKLES": 5, "PASS DEF": 1, "FF": 1, "TKL/G": 5.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p96", "consensusRank": 96, "name": "Bear Alexander", "pos": "DL", "school": "Oregon", "height": "6'3\"", "weight": 316, "stats": {"TACKLES": 8, "SACKS": 1.0, "TKL/G": 8.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p97", "consensusRank": 97, "name": "Mateen Ibirogba", "pos": "DL", "school": "Texas Tech", "height": "6'4\"", "weight": 300, "stats": {"TACKLES": 3, "SACKS": 0.0, "TKL/G": 3.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p98", "consensusRank": 98, "name": "Suntarine Perkins", "pos": "LB/EDGE", "school": "Ole Miss", "height": "6'2\"", "weight": 220, "stats": {"TACKLES": 6, "SACKS": 0.5, "TKL/G": 6.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p99", "consensusRank": 99, "name": "LJ Martin", "pos": "RB", "school": "BYU", "height": "6'2\"", "weight": 225, "stats": {"RUSH YDS": 54, "TD": 0, "AVG": 7.7, "REC YDS": 5, "RUSH YDS/G": 54.0, "FORTY": 4.46, "NFLDB RTG": 83.8}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p100", "consensusRank": 100, "name": "Ty Benefield", "pos": "S", "school": "LSU", "height": "6'3\"", "weight": 208, "stats": {"TACKLES": 2, "PASS DEF": 1, "TKL/G": 2.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p101", "consensusRank": 101, "name": "Anto Saka", "pos": "EDGE", "school": "Texas A&M", "height": "6'4\"", "weight": 255, "stats": {"TACKLES": 1, "SACKS": 0.0, "TKL/G": 1.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p102", "consensusRank": 102, "name": "Nyck Harbor", "pos": "WR", "school": "South Carolina", "height": "6'5\"", "weight": 239, "stats": {"REC": 5, "REC YDS": 70, "TD": 0, "YDS/CATCH": 14.0, "REC YDS/G": 70.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p103", "consensusRank": 103, "name": "Devin McCuin", "pos": "WR", "school": "Ohio State", "height": "6'0\"", "weight": 195, "stats": {"REC": 6, "REC YDS": 97, "TD": 1, "YDS/CATCH": 16.2, "REC YDS/G": 97.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p104", "consensusRank": 104, "name": "Brandon Baker", "pos": "OT", "school": "Texas", "height": "6'4\"", "weight": 305, "stats": {"GAMES": 1, "GP": 1}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p105", "consensusRank": 105, "name": "Taylor Wein", "pos": "EDGE", "school": "Oklahoma", "height": "6'4\"", "weight": 266, "stats": {"TACKLES": 5, "SACKS": 0.0, "TKL/G": 5.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p106", "consensusRank": 106, "name": "Benjamin Brahmer", "pos": "TE", "school": "Penn State", "height": "6'7\"", "weight": 250, "stats": {"REC": 1, "REC YDS": 8, "TD": 1, "YDS/CATCH": 8.0, "REC YDS/G": 8.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p107", "consensusRank": 107, "name": "Eric Singleton Jr.", "pos": "WR", "school": "Florida", "height": "5'10\"", "weight": 182, "stats": {"REC": 0, "REC YDS": 0, "TD": 0, "REC YDS/G": 0.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p108", "consensusRank": 108, "name": "Peter Clarke", "pos": "TE", "school": "Temple", "height": "6'6\"", "weight": 265, "stats": {"REC": 0, "REC YDS": 0, "TD": 0, "REC YDS/G": 0.0, "FORTY": 4.65, "NFLDB RTG": 84.2}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p109", "consensusRank": 109, "name": "Hollywood Smothers", "pos": "RB", "school": "Texas", "height": "5'11\"", "weight": 196, "stats": {"RUSH YDS": 70, "TD": 0, "AVG": 7.0, "REC YDS": 28, "RUSH YDS/G": 70.0, "FORTY": 4.52, "NFLDB RTG": 81.4}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p110", "consensusRank": 110, "name": "Justice Haynes", "pos": "RB", "school": "Georgia Tech", "height": "5'11\"", "weight": 210, "stats": {"RUSH YDS": 64, "TD": 0, "AVG": 3.4, "REC YDS": 4, "RUSH YDS/G": 64.0, "FORTY": 4.49, "NFLDB RTG": 80.6}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p111", "consensusRank": 111, "name": "Sam Leavitt", "pos": "QB", "school": "LSU", "height": "6'2\"", "weight": 207, "stats": {"PASS YDS": 230, "TD": 1, "INT": 1, "RATING": 130.8, "PASS YDS/G": 230.0, "FORTY": 4.65, "NFLDB RTG": 85.9}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p112", "consensusRank": 112, "name": "Luke Montgomery", "pos": "IOL", "school": "Ohio State", "height": "6'5\"", "weight": 312, "stats": {"GAMES": 1, "GP": 1, "FORTY": 5.3, "NFLDB RTG": 84.7}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p113", "consensusRank": 113, "name": "Tao Johnson", "pos": "S", "school": "UCLA", "height": "6'1\"", "weight": 200, "stats": {"TACKLES": 2, "SACKS": 0.0, "TKL/G": 2.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p114", "consensusRank": 114, "name": "DJ McKinney", "pos": "CB", "school": "Notre Dame", "height": "6'2\"", "weight": 180, "stats": {"TACKLES": 0, "PASS DEF": 1, "INT": 1, "TKL/G": 0.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p115", "consensusRank": 115, "name": "Ian Strong", "pos": "WR", "school": "California", "height": "6'4\"", "weight": 210, "stats": {"REC": 5, "REC YDS": 94, "TD": 0, "YDS/CATCH": 18.8, "REC YDS/G": 94.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p116", "consensusRank": 116, "name": "Marcus Neal Jr.", "pos": "S", "school": "Penn State", "height": "6'1\"", "weight": 218, "stats": {"TACKLES": 3, "SACKS": 0.0, "TKL/G": 3.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p117", "consensusRank": 117, "name": "Eli Bowen", "pos": "CB", "school": "Oklahoma", "height": "5'9\"", "weight": 185, "stats": {"TACKLES": 2, "PASS DEF": 0, "TKL/G": 2.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p118", "consensusRank": 118, "name": "Christian Gray", "pos": "CB", "school": "Notre Dame", "height": "6'0\"", "weight": 196, "stats": {"TACKLES": 2, "PASS DEF": 0, "TKL/G": 2.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p119", "consensusRank": 119, "name": "Keon Sabb", "pos": "S", "school": "Alabama", "height": "6'1\"", "weight": 208, "stats": {"TACKLES": 1, "SACKS": 0.0, "TKL/G": 1.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p120", "consensusRank": 120, "name": "Blake Frazier", "pos": "OT", "school": "Michigan", "height": "6'6\"", "weight": 295, "stats": {"GAMES": 1, "GP": 1}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p121", "consensusRank": 121, "name": "Josh Hoover", "pos": "QB", "school": "Indiana", "height": "6'2\"", "weight": 200, "stats": {"PASS YDS": 231, "TD": 4, "INT": 0, "RATING": 285.0, "PASS YDS/G": 231.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p122", "consensusRank": 122, "name": "Mike Matthews", "pos": "WR", "school": "Tennessee", "height": "6'1\"", "weight": 200, "stats": {"REC": 4, "REC YDS": 132, "TD": 2, "YDS/CATCH": 33.0, "REC YDS/G": 132.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p123", "consensusRank": 123, "name": "A. Thomas", "pos": "WR", "school": "Houston", "height": null, "weight": null, "stats": {"REC": 8, "REC YDS": 133, "TD": 1, "YAC": 76, "REC YDS/G": 133.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p124", "consensusRank": 124, "name": "O. Kromah", "pos": "RB", "school": "Florida State", "height": null, "weight": null, "stats": {"RUSH YDS": 116, "TD": 1, "CAR": 22, "AVG": 5.3, "RUSH YDS/G": 116.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "p125", "consensusRank": 125, "name": "X. Atkins", "pos": "LB", "school": "Auburn", "height": null, "weight": null, "stats": {"TACKLES": 5, "TFL": 2, "SACKS": 1, "PASS DEF": 0, "TKL/G": 5.0}, "videoUrl": null, "notes": [], "photo": null}, {"id": "custom1", "consensusRank": 126, "watch2028": false, "name": "Jeremiah Cobb", "pos": "RB", "school": "Auburn", "height": "5'11\"", "weight": 200, "stats": {"FORTY": 4.42, "NFLDB RTG": 80.1}, "photo": null, "videoUrl": null, "notes": []}, {"id": "custom2", "consensusRank": 127, "watch2028": false, "name": "DeSean Bishop", "pos": "RB", "school": "Tennessee", "height": "5'10\"", "weight": 208, "stats": {"FORTY": 4.55, "NFLDB RTG": 75.3}, "photo": null, "videoUrl": null, "notes": []}, {"id": "custom3", "consensusRank": 128, "watch2028": false, "name": "Rueben Owens II", "pos": "RB", "school": "Texas A&M", "height": "5'11\"", "weight": 215, "stats": {"FORTY": 4.38, "NFLDB RTG": 74.8}, "photo": null, "videoUrl": null, "notes": []}, {"id": "custom4", "consensusRank": 129, "watch2028": false, "name": "Darius Taylor", "pos": "RB", "school": "Minnesota", "height": "6'0\"", "weight": 215, "stats": {"FORTY": 4.54, "NFLDB RTG": 74.1}, "photo": null, "videoUrl": null, "notes": []}, {"id": "custom5", "consensusRank": 130, "watch2028": false, "name": "Keyjuan Brown", "pos": "RB", "school": "Louisville", "height": "5'10\"", "weight": 210, "stats": {"FORTY": 4.62, "NFLDB RTG": 73.3}, "photo": null, "videoUrl": null, "notes": []}, {"id": "custom6", "consensusRank": 131, "watch2028": false, "name": "Derrick Davis Jr.", "pos": "RB", "school": "Pittsburgh", "height": "6'0\"", "weight": 210, "stats": {"FORTY": 4.56, "NFLDB RTG": 71.9}, "photo": null, "videoUrl": null, "notes": []}, {"id": "custom7", "consensusRank": 132, "watch2028": false, "name": "Quintrevion Wisner", "pos": "RB", "school": "Florida State", "height": "6'0\"", "weight": 194, "stats": {"FORTY": 4.5, "NFLDB RTG": 71.8}, "photo": null, "videoUrl": null, "notes": []}, {"id": "custom8", "consensusRank": 133, "watch2028": false, "name": "Raleek Brown", "pos": "RB", "school": "Texas", "height": "5'9\"", "weight": 195, "stats": {"FORTY": 4.32, "NFLDB RTG": 84.9}, "photo": null, "videoUrl": null, "notes": []}, {"id": "custom9", "consensusRank": 134, "watch2028": false, "name": "Cam Cook", "pos": "RB", "school": "West Virginia", "height": "5'9\"", "weight": 203, "stats": {"FORTY": 4.43, "NFLDB RTG": 83.2}, "photo": null, "videoUrl": null, "notes": []}, {"id": "custom10", "consensusRank": 135, "watch2028": false, "name": "Antwan Raymond", "pos": "RB", "school": "Rutgers", "height": "5'11\"", "weight": 205, "stats": {"FORTY": 4.5, "NFLDB RTG": 83.1}, "photo": null, "videoUrl": null, "notes": []}, {"id": "custom11", "consensusRank": 136, "watch2028": false, "name": "Nico Iamaleava", "pos": "QB", "school": "UCLA", "height": "6'6\"", "weight": 215, "stats": {"FORTY": 4.75, "NFLDB RTG": 85.2}, "photo": null, "videoUrl": null, "notes": []}, {"id": "custom12", "consensusRank": 137, "watch2028": false, "name": "Luke Reynolds", "pos": "TE", "school": "Virginia Tech", "height": "6'4\"", "weight": 250, "stats": {"NFLDB RTG": 82.5, "FORTY": 4.5}, "photo": null, "videoUrl": null, "notes": []}, {"id": "custom13", "consensusRank": 138, "watch2028": false, "name": "Brody Foley", "pos": "TE", "school": "Louisville", "height": "6'6\"", "weight": 260, "stats": {"NFLDB RTG": 82.3, "FORTY": 4.65}, "photo": null, "videoUrl": null, "notes": []}, {"id": "custom14", "consensusRank": 139, "watch2028": false, "name": "Walker Lyons", "pos": "TE", "school": "USC", "height": "6'4\"", "weight": 245, "stats": {"NFLDB RTG": 81.9, "FORTY": 4.75}, "photo": null, "videoUrl": null, "notes": []}, {"id": "custom15", "consensusRank": 140, "watch2028": false, "name": "Lawson Luckie", "pos": "TE", "school": "Georgia", "height": "6'4\"", "weight": 240, "stats": {"NFLDB RTG": 80.4, "FORTY": 4.65}, "photo": null, "videoUrl": null, "notes": []}, {"id": "custom16", "consensusRank": 141, "watch2028": false, "name": "Samson Okunlola", "pos": "OG", "school": "Miami", "height": "6'6\"", "weight": 300, "stats": {"NFLDB RTG": 85.5, "FORTY": 5.1}, "photo": null, "videoUrl": null, "notes": []}, {"id": "custom17", "consensusRank": 142, "watch2028": false, "name": "Shadre Hurst", "pos": "OG", "school": "Houston", "height": "6'2\"", "weight": 295, "stats": {"NFLDB RTG": 84.3, "FORTY": 4.94}, "photo": null, "videoUrl": null, "notes": []}, {"id": "custom18", "consensusRank": 143, "watch2028": false, "name": "Coen Echols", "pos": "OG", "school": "Texas A&M", "height": "6'4\"", "weight": 315, "stats": {"NFLDB RTG": 80.7, "FORTY": 5.2}, "photo": null, "videoUrl": null, "notes": []}, {"id": "custom19", "consensusRank": 144, "watch2028": false, "name": "Jake Guarnera", "pos": "OG", "school": "Michigan", "height": "6'4\"", "weight": 311, "stats": {"NFLDB RTG": 79.9, "FORTY": 5.3}, "photo": null, "videoUrl": null, "notes": []}];
+const PLAYERS = window.OFFICIAL7_BOARD_DATA.players;
+const LEGACY_PLAYERS = window.OFFICIAL7_BOARD_DATA.legacyPlayers;
 const STORAGE_KEY = "panther7_board_v7";
-const PLAYER_MAP = Object.fromEntries(PLAYERS.map(p => [p.id, p]));
+const PLAYER_MAP = Object.fromEntries([...PLAYERS, ...LEGACY_PLAYERS].map(p => [p.id, p]));
 
 function defaultState(){
   const order = [];
@@ -1271,36 +1284,18 @@ let watchFilmSearchTimer = null;
 let watchFilmSearchRevision = 0;
 let activeVideoGameFilter = "all";
 let activeVideoGameSelection = "unassigned";
+let watchFilmStatFilter = "all";
 
 function saveState(){
   localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE));
 }
 
 function getReferenceRank(player){
-  const tankathonRank = Number(STATE.tankathonRanks && STATE.tankathonRanks[player.id]);
-  return Number.isSafeInteger(tankathonRank) && tankathonRank > 0 ? tankathonRank : player.consensusRank;
-}
-
-function hasTankathonRanks(){
-  return Boolean(STATE.tankathonRanks && Object.keys(STATE.tankathonRanks).length);
+  return player.consensusRank;
 }
 
 function getReferenceRankLabel(){
-  return hasTankathonRanks() ? "Tankathon rank" : "Reference rank";
-}
-
-function updateTankathonRankStatus(){
-  const status = document.getElementById('tankathon-status');
-  const reset = document.getElementById('btn-reset');
-  const label = getReferenceRankLabel();
-  document.getElementById('ov-reference-label').textContent = label;
-  reset.textContent = hasTankathonRanks() ? "↺ Reset to Tankathon" : "↺ Reset to reference";
-  if(!hasTankathonRanks()){
-    status.textContent = "Reference ranks have not been refreshed from Tankathon.";
-    return;
-  }
-  const updated = STATE.tankathonUpdatedAt ? new Date(STATE.tankathonUpdatedAt).toLocaleString() : "previously";
-  status.textContent = `${Object.keys(STATE.tankathonRanks).length} Tankathon ranks saved · updated ${updated}. Your personal board order is separate.`;
+  return "Imported rank";
 }
 
 function showToast(msg){
@@ -1355,6 +1350,56 @@ function appendStatsTable(container, rows){
   container.appendChild(wrap);
 }
 
+function gameStatKey(stat){
+  return JSON.stringify([stat.category || "Other", stat.statType || "Stat"]);
+}
+
+function filterGameStats(stats, selectedMetric){
+  const rows = Array.isArray(stats) ? stats : [];
+  return selectedMetric === "all" ? rows : rows.filter(stat=>gameStatKey(stat) === selectedMetric);
+}
+
+function updateWatchFilmStatOptions(games){
+  const select = document.getElementById('watch-film-stat-filter');
+  const previous = watchFilmStatFilter;
+  const metrics = new Map();
+  games.forEach(game=>{
+    (Array.isArray(game.stats) ? game.stats : []).forEach(stat=>{
+      const key = gameStatKey(stat);
+      metrics.set(key, `${stat.category || "Other"} · ${stat.statType || "Stat"}`);
+    });
+  });
+  select.replaceChildren();
+  const allOption = document.createElement('option');
+  allOption.value = "all";
+  allOption.textContent = "All available stats";
+  select.appendChild(allOption);
+  Array.from(metrics.entries()).sort((a,b)=>a[1].localeCompare(b[1])).forEach(([value,label])=>{
+    const option = document.createElement('option');
+    option.value = value;
+    option.textContent = label;
+    select.appendChild(option);
+  });
+  watchFilmStatFilter = metrics.has(previous) ? previous : "all";
+  select.value = watchFilmStatFilter;
+}
+
+function importedSeasonRows(player){
+  return Object.entries(player && player.stats && typeof player.stats === 'object' ? player.stats : {})
+    .map(([statType, stat])=>({category:"Imported season totals", statType, stat}));
+}
+
+function migrateBoardOrder(order, players, customPlayers){
+  const safeOrder = Array.isArray(order) ? order : [];
+  const validIds = new Set([...players, ...(customPlayers || [])].map(player=>player.id));
+  const migrated = safeOrder.filter(item=>item && (item.type !== 'player' || validIds.has(item.id)));
+  const orderedIds = new Set(migrated.filter(item=>item.type === 'player').map(item=>item.id));
+  players.filter(player=>!orderedIds.has(player.id))
+    .sort((a,b)=>a.consensusRank-b.consensusRank)
+    .forEach(player=>migrated.push({type:'player', id:player.id}));
+  return migrated;
+}
+
 function renderCfbdStats(playerId, data){
   if(currentModalId !== playerId) return;
   const status = document.getElementById('cfbd-stats-status');
@@ -1402,11 +1447,16 @@ function renderCfbdStats(playerId, data){
 function updateWatchFilmStatsStatus(playerId, data){
   if(currentFilmPlayerId !== playerId) return;
   const status = document.getElementById('watch-film-stats-status');
+  const player = PLAYER_MAP[playerId];
+  const imported = importedSeasonRows(player);
+  const importedNote = player && player.importedStatsNote ? ` ${player.importedStatsNote}.` : "";
   if(!data.season.length){
-    status.textContent = `No CFBD 2026 season stats found for ${PLAYER_MAP[playerId].name}. The ESPN game log loads separately when a roster match is available.`;
+    status.textContent = imported.length
+      ? `Imported workbook season totals are shown below.${importedNote} No CFBD season stats were found; the ESPN game log loads separately when a roster match is available.`
+      : `No imported or CFBD season stats found for ${player.name}. The ESPN game log loads separately when a roster match is available.`;
     return;
   }
-  status.textContent = `2026 CFBD season totals: ${data.season.length} stats. ESPN supplies the Watch Film game log when a roster match is available.`;
+  status.textContent = `${imported.length ? "Imported workbook season totals and " : ""}2026 CFBD season totals: ${data.season.length} stats. ESPN supplies the Watch Film game log when a roster match is available.${importedNote}`;
 }
 
 function renderWatchFilmData(playerId, data){
@@ -1415,13 +1465,25 @@ function renderWatchFilmData(playerId, data){
   const gameLog = document.getElementById('watch-film-game-log');
   const gameLogStatus = document.getElementById('watch-film-game-log-status');
   season.replaceChildren();
-  gameLog.replaceChildren();
-  if(!data){
-    season.innerHTML = '<div class="watch-film-data-empty">Loading season stats…</div>';
-  } else if(data.season.length){
+  const player = PLAYER_MAP[playerId];
+  const imported = importedSeasonRows(player);
+  if(imported.length) appendStatsTable(season, imported);
+  if(data && data.season.length){
+    const heading = document.createElement('h5');
+    heading.className = 'watch-film-stats-subhead';
+    heading.textContent = 'CFBD 2026 season stats';
+    season.appendChild(heading);
     appendStatsTable(season, data.season);
-  } else {
+  } else if(!imported.length && !data){
+    season.innerHTML = '<div class="watch-film-data-empty">Loading season stats…</div>';
+  } else if(!imported.length) {
     season.innerHTML = '<div class="watch-film-data-empty">No CFBD season stats are available for this player in 2026.</div>';
+  }
+  if(player && player.importedStatsNote){
+    const note = document.createElement('div');
+    note.className = 'watch-film-data-empty';
+    note.textContent = player.importedStatsNote;
+    season.appendChild(note);
   }
 
   const espnLog = espnGameLogCache.get(playerId);
@@ -1433,6 +1495,8 @@ function renderWatchFilmData(playerId, data){
   const espnGames = espnLog && espnLog.status === 'matched' ? espnLog.games : [];
   const cfbdGames = data && Array.isArray(data.games) ? data.games : [];
   const games = espnGames.length ? espnGames : cfbdGames;
+  updateWatchFilmStatOptions(games);
+  gameLog.replaceChildren();
   if(!games.length){
     gameLog.innerHTML = `<div class="watch-film-data-empty">${espnLog && espnLog.status !== 'loading' ? 'No ESPN or CFBD 2026 game log is available. You can still add a game manually and attach film.' : 'Loading the 2026 game log…'}</div>`;
     return;
@@ -1458,7 +1522,15 @@ function renderWatchFilmData(playerId, data){
       renderVideoPane(getMeta(playerId));
     });
     entry.append(select, meta);
-    if(Array.isArray(game.stats) && game.stats.length) appendStatsTable(entry, game.stats);
+    const stats = Array.isArray(game.stats) ? game.stats : [];
+    const filteredStats = filterGameStats(stats, watchFilmStatFilter);
+    if(filteredStats.length) appendStatsTable(entry, filteredStats);
+    else if(watchFilmStatFilter !== 'all'){
+      const empty = document.createElement('div');
+      empty.className = 'watch-film-data-empty';
+      empty.textContent = 'This game has no value for the selected stat.';
+      entry.appendChild(empty);
+    }
     gameLog.appendChild(entry);
   });
 }
@@ -1936,6 +2008,9 @@ function refreshWatchFilmRosterSearch(){
 
 function getWatchFilmPlayers(){
   const players = new Map(PLAYERS.map(player=>[player.id, player]));
+  LEGACY_PLAYERS.forEach(player=>{
+    if(player && player.id && !players.has(player.id)) players.set(player.id, player);
+  });
   (STATE.customPlayers || []).forEach(player=>{
     if(player && player.id && !players.has(player.id)) players.set(player.id, player);
   });
@@ -1998,7 +2073,7 @@ function renderWatchFilmPlayers(){
 
 function setWatchFilmControlsEnabled(enabled){
   ['watch-film-stats-refresh','video-game-select','video-game-filter','video-game-assign-btn',
-   'video-game-add-input','video-game-add-btn','video-url-input','video-save-btn',
+   'watch-film-stat-filter','video-game-add-input','video-game-add-btn','video-url-input','video-save-btn',
    'video-file-input','video-upload-btn'].forEach(id=>{
     document.getElementById(id).disabled = !enabled;
   });
@@ -2017,8 +2092,12 @@ function openWatchFilmPlayer(playerId){
       school: player.school,
       height: player.height,
       weight: player.weight,
-      consensusRank: Number.MAX_SAFE_INTEGER,
-      stats: {},
+      consensusRank: Number.isSafeInteger(player.consensusRank) ? player.consensusRank : Number.MAX_SAFE_INTEGER,
+      positionRank: player.positionRank,
+      stats: player.stats || {},
+      importedStatsNote: player.importedStatsNote || "",
+      importedStatsSource: player.importedStatsSource || "",
+      importedTeam: player.importedTeam || "",
       notes: []
     };
     const savedIndex = STATE.filmPlayers.findIndex(item=>item.id === player.id);
@@ -2031,6 +2110,7 @@ function openWatchFilmPlayer(playerId){
   activeClipId = null;
   activeVideoGameFilter = 'all';
   activeVideoGameSelection = 'unassigned';
+  watchFilmStatFilter = 'all';
   document.getElementById('watch-film-player-name').textContent = player.name;
   document.getElementById('watch-film-player-sub').textContent = `${player.pos} · ${player.school || 'School not listed'} · game-tagged local film`;
   document.getElementById('watch-film-stats-status').textContent = "Loading 2026 game data…";
@@ -2309,7 +2389,6 @@ document.getElementById('scouting-search').addEventListener('input', (e)=>{
   renderScoutingList();
 });
 function positionRankMap(){
-  // for each position group, rank players 1..N by current board order
   const rankMap = playerRankIndex();
   const byPos = {};
   PLAYERS.forEach(p=>{
@@ -2318,8 +2397,18 @@ function positionRankMap(){
   });
   const out = {};
   Object.entries(byPos).forEach(([pos, list])=>{
-    list.sort((a,b)=>(rankMap[a.id]||999)-(rankMap[b.id]||999));
-    list.forEach((p, idx)=>{ out[p.id] = pos + (idx+1); });
+    list.sort((a,b)=>{
+      const aHasImportedRank = Number.isSafeInteger(a.positionRank);
+      const bHasImportedRank = Number.isSafeInteger(b.positionRank);
+      if(aHasImportedRank && bHasImportedRank) return a.positionRank-b.positionRank;
+      if(aHasImportedRank !== bHasImportedRank) return aHasImportedRank ? -1 : 1;
+      return (rankMap[a.id]||Number.MAX_SAFE_INTEGER)-(rankMap[b.id]||Number.MAX_SAFE_INTEGER);
+    });
+    let nextRank = Math.max(0, ...list.map(player=>Number.isSafeInteger(player.positionRank) ? player.positionRank : 0)) + 1;
+    list.forEach(p=>{
+      const posRank = Number.isSafeInteger(p.positionRank) ? p.positionRank : nextRank++;
+      out[p.id] = pos + posRank;
+    });
   });
   return out;
 }
@@ -2333,7 +2422,13 @@ function renderPositionRanks(){
   });
   const positions = Object.keys(byPos).sort();
   wrap.innerHTML = positions.map(pos=>{
-    const list = byPos[pos].slice().sort((a,b)=>(rankMap[a.id]||999)-(rankMap[b.id]||999));
+    const list = byPos[pos].slice().sort((a,b)=>{
+      const aHasImportedRank = Number.isSafeInteger(a.positionRank);
+      const bHasImportedRank = Number.isSafeInteger(b.positionRank);
+      if(aHasImportedRank && bHasImportedRank) return a.positionRank-b.positionRank;
+      if(aHasImportedRank !== bHasImportedRank) return aHasImportedRank ? -1 : 1;
+      return (rankMap[a.id]||Number.MAX_SAFE_INTEGER)-(rankMap[b.id]||Number.MAX_SAFE_INTEGER);
+    });
     return `
     <div class="pos-group">
       <div class="pos-group-head">
@@ -2577,59 +2672,10 @@ document.getElementById('btn-add-tier').addEventListener('click', ()=>{
   saveState(); renderBoard();
 });
 document.getElementById('btn-reset').addEventListener('click', ()=>{
-  const source = hasTankathonRanks() ? "Tankathon's reference order" : "the original reference order";
-  if(!confirm(`Reset your board back to ${source}? This clears your custom ranking (notes and video links are kept).`)) return;
-  const fresh = defaultState();
-  if(hasTankathonRanks()){
-    const rankedPlayers = fresh.order.filter(item=>item.type === "player")
-      .sort((a,b)=>getReferenceRank(PLAYER_MAP[a.id])-getReferenceRank(PLAYER_MAP[b.id]));
-    let playerIndex = 0;
-    STATE.order = fresh.order.map(item=>item.type === "player" ? rankedPlayers[playerIndex++] : item);
-  } else {
-    STATE.order = fresh.order;
-  }
+  if(!confirm("Reset your board to the imported workbook rank order? This clears your custom ranking (notes and video links are kept).")) return;
+  STATE.order = defaultState().order;
   saveState(); renderBoard();
-  showToast(hasTankathonRanks() ? "Board reset to Tankathon order" : "Board reset to reference order");
-});
-document.getElementById('tankathon-refresh-btn').addEventListener('click', async event=>{
-  const button = event.currentTarget;
-  const status = document.getElementById('tankathon-status');
-  if(!window.official7 || !window.official7.refreshTankathonRankings){
-    status.textContent = "Tankathon refresh is available in the Official 7 desktop app.";
-    return;
-  }
-  button.disabled = true;
-  status.textContent = "Fetching Tankathon's current NFL Big Board…";
-  try{
-    const players = new Map(PLAYERS.map(player=>[player.id, player]));
-    (STATE.customPlayers || []).forEach(player=>{
-      if(player && player.id && !players.has(player.id)) players.set(player.id, player);
-    });
-    const result = await window.official7.refreshTankathonRankings(Array.from(players.values()).map(player=>({
-      id: player.id,
-      name: player.name,
-      school: player.school,
-      pos: player.pos
-    })));
-    if(!result || !result.matchedCount){
-      throw new Error("Tankathon's board loaded, but no players matched your local board. Saved rankings were left unchanged.");
-    }
-    STATE.tankathonRanks = result.rankByPlayerId;
-    STATE.tankathonUpdatedAt = result.fetchedAt;
-    saveState();
-    updateTankathonRankStatus();
-    renderBoard();
-    renderCompare();
-    renderScoutingList();
-    renderPositionRanks();
-    if(currentModalId) openModal(currentModalId);
-    const unmatched = result.unmatchedCount ? ` ${result.unmatchedCount} Tankathon prospects were not on your local board.` : "";
-    status.textContent = `${result.matchedCount} Tankathon ranks updated from ${result.totalRankings} prospects. Your personal board order was not changed.${unmatched}`;
-  }catch(error){
-    status.textContent = error && error.message ? error.message : "Tankathon rankings could not be refreshed. Your saved rankings were not changed.";
-  }finally{
-    button.disabled = false;
-  }
+  showToast("Board reset to imported rank order");
 });
 
 /* ---------- EXPORT / IMPORT / SHARE ---------- */
@@ -2754,6 +2800,10 @@ function openModal(id, tab){
   document.getElementById('ov-stats').innerHTML = statEntries(p.stats).map(([k,v])=>`
     <div class="stat-box"><b>${v}</b><span>${k}</span></div>
   `).join("");
+  const importedNote = document.getElementById('ov-stats-note');
+  importedNote.textContent = p.importedStatsSource
+    ? `Source: ${p.importedStatsSource}${p.importedTeam ? ` · ${p.importedTeam}` : ""}${p.importedStatsNote ? ` · ${p.importedStatsNote}` : ""}`
+    : "No imported workbook season totals are available for this player.";
   document.getElementById('ov-blurb').textContent = scoutBlurb(p, rank);
   document.getElementById('cfbd-stats-status').textContent = "Loading player stats…";
   document.getElementById('cfbd-stats-content').replaceChildren();
@@ -3366,6 +3416,12 @@ document.getElementById('watch-film-stats-refresh').addEventListener('click', ()
     loadEspnPlayerGameLog(currentFilmPlayerId, true);
   }
 });
+document.getElementById('watch-film-stat-filter').addEventListener('change', event=>{
+  watchFilmStatFilter = event.target.value;
+  if(currentFilmPlayerId){
+    renderWatchFilmData(currentFilmPlayerId, cfbdStatsCache.get(cfbdCacheKey(currentFilmPlayerId, currentStatsYear())) || null);
+  }
+});
 document.getElementById('video-season-year').addEventListener('change', event=>{
   if(Number(event.target.value) !== 2026) return;
   activeVideoGameFilter = 'all';
@@ -3433,7 +3489,6 @@ document.getElementById('app-update-action').addEventListener('click', async()=>
 
 /* ---------- INIT ---------- */
 function renderAll(){
-  updateTankathonRankStatus();
   initPosChips();
   renderBoard();
   renderCompare();
@@ -3449,8 +3504,9 @@ tryLoadFromHash();
 STATE = loadState();
 if(!STATE.customPlayers) STATE.customPlayers = [];
 if(!Array.isArray(STATE.filmPlayers)) STATE.filmPlayers = [];
-if(!STATE.tankathonRanks || typeof STATE.tankathonRanks !== 'object') STATE.tankathonRanks = {};
 if(!STATE.photoOverrides) STATE.photoOverrides = {};
+delete STATE.tankathonRanks;
+delete STATE.tankathonUpdatedAt;
 STATE.customPlayers.forEach(cp=>{
   if(!PLAYER_MAP[cp.id]){
     PLAYERS.push(cp);
@@ -3462,9 +3518,14 @@ STATE.filmPlayers.forEach(player=>{
     PLAYER_MAP[player.id] = player;
   }
 });
+const oldOrder = STATE.order;
+STATE.order = migrateBoardOrder(oldOrder, PLAYERS, STATE.customPlayers);
+const orderChanged = STATE.order.length !== oldOrder.length ||
+  STATE.order.some((item,index)=>item !== oldOrder[index]);
 Object.entries(STATE.photoOverrides).forEach(([pid, url])=>{
   if(PLAYER_MAP[pid]) PLAYER_MAP[pid].photo = url;
 });
+if(orderChanged) saveState();
 renderAll();
 initAppUpdates();
 </script>

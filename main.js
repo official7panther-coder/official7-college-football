@@ -3,8 +3,6 @@ const { autoUpdater } = require("electron-updater");
 const fs = require("node:fs/promises");
 const path = require("node:path");
 const { buildPlayerStats, fetchTeamStats, normalizeTeam, searchCfbdPlayers } = require("./lib/cfbd");
-const { fetchTankathonBoard } = require("./lib/tankathon");
-const { matchTankathonRanks } = require("./lib/rankings");
 const { fetchEspnPlayerGameLog } = require("./lib/espn");
 const { createUpdateManager } = require("./lib/update-manager");
 
@@ -193,32 +191,6 @@ ipcMain.handle("official7:get-espn-player-game-log", async (event, query) => {
     position: query.position,
     year: query.year
   });
-});
-
-ipcMain.handle("official7:refresh-tankathon-rankings", async (event, players) => {
-  assertTrustedSender(event);
-  if (!Array.isArray(players) || players.length > 1000 || players.some((player) =>
-    !player ||
-    typeof player.id !== "string" ||
-    player.id.length > 128 ||
-    typeof player.name !== "string" ||
-    player.name.length > 160 ||
-    typeof player.school !== "string" ||
-    player.school.length > 120
-  )) {
-    throw new Error("The current board could not be matched to Tankathon rankings.");
-  }
-
-  const board = await fetchTankathonBoard();
-  const matches = matchTankathonRanks(board.rankings, players);
-  return {
-    sourceUrl: board.sourceUrl,
-    fetchedAt: board.fetchedAt,
-    totalRankings: board.rankings.length,
-    matchedCount: matches.matchedCount,
-    unmatchedCount: matches.unmatchedCount,
-    rankByPlayerId: matches.rankByPlayerId
-  };
 });
 
 function createWindow() {
