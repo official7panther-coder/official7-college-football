@@ -5,7 +5,7 @@ const path = require("node:path");
 const { fetchEspnPlayerGameLog } = require("./lib/espn");
 const { validateSharedFilmManifest } = require("./lib/shared-film-manifest");
 const { createUpdateManager } = require("./lib/update-manager");
-const { publishVideo, updateClipMapping } = require("./lib/github-film-publisher");
+const { publishVideo, updateClipMapping, verifyRepositoryAdmin } = require("./lib/github-film-publisher");
 
 autoUpdater.allowPrerelease = false;
 
@@ -21,15 +21,7 @@ function assertTrustedSender(event) {
 
 const githubTokenPath = () => path.join(app.getPath("userData"), "official7-github-token.enc");
 
-function readGithubOwnerToken() {
-  const environmentToken = process.env.OFFICIAL7_GITHUB_TOKEN || process.env.GH_TOKEN;
-  if (typeof environmentToken === "string" && environmentToken.trim()) return environmentToken.trim();
-  return null;
-}
-
 async function readSavedGithubOwnerToken() {
-  const environmentToken = readGithubOwnerToken();
-  if (environmentToken) return environmentToken;
   if (!safeStorage.isEncryptionAvailable()) return null;
   let contents;
   try {
@@ -128,6 +120,7 @@ ipcMain.handle("official7:get-shared-film-manifest", async (event) => {
 ipcMain.handle("official7:get-github-owner-status", async (event) => {
   assertTrustedSender(event);
   const token = await readSavedGithubOwnerToken();
+  if (token) await verifyRepositoryAdmin(token);
   return {
     configured: Boolean(token),
     secureStorageAvailable: safeStorage.isEncryptionAvailable()
@@ -143,6 +136,7 @@ ipcMain.handle("official7:save-github-owner-token", async (event, value) => {
   if (!safeStorage.isEncryptionAvailable()) {
     throw new Error("Windows secure storage is unavailable. The GitHub owner token was not saved.");
   }
+  await verifyRepositoryAdmin(token);
   const encryptedToken = safeStorage.encryptString(token).toString("base64");
   await fs.mkdir(path.dirname(githubTokenPath()), { recursive: true });
   await fs.writeFile(
@@ -171,6 +165,7 @@ ipcMain.handle("official7:publish-shared-film-video", async (event, upload) => {
   }
   const token = await readSavedGithubOwnerToken();
   if (!token) throw new Error("Configure the GitHub owner token locally before uploading.");
+  await verifyRepositoryAdmin(token);
   return publishVideo({
     token,
     fileName: upload.fileName,
@@ -189,6 +184,7 @@ ipcMain.handle("official7:update-shared-film-mapping", async (event, mapping) =>
   assertTrustedSender(event);
   const token = await readSavedGithubOwnerToken();
   if (!token) throw new Error("Configure the GitHub owner token locally before changing shared film mappings.");
+  await verifyRepositoryAdmin(token);
   return updateClipMapping({
     token,
     clipId: mapping?.clipId,

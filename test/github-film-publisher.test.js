@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const {
   validateVideoUpload,
   MAX_VIDEO_BYTES,
+  verifyRepositoryAdmin,
   publishVideo,
   updateClipMapping
 } = require("../lib/github-film-publisher");
@@ -28,6 +29,24 @@ function createGithubMock() {
   };
   return { fetchImpl, writes, getManifest: () => manifest };
 }
+
+test("owner authorization requires repository admin access", async () => {
+  const ownerFetch = async (url, options) => {
+    assert.match(url, /\/repos\/official7panther-coder\/official7-college-football$/);
+    assert.equal(options.headers.Authorization, "Bearer owner-token");
+    return Response.json({
+      owner: { login: "official7panther-coder" },
+      permissions: { admin: true }
+    });
+  };
+  assert.equal(await verifyRepositoryAdmin("owner-token", ownerFetch), true);
+
+  const contributorFetch = async () => Response.json({
+    owner: { login: "official7panther-coder" },
+    permissions: { admin: false, push: true }
+  });
+  await assert.rejects(verifyRepositoryAdmin("contributor-token", contributorFetch), /must be an administrator/);
+});
 
 test("allows supported owner video types and rejects unsafe uploads", () => {
   assert.equal(validateVideoUpload("highlight.mp4", "video/mp4", 1024), true);

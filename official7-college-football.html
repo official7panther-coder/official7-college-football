@@ -3209,7 +3209,12 @@ async function openGithubOwnerSettings(){
       status = await window.official7.getGithubOwnerStatus();
     }
   }catch(error){
-    status = {configured:false};
+    setGithubOwnerSettingsMessage(
+      error && error.message ? error.message : "Could not verify the saved GitHub owner authorization.",
+      true
+    );
+    overlay.classList.add('open');
+    return;
   }
   setGithubOwnerSettingsMessage(status.configured
     ? "GitHub owner authorization is configured locally."

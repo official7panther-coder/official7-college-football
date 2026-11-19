@@ -187,10 +187,14 @@ test("CFBD integration is removed and ESPN remains the only live stats source", 
 });
 
 test("GitHub owner uploads use secure write auth and public repository manifests", () => {
+  const main = fs.readFileSync(path.join(root, "main.js"), "utf8");
   assert.match(html, /publishSharedFilmVideo/);
   assert.match(html, /GITHUB_VIDEO_MAX_BYTES/);
   assert.match(html, /GITHUB_VIDEO_MIME_TYPES/);
   assert.match(html, /public GitHub repository/);
   assert.match(html, /getSharedFilmManifest/);
+  assert.match(main, /safeStorage\.encryptString\(token\)/);
+  assert.match(main, /verifyRepositoryAdmin\(token\)/);
+  assert.doesNotMatch(main, /process\.env\.(?:GH_TOKEN|OFFICIAL7_GITHUB_TOKEN)/);
   assert.doesNotMatch(html, /api\.cloudinary\.com|upload_preset|Cloudinary setup/i);
 });
