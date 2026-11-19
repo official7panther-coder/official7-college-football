@@ -48,7 +48,7 @@
           ]
         }
       ],
-      "artifactName": "${productName}-${version}-Setup.${ext}"
+      "artifactName": "Official-7-Big-Board-${version}-Setup.${ext}"
     },
     "nsis": {
       "oneClick": false,

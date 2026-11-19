@@ -8,9 +8,16 @@ on:
 permissions:
   contents: write
 
+env:
+  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  GH_REPO: ${{ github.repository }}
+
 jobs:
   release:
     runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -27,7 +34,33 @@ jobs:
       - name: Run tests
         run: npm test
 
-      - name: Build and publish Windows installer
-        run: npm run dist:publish
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Check tag matches package version
+        run: |
+          PKG="v$(node -p "require('./package.json').version")"
+          if [ "$GITHUB_REF_NAME" != "$PKG" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match package.json version $PKG"
+            exit 1
+          fi
+
+      - name: Build Windows installer
+        run: npm run dist
+
+      - name: Check build output
+        run: |
+          ls -la release
+          test -n "$(ls release/*-Setup.exe 2>/dev/null)" || { echo "Setup.exe was not built"; exit 1; }
+          test -f release/latest.yml || { echo "latest.yml was not generated"; exit 1; }
+          test -n "$(ls release/*-Setup.exe.blockmap 2>/dev/null)" || { echo "blockmap was not generated"; exit 1; }
+
+      - name: Upload release assets
+        run: |
+          TAG="$GITHUB_REF_NAME"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "$TAG" --generate-notes
+          gh release upload "$TAG" release/*-Setup.exe release/*-Setup.exe.blockmap release/latest.yml --clobber
+
+      - name: Verify assets are on the release
+        run: |
+          TAG="$GITHUB_REF_NAME"
+          gh release view "$TAG" --json assets --jq '.assets[].name' | tee assets.txt
+          grep -q -- '-Setup.exe$' assets.txt || { echo "Setup.exe missing from release"; exit 1; }
+          grep -q -- '^latest.yml$' assets.txt || { echo "latest.yml missing from release"; exit 1; }
