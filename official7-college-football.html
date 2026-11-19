@@ -1114,6 +1114,8 @@ footer{text-align:center;padding:26px;color:var(--muted-dim);font-size:11.5px;}
         </div>
         <div class="video-form" style="margin-top:0;">
           <button class="btn" id="video-game-assign-btn">Set selected clip game and stat</button>
+<button class="btn" id="video-tag-incomp-btn">Tag clip: Incompletions</button>
+<button class="btn" id="video-untag-btn">Clear stat tag</button>
         </div>
         <div class="video-game-add">
           <input id="video-game-add-input" type="text" placeholder="Add a game name if it isn't listed…">
@@ -1392,6 +1394,8 @@ function filterGameStats(stats, selectedMetric){
 function filterVideoClips(clips, gameFilter, statFilter){
   return (Array.isArray(clips) ? clips : []).filter(clip=>{
     if(gameFilter !== "all" && (gameFilter === "unassigned" ? Boolean(clip.gameKey) : clip.gameKey !== gameFilter)) return false;
+    if(clip.statKey === "incompletions") return statFilter === "incompletions";
+    if(statFilter === "incompletions") return false;
     return statFilter === "all" || clip.statKey === statFilter;
   });
 }
@@ -1417,7 +1421,11 @@ function updateWatchFilmStatOptions(games){
     option.textContent = label;
     select.appendChild(option);
   });
-  watchFilmStatFilter = metrics.has(previous) ? previous : "all";
+  const incOption = document.createElement('option');
+  incOption.value = "incompletions";
+  incOption.textContent = "Incompletions";
+  select.appendChild(incOption);
+  watchFilmStatFilter = (metrics.has(previous) || previous === "incompletions") ? previous : "all";
   select.value = watchFilmStatFilter;
 }
 
@@ -3021,6 +3029,38 @@ document.getElementById('watch-film-week-select').addEventListener('change', eve
     renderVideoPane(getMeta(currentFilmPlayerId));
   }
 });
+async function tagActiveClipStat(statKey){
+  if(!currentFilmPlayerId){ showToast("Select a player first"); return; }
+  if(!activeClipId){ showToast("Select a clip first"); return; }
+  const meta = getMeta(currentFilmPlayerId);
+  const localClip = (meta.videoClips || []).find(clip=>clip.id===activeClipId);
+  if(!localClip){ showToast("Select a local clip to change its stat"); return; }
+  const previous = localClip.statKey || null;
+  localClip.statKey = statKey;
+  saveState();
+  if(localClip.kind === 'github' && window.official7?.updateSharedFilmMapping){
+    try{
+      await window.official7.updateSharedFilmMapping({
+        clipId:localClip.id,
+        gameKey:localClip.gameKey || null,
+        gameLabel:localClip.gameLabel || null,
+        statKey
+      });
+      const sharedClip = packagedSharedFilmClips.find(clip=>clip.id===localClip.id);
+      if(sharedClip) sharedClip.statKey = statKey;
+    }catch(error){
+      localClip.statKey = previous;
+      saveState();
+      renderVideoPane(meta);
+      showToast(error && error.message ? error.message : "Could not update the shared stat tag.");
+      return;
+    }
+  }
+  renderVideoPane(meta);
+  showToast(statKey ? "Clip tagged: Incompletions" : "Stat tag cleared");
+}
+document.getElementById('video-tag-incomp-btn').addEventListener('click', ()=>tagActiveClipStat('incompletions'));
+document.getElementById('video-untag-btn').addEventListener('click', ()=>tagActiveClipStat(null));
 document.getElementById('video-game-assign-btn').addEventListener('click', assignSelectedClipToGame);
 document.getElementById('video-game-add-btn').addEventListener('click', ()=>{
   if(!currentFilmPlayerId){
