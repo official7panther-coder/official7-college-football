@@ -2,9 +2,10 @@ const { app, BrowserWindow, ipcMain, safeStorage } = require("electron");
 const { autoUpdater } = require("electron-updater");
 const fs = require("node:fs/promises");
 const path = require("node:path");
-const { buildPlayerStats, fetchTeamStats, normalizeTeam, searchCfbdPlayers } = require("./lib/cfbd");
 const { fetchEspnPlayerGameLog } = require("./lib/espn");
+const { validateSharedFilmManifest } = require("./lib/shared-film-manifest");
 const { createUpdateManager } = require("./lib/update-manager");
+const { publishVideo, updateClipMapping } = require("./lib/github-film-publisher");
 
 autoUpdater.allowPrerelease = false;
 
@@ -12,13 +13,36 @@ if (process.platform === "win32") {
   app.setAppUserModelId("com.official7.bigboard");
 }
 
-const credentialPath = () => path.join(app.getPath("userData"), "cfbd-credentials.enc");
-const teamStatsCache = new Map();
-const playerSearchCache = new Map();
-
 function assertTrustedSender(event) {
   if (event.senderFrame !== event.sender.mainFrame || !event.senderFrame.url.startsWith("file://")) {
     throw new Error("This action is only available in the Official 7 desktop app.");
+  }
+}
+
+const githubTokenPath = () => path.join(app.getPath("userData"), "official7-github-token.enc");
+
+function readGithubOwnerToken() {
+  const environmentToken = process.env.OFFICIAL7_GITHUB_TOKEN || process.env.GH_TOKEN;
+  if (typeof environmentToken === "string" && environmentToken.trim()) return environmentToken.trim();
+  return null;
+}
+
+async function readSavedGithubOwnerToken() {
+  const environmentToken = readGithubOwnerToken();
+  if (environmentToken) return environmentToken;
+  if (!safeStorage.isEncryptionAvailable()) return null;
+  let contents;
+  try {
+    contents = await fs.readFile(githubTokenPath(), "utf8");
+  } catch (error) {
+    if (error.code === "ENOENT") return null;
+    throw new Error("The saved GitHub owner authorization could not be read.");
+  }
+  try {
+    const saved = JSON.parse(contents);
+    return safeStorage.decryptString(Buffer.from(saved.encryptedToken, "base64"));
+  } catch {
+    throw new Error("The saved GitHub owner authorization could not be decrypted.");
   }
 }
 
@@ -53,122 +77,6 @@ ipcMain.handle("official7:install-app-update", (event) => {
   return updateManager.install();
 });
 
-async function readCfbdApiKey() {
-  if (!safeStorage.isEncryptionAvailable()) {
-    throw new Error("Windows secure storage is unavailable. The API key was not saved.");
-  }
-
-  let contents;
-  try {
-    contents = await fs.readFile(credentialPath(), "utf8");
-  } catch (error) {
-    if (error.code === "ENOENT") return null;
-    throw new Error("The saved CFBD key could not be read. Re-enter it in CFBD Settings.");
-  }
-
-  try {
-    const saved = JSON.parse(contents);
-    return safeStorage.decryptString(Buffer.from(saved.encryptedApiKey, "base64"));
-  } catch {
-    throw new Error("The saved CFBD key could not be decrypted. Re-enter it in CFBD Settings.");
-  }
-}
-
-ipcMain.handle("official7:cfbd-key-status", (event) => {
-  assertTrustedSender(event);
-  return {
-    available: safeStorage.isEncryptionAvailable(),
-    configured: safeStorage.isEncryptionAvailable() && require("node:fs").existsSync(credentialPath())
-  };
-});
-
-ipcMain.handle("official7:save-cfbd-key", async (event, value) => {
-  assertTrustedSender(event);
-  const apiKey = typeof value === "string" ? value.trim() : "";
-  if (!apiKey || apiKey.length > 512) {
-    throw new Error("Enter a valid CFBD API key.");
-  }
-  if (!safeStorage.isEncryptionAvailable()) {
-    throw new Error("Windows secure storage is unavailable. The API key was not saved.");
-  }
-
-  const encryptedApiKey = safeStorage.encryptString(apiKey).toString("base64");
-  const target = credentialPath();
-  await fs.mkdir(path.dirname(target), { recursive: true });
-  await fs.writeFile(target, JSON.stringify({ encryptedApiKey }), { encoding: "utf8", mode: 0o600 });
-  teamStatsCache.clear();
-  playerSearchCache.clear();
-  return true;
-});
-
-ipcMain.handle("official7:remove-cfbd-key", async (event) => {
-  assertTrustedSender(event);
-  try {
-    await fs.unlink(credentialPath());
-  } catch (error) {
-    if (error.code !== "ENOENT") throw new Error("The saved CFBD key could not be removed.");
-  }
-  teamStatsCache.clear();
-  playerSearchCache.clear();
-  return true;
-});
-
-ipcMain.handle("official7:get-player-stats", async (event, query) => {
-  assertTrustedSender(event);
-  if (!query || !Number.isInteger(query.year) || query.year < 2001 || query.year > new Date().getFullYear()) {
-    throw new Error("Choose a season between 2001 and the current year.");
-  }
-  if (typeof query.school !== "string" || !query.school.trim() || typeof query.playerName !== "string" || !query.playerName.trim()) {
-    throw new Error("Player name and school are required to look up stats.");
-  }
-  const playerId = query.playerId == null ? undefined : Number(query.playerId);
-  if (playerId !== undefined && !Number.isSafeInteger(playerId)) {
-    throw new Error("The CFBD player ID is invalid.");
-  }
-
-  const apiKey = await readCfbdApiKey();
-  if (!apiKey) throw new Error("Add your CFBD API key in CFBD Settings to load player stats.");
-
-  const cacheKey = `${query.year}:${normalizeTeam(query.school)}`;
-  if (query.forceRefresh === true) teamStatsCache.delete(cacheKey);
-  let cached = teamStatsCache.get(cacheKey);
-  if (!cached || cached.expiresAt < Date.now()) {
-    const pending = fetchTeamStats({ year: query.year, school: query.school, apiKey });
-    cached = { pending, expiresAt: Date.now() + 5 * 60 * 1000 };
-    teamStatsCache.set(cacheKey, cached);
-    pending.catch(() => {
-      if (teamStatsCache.get(cacheKey) === cached) teamStatsCache.delete(cacheKey);
-    });
-  }
-
-  const teamData = await cached.pending;
-  return buildPlayerStats(teamData, query.playerName, query.school, playerId);
-});
-
-ipcMain.handle("official7:search-players", async (event, query) => {
-  assertTrustedSender(event);
-  const searchTerm = typeof query?.searchTerm === "string" ? query.searchTerm.trim() : "";
-  if (searchTerm.length < 2 || searchTerm.length > 80) {
-    throw new Error("Enter 2 to 80 characters to search the CFBD roster.");
-  }
-  if (!query || query.year !== 2026) throw new Error("CFBD film search is limited to the 2026 roster.");
-
-  const apiKey = await readCfbdApiKey();
-  if (!apiKey) throw new Error("Add your CFBD API key in CFBD Settings to search the CFBD roster.");
-
-  const cacheKey = `${query.year}:${searchTerm.toLowerCase()}`;
-  let cached = playerSearchCache.get(cacheKey);
-  if (!cached || cached.expiresAt < Date.now()) {
-    const pending = searchCfbdPlayers({ searchTerm, year: query.year, apiKey });
-    cached = { pending, expiresAt: Date.now() + 5 * 60 * 1000 };
-    playerSearchCache.set(cacheKey, cached);
-    pending.catch(() => {
-      if (playerSearchCache.get(cacheKey) === cached) playerSearchCache.delete(cacheKey);
-    });
-  }
-  return cached.pending;
-});
-
 ipcMain.handle("official7:get-espn-player-game-log", async (event, query) => {
   assertTrustedSender(event);
   if (!query || query.year !== 2026) {
@@ -193,6 +101,103 @@ ipcMain.handle("official7:get-espn-player-game-log", async (event, query) => {
   });
 });
 
+ipcMain.handle("official7:get-shared-film-manifest", async (event) => {
+  assertTrustedSender(event);
+  let packagedManifest;
+  const packagedContents = await fs.readFile(path.join(__dirname, "data", "shared-film-clips.json"), "utf8");
+  try {
+    packagedManifest = JSON.parse(packagedContents);
+  } catch {
+    throw new Error("The packaged shared-film manifest is not valid JSON.");
+  }
+  try {
+    const response = await fetch(
+      "https://raw.githubusercontent.com/official7panther-coder/official7-college-football/main/data/shared-film-clips.json",
+      { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(20000) }
+    );
+    if (response.ok) {
+      const liveManifest = await response.json();
+      return validateSharedFilmManifest(liveManifest);
+    }
+  } catch {
+    // The packaged copy remains available offline or while GitHub is unreachable.
+  }
+  return validateSharedFilmManifest(packagedManifest);
+});
+
+ipcMain.handle("official7:get-github-owner-status", async (event) => {
+  assertTrustedSender(event);
+  const token = await readSavedGithubOwnerToken();
+  return {
+    configured: Boolean(token),
+    secureStorageAvailable: safeStorage.isEncryptionAvailable()
+  };
+});
+
+ipcMain.handle("official7:save-github-owner-token", async (event, value) => {
+  assertTrustedSender(event);
+  const token = typeof value === "string" ? value.trim() : "";
+  if (token.length > 512 || (!/^gh[pousr]_[A-Za-z0-9_]+$/.test(token) && !/^github_pat_[A-Za-z0-9_]+$/.test(token))) {
+    throw new Error("Enter a valid GitHub personal access token.");
+  }
+  if (!safeStorage.isEncryptionAvailable()) {
+    throw new Error("Windows secure storage is unavailable. The GitHub owner token was not saved.");
+  }
+  const encryptedToken = safeStorage.encryptString(token).toString("base64");
+  await fs.mkdir(path.dirname(githubTokenPath()), { recursive: true });
+  await fs.writeFile(
+    githubTokenPath(),
+    JSON.stringify({ encryptedToken }),
+    { encoding: "utf8", mode: 0o600 }
+  );
+  return true;
+});
+
+ipcMain.handle("official7:remove-github-owner-token", async (event) => {
+  assertTrustedSender(event);
+  await fs.unlink(githubTokenPath()).catch((error) => {
+    if (error.code !== "ENOENT") throw new Error("The saved GitHub owner token could not be removed.");
+  });
+  return true;
+});
+
+ipcMain.handle("official7:publish-shared-film-video", async (event, upload) => {
+  assertTrustedSender(event);
+  if (!upload || typeof upload.fileName !== "string" || !ArrayBuffer.isView(upload.bytes)) {
+    throw new Error("A video file is required.");
+  }
+  if (upload.bytes.byteLength > 50 * 1024 * 1024) {
+    throw new Error("The video file exceeds the 50 MB upload limit.");
+  }
+  const token = await readSavedGithubOwnerToken();
+  if (!token) throw new Error("Configure the GitHub owner token locally before uploading.");
+  return publishVideo({
+    token,
+    fileName: upload.fileName,
+    mimeType: upload.mimeType,
+    bytes: Buffer.from(upload.bytes.buffer, upload.bytes.byteOffset, upload.bytes.byteLength),
+    playerId: upload.playerId,
+    playerName: upload.playerName,
+    label: upload.label,
+    gameKey: upload.gameKey,
+    gameLabel: upload.gameLabel,
+    statKey: upload.statKey
+  });
+});
+
+ipcMain.handle("official7:update-shared-film-mapping", async (event, mapping) => {
+  assertTrustedSender(event);
+  const token = await readSavedGithubOwnerToken();
+  if (!token) throw new Error("Configure the GitHub owner token locally before changing shared film mappings.");
+  return updateClipMapping({
+    token,
+    clipId: mapping?.clipId,
+    gameKey: mapping?.gameKey || null,
+    gameLabel: mapping?.gameLabel || null,
+    statKey: mapping?.statKey || null
+  });
+});
+
 function createWindow() {
   const window = new BrowserWindow({
     width: 1440,
@@ -212,12 +217,16 @@ function createWindow() {
   window.loadFile(path.join(__dirname, "official7-college-football.html"));
 }
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
+  await fs.unlink(path.join(app.getPath("userData"), "cfbd-credentials.enc"))
+    .catch((error) => {
+      if (error.code !== "ENOENT") throw error;
+    });
   createWindow();
+});
 
-  app.on("activate", () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow();
-  });
+app.on("activate", () => {
+  if (BrowserWindow.getAllWindows().length === 0) createWindow();
 });
 
 app.on("window-all-closed", () => {

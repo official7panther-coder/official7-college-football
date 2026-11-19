@@ -764,23 +764,21 @@ select:focus{border-color:var(--chrome);}
 .video-game-add{display:flex;gap:8px;margin-top:8px;}
 .video-game-add input,.settings-card input{flex:1;background:var(--panel-2);border:1px solid var(--line);color:var(--ice);padding:9px 12px;border-radius:9px;font-size:12.5px;outline:none;}
 .video-game-add input:focus,.settings-card input:focus{border-color:var(--chrome);}
-.cfbd-section{margin-top:20px;padding-top:16px;border-top:1px solid var(--line);}
-.cfbd-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;}
-.cfbd-head h4{font-size:11px;color:var(--chrome-2);text-transform:uppercase;letter-spacing:.05em;}
-.cfbd-controls{display:flex;align-items:center;gap:8px;}
-.cfbd-controls label{font-size:10px;color:var(--muted-dim);text-transform:uppercase;}
-.cfbd-controls select{width:auto;min-width:100px;}
-.cfbd-status{font-size:11.5px;color:var(--muted);line-height:1.5;margin:8px 0;}
-.cfbd-table-wrap{overflow-x:auto;border:1px solid var(--line-soft);border-radius:9px;margin:8px 0 14px;}
-.cfbd-table{width:100%;border-collapse:collapse;font-size:11.5px;}
-.cfbd-table th,.cfbd-table td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--line-soft);white-space:nowrap;}
-.cfbd-table th{color:var(--chrome-2);font-size:9px;letter-spacing:.04em;text-transform:uppercase;background:var(--panel-2);}
-.cfbd-table td:last-child{font-family:'JetBrains Mono',monospace;}
-.cfbd-game{background:var(--panel-2);border:1px solid var(--line-soft);border-radius:9px;padding:10px 12px;margin:8px 0;}
-.cfbd-game h5{font-size:11.5px;color:#fff;margin-bottom:5px;}
+.film-controls{display:flex;align-items:center;gap:8px;}
+.film-controls label{font-size:10px;color:var(--muted-dim);text-transform:uppercase;}
+.film-controls select{width:auto;min-width:100px;}
+.stats-status{font-size:11.5px;color:var(--muted);line-height:1.5;margin:8px 0;}
+.stats-table-wrap{overflow-x:auto;border:1px solid var(--line-soft);border-radius:9px;margin:8px 0 14px;}
+.stats-table{width:100%;border-collapse:collapse;font-size:11.5px;}
+.stats-table th,.stats-table td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--line-soft);white-space:nowrap;}
+.stats-table th{color:var(--chrome-2);font-size:9px;letter-spacing:.04em;text-transform:uppercase;background:var(--panel-2);}
+.stats-table td:last-child{font-family:'JetBrains Mono',monospace;}
+.stats-game{background:var(--panel-2);border:1px solid var(--line-soft);border-radius:9px;padding:10px 12px;margin:8px 0;}
+.stats-game h5{font-size:11.5px;color:#fff;margin-bottom:5px;}
 .settings-overlay{position:fixed;inset:0;background:rgba(2,3,6,.78);backdrop-filter:blur(6px);z-index:150;display:none;align-items:center;justify-content:center;padding:18px;}
 .settings-overlay.open{display:flex;}
 .settings-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:480px;width:100%;box-shadow:var(--shadow-deep);}
+.settings-card input{margin-bottom:10px;}
 .settings-card h3{font-size:16px;color:#fff;margin-bottom:8px;}
 .settings-card p{font-size:12px;color:var(--muted);line-height:1.55;margin-bottom:12px;}
 .settings-card label{display:block;font-size:10px;color:var(--muted-dim);text-transform:uppercase;margin-bottom:5px;}
@@ -819,7 +817,7 @@ select:focus{border-color:var(--chrome);}
 .watch-film-game-select{display:block;width:100%;text-align:left;background:none;border:0;color:var(--ice);font-size:11px;font-weight:700;cursor:pointer;padding:0;}
 .watch-film-game-select:hover{color:var(--chrome-2);}
 .watch-film-game-meta{font-size:10px;color:var(--muted-dim);margin-top:4px;}
-.watch-film-game-entry .cfbd-table-wrap{margin-bottom:0;}
+.watch-film-game-entry .stats-table-wrap{margin-bottom:0;}
 @media(max-width:820px){.watch-film-layout{grid-template-columns:1fr;}.watch-film-player-list{max-height:280px;}}
 
 .note-form{display:flex;gap:8px;margin-bottom:16px;}
@@ -898,7 +896,7 @@ footer{text-align:center;padding:26px;color:var(--muted-dim);font-size:11.5px;}
     <button class="btn" id="btn-share">🔗 Copy share link</button>
     <button class="btn" id="btn-export">⭳ Export</button>
     <button class="btn" id="btn-import">⭱ Import</button>
-    <button class="btn" id="cfbd-settings-open">CFBD Settings</button>
+    <button class="btn" id="github-owner-settings-open">Owner upload setup</button>
     <input type="file" id="file-import" accept="application/json" style="display:none;">
   </div>
 </div>
@@ -1037,9 +1035,11 @@ footer{text-align:center;padding:26px;color:var(--muted-dim);font-size:11.5px;}
     <div class="section-head">
       <div>
         <h2>Watch Film</h2>
-        <p>Browse your Big Board and saved film players, or search the CFBD 2026 roster for players outside your board.</p>
+        <p>Browse your Big Board and saved film players. ESPN supplies the 2026 game log and per-game stats.</p>
       </div>
-      <button class="btn" id="watch-film-cfbd-settings-open">CFBD Settings</button>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="btn" id="github-owner-settings-watch-film">Owner upload setup</button>
+      </div>
     </div>
     <div class="watch-film-layout">
       <aside class="watch-film-sidebar">
@@ -1055,7 +1055,7 @@ footer{text-align:center;padding:26px;color:var(--muted-dim);font-size:11.5px;}
           </select>
         </div>
         <div class="watch-film-count" id="watch-film-count"></div>
-        <div class="watch-film-search-status" id="watch-film-search-status">Type 2+ characters to search the CFBD 2026 roster. A CFBD API key is required for players not already listed.</div>
+        <div class="watch-film-search-status" id="watch-film-search-status">Search your board and saved local film players.</div>
         <div class="watch-film-player-list" id="watch-film-players"></div>
       </aside>
       <div class="watch-film-stage">
@@ -1064,15 +1064,16 @@ footer{text-align:center;padding:26px;color:var(--muted-dim);font-size:11.5px;}
             <h3 id="watch-film-player-name">Select a player</h3>
             <p id="watch-film-player-sub">Film and game stats are saved with that player's local profile.</p>
           </div>
-          <div class="cfbd-controls">
+          <div class="film-controls">
             <label for="video-season-year">Film season</label>
             <select id="video-season-year" aria-label="Film season">
               <option value="2026" selected>2026</option>
             </select>
-            <button class="btn" id="watch-film-stats-refresh">Refresh game data</button>
+            <button class="btn" id="watch-film-stats-refresh">Refresh ESPN log</button>
           </div>
         </div>
-        <div class="cfbd-status" id="watch-film-stats-status">Select a player to load 2026 game data and film.</div>
+        <div class="stats-status" id="watch-film-stats-status">Select a player to load the ESPN 2026 game log and film.</div>
+        <div class="video-hint" id="watch-film-shared-status" role="status">Checking the public shared-film repository…</div>
         <div class="watch-film-data-grid">
           <section class="watch-film-data-panel">
             <details id="watch-film-season-details" open>
@@ -1083,7 +1084,7 @@ footer{text-align:center;padding:26px;color:var(--muted-dim);font-size:11.5px;}
           <section class="watch-film-data-panel">
             <details id="watch-film-game-log-details" open>
               <summary>2026 game log · select a game to filter film</summary>
-              <div class="cfbd-status" id="watch-film-game-log-status">ESPN game logs load without a CFBD API key when an exact roster match is available.</div>
+              <div class="stats-status" id="watch-film-game-log-status">ESPN game logs load when an exact roster match is available.</div>
               <label class="watch-film-stat-filter-label" for="watch-film-week-select">Choose a week/game</label>
               <select id="watch-film-week-select" aria-label="Choose a week or game">
                 <option value="all">All games</option>
@@ -1112,7 +1113,7 @@ footer{text-align:center;padding:26px;color:var(--muted-dim);font-size:11.5px;}
           </label>
         </div>
         <div class="video-form" style="margin-top:0;">
-          <button class="btn" id="video-game-assign-btn">Set selected clip to this game</button>
+          <button class="btn" id="video-game-assign-btn">Set selected clip game and stat</button>
         </div>
         <div class="video-game-add">
           <input id="video-game-add-input" type="text" placeholder="Add a game name if it isn't listed…">
@@ -1127,14 +1128,14 @@ footer{text-align:center;padding:26px;color:var(--muted-dim);font-size:11.5px;}
           <button class="btn primary" id="video-upload-btn">Upload file</button>
         </div>
         <div id="video-upload-status" class="video-hint" style="display:none;"></div>
-        <div class="video-hint">Add a separate clip for each game and assign it to that game. The CFBD schedule supplies game choices; it does not split a full-season video into clips automatically.</div>
+        <div class="video-hint">Add a separate clip for each game and assign it to that game. Select a per-game stat above to tag the clip to that stat; selecting a stat shows only matching clips.</div>
       </div>
     </div>
   </section>
 
 </main>
 
-<footer>Official 7 College Football · Your rankings, your board · Data persists locally in this browser</footer>
+<footer>Official 7 College Football · Your rankings, your board · Personal data is stored locally on this device</footer>
 
 <!-- MODAL -->
 <div class="modal-overlay" id="modal-overlay">
@@ -1162,14 +1163,6 @@ footer{text-align:center;padding:26px;color:var(--muted-dim);font-size:11.5px;}
         <h4 class="imported-stats-heading">Imported season totals</h4>
         <div class="stat-grid" id="ov-stats"></div>
         <div class="imported-stats-note" id="ov-stats-note"></div>
-        <div class="cfbd-section">
-          <div class="cfbd-head">
-            <h4>College football stats</h4>
-            <div class="cfbd-controls"><span class="cfbd-status">2026 season</span><button class="btn" id="cfbd-stats-refresh">Refresh</button></div>
-          </div>
-          <div class="cfbd-status" id="cfbd-stats-status">Add a CFBD API key in CFBD Settings to load season and game stats.</div>
-          <div id="cfbd-stats-content"></div>
-        </div>
         <div class="blurb">
           <div class="blurb-label">📋 Scouting note</div>
           <div id="ov-blurb"></div>
@@ -1203,17 +1196,17 @@ footer{text-align:center;padding:26px;color:var(--muted-dim);font-size:11.5px;}
   </div>
 </div>
 
-<div class="settings-overlay" id="cfbd-settings-overlay">
-  <div class="settings-card" role="dialog" aria-modal="true" aria-labelledby="cfbd-settings-title">
-    <h3 id="cfbd-settings-title">CollegeFootballData API</h3>
-    <p>Enter your CFBD API key to load player season and game stats. The key is encrypted on this Windows device and is never included in board exports or share links. <a href="https://collegefootballdata.com/key" target="_blank" rel="noreferrer" style="color:var(--chrome-2);">Get a free API key</a></p>
-    <label for="cfbd-api-key">API key</label>
-    <input id="cfbd-api-key" type="password" autocomplete="new-password" placeholder="Paste your CFBD API key">
-    <div class="settings-message" id="cfbd-settings-message"></div>
+<div class="settings-overlay" id="github-owner-settings-overlay">
+  <div class="settings-card" role="dialog" aria-modal="true" aria-labelledby="github-owner-settings-title">
+    <h3 id="github-owner-settings-title">GitHub owner video uploads</h3>
+    <p>Public users download film directly from the public repository. Only the owner stores a write token locally for automatic uploads and mappings.</p>
+    <label for="github-owner-token">GitHub owner token</label>
+    <input id="github-owner-token" type="password" autocomplete="off" placeholder="GitHub fine-grained token">
+    <div class="settings-message" id="github-owner-settings-message"></div>
     <div class="settings-actions">
-      <button class="btn ghost" id="cfbd-settings-close">Close</button>
-      <button class="btn danger" id="cfbd-settings-remove" style="display:none;">Remove key</button>
-      <button class="btn primary" id="cfbd-settings-save">Save key</button>
+      <button class="btn ghost" id="github-owner-settings-close">Close</button>
+      <button class="btn" id="github-owner-settings-remove">Remove token</button>
+      <button class="btn primary" id="github-owner-settings-save">Save owner token</button>
     </div>
   </div>
 </div>
@@ -1278,19 +1271,15 @@ let activeFilters = { search:"", pos:new Set() };
 let activeView = "board";
 let dragCtx = null;
 let currentModalId = null;
-const cfbdStatsCache = new Map();
 const espnGameLogCache = new Map();
 const espnGameLogRequests = new Map();
-let cfbdKeyRevision = 0;
 let currentFilmPlayerId = null;
 let watchFilmSearch = "";
 let watchFilmScope = "all";
-let watchFilmExternalResults = [];
-let watchFilmSearchTimer = null;
-let watchFilmSearchRevision = 0;
 let activeVideoGameFilter = "all";
 let activeVideoGameSelection = "unassigned";
 let watchFilmStatFilter = "all";
+let packagedSharedFilmClips = [];
 
 function saveState(){
   localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE));
@@ -1323,29 +1312,17 @@ function currentStatsYear(){
   return 2026;
 }
 
-function cfbdCacheKey(playerId, year){
-  return `${playerId}:${year}`;
-}
-
 function appendStatsTable(container, rows){
   const wrap = document.createElement('div');
-  wrap.className = 'cfbd-table-wrap';
+  wrap.className = 'stats-table-wrap';
   const table = document.createElement('table');
-  table.className = 'cfbd-table';
+  table.className = 'stats-table';
   const head = document.createElement('thead');
   const headerRow = document.createElement('tr');
   ['Category', 'Stat', 'Value'].forEach(label=>{
     const th = document.createElement('th');
     th.textContent = label;
     headerRow.appendChild(th);
-  });
-  document.getElementById('watch-film-week-select').addEventListener('change', event=>{
-    activeVideoGameFilter = event.target.value;
-    activeVideoGameSelection = activeVideoGameFilter === 'all' ? 'unassigned' : activeVideoGameFilter;
-    if(currentFilmPlayerId){
-      renderWatchFilmData(currentFilmPlayerId, cfbdStatsCache.get(cfbdCacheKey(currentFilmPlayerId, currentStatsYear())) || null);
-      renderVideoPane(getMeta(currentFilmPlayerId));
-    }
   });
   head.appendChild(headerRow);
   table.appendChild(head);
@@ -1368,8 +1345,31 @@ function gameStatKey(stat){
   return JSON.stringify([stat.category || "Other", stat.statType || "Stat"]);
 }
 
+function groupStatsByCategory(stats){
+  const groups = new Map();
+  (Array.isArray(stats) ? stats : []).forEach(stat=>{
+    const category = stat.category || "Other";
+    if(!groups.has(category)) groups.set(category, []);
+    groups.get(category).push(stat);
+  });
+  return Array.from(groups.entries()).sort((a,b)=>a[0].localeCompare(b[0]));
+}
+
+function appendStatsAccordions(container, rows){
+  groupStatsByCategory(rows).forEach(([category, stats])=>{
+    const section = document.createElement('details');
+    section.className = 'watch-film-stat-category';
+    section.open = true;
+    const summary = document.createElement('summary');
+    summary.textContent = `${category} · ${stats.length}`;
+    section.appendChild(summary);
+    appendStatsTable(section, stats);
+    container.appendChild(section);
+  });
+}
+
 function gameKeyForLogGame(game){
-  return game.gameKey || `cfbd:${game.season || currentStatsYear()}:${game.id}`;
+  return game.gameKey || `espn:${game.season || currentStatsYear()}:${game.id}`;
 }
 
 function gameWeekLabel(game){
@@ -1387,6 +1387,13 @@ function visibleGameLogGames(games, selectedGameKey){
 function filterGameStats(stats, selectedMetric){
   const rows = Array.isArray(stats) ? stats : [];
   return selectedMetric === "all" ? rows : rows.filter(stat=>gameStatKey(stat) === selectedMetric);
+}
+
+function filterVideoClips(clips, gameFilter, statFilter){
+  return (Array.isArray(clips) ? clips : []).filter(clip=>{
+    if(gameFilter !== "all" && (gameFilter === "unassigned" ? Boolean(clip.gameKey) : clip.gameKey !== gameFilter)) return false;
+    return statFilter === "all" || clip.statKey === statFilter;
+  });
 }
 
 function updateWatchFilmStatOptions(games){
@@ -1448,67 +1455,20 @@ function migrateBoardOrder(order, players, customPlayers){
   return migrated;
 }
 
-function renderCfbdStats(playerId, data){
-  if(currentModalId !== playerId) return;
-  const status = document.getElementById('cfbd-stats-status');
-  const content = document.getElementById('cfbd-stats-content');
-  content.replaceChildren();
-
-  if(!data.season.length && !data.games.length){
-    status.textContent = `No CFBD stats found for ${currentStatsYear()}. The season may not be available yet, or the player's name/school may not match CFBD records.`;
-    return;
-  }
-
-  status.textContent = `CFBD data for ${currentStatsYear()} · ${data.season.length} season stats · ${data.games.length} games`;
-  if(data.season.length){
-    const heading = document.createElement('h5');
-    heading.textContent = 'Season totals';
-    content.appendChild(heading);
-    appendStatsTable(content, data.season);
-  }
-
-  if(data.games.length){
-    const heading = document.createElement('h5');
-    heading.textContent = 'Game-by-game';
-    content.appendChild(heading);
-    data.games.forEach(game=>{
-      const card = document.createElement('div');
-      card.className = 'cfbd-game';
-      const title = document.createElement('h5');
-      const week = game.week ? `Week ${game.week}` : `Game ${game.id}`;
-      const postseason = game.seasonType && game.seasonType !== 'regular' ? ` · ${game.seasonType}` : '';
-      const score = game.score ? ` · ${game.score}` : '';
-      title.textContent = `${week}${postseason} vs ${game.opponent}${score}`;
-      card.appendChild(title);
-      if(game.date){
-        const date = document.createElement('div');
-        date.className = 'video-hint';
-        date.textContent = new Date(game.date).toLocaleDateString();
-        card.appendChild(date);
-      }
-      appendStatsTable(card, game.stats);
-      content.appendChild(card);
-    });
-  }
-}
-
-function updateWatchFilmStatsStatus(playerId, data){
+function updateWatchFilmStatsStatus(playerId){
   if(currentFilmPlayerId !== playerId) return;
   const status = document.getElementById('watch-film-stats-status');
   const player = PLAYER_MAP[playerId];
   const imported = importedSeasonRows(player);
   const importedNote = player && player.importedStatsNote ? ` ${player.importedStatsNote}.` : "";
-  if(!data.season.length){
-    status.textContent = imported.length
-      ? `Imported workbook season totals are shown below.${importedNote} No CFBD season stats were found; the ESPN game log loads separately when a roster match is available.`
-      : `No imported or CFBD season stats found for ${player.name}. The ESPN game log loads separately when a roster match is available.`;
-    return;
-  }
-  status.textContent = `${imported.length ? "Imported workbook season totals and " : ""}2026 CFBD season totals: ${data.season.length} stats. ESPN supplies the Watch Film game log when a roster match is available.${importedNote}`;
+  status.textContent = imported.length
+    ? `Imported workbook season totals are shown below. ESPN supplies game-by-game stats when an exact player and school roster match is available.${importedNote}`
+    : `No imported season totals are available for ${player.name}. ESPN game-by-game stats load separately when a roster match is available.`;
 }
 
-function renderWatchFilmData(playerId, data){
+function renderWatchFilmData(playerId){
   if(currentFilmPlayerId !== playerId) return;
+  updateWatchFilmStatsStatus(playerId);
   const season = document.getElementById('watch-film-season-stats');
   const gameLog = document.getElementById('watch-film-game-log');
   const gameLogStatus = document.getElementById('watch-film-game-log-status');
@@ -1516,17 +1476,7 @@ function renderWatchFilmData(playerId, data){
   const player = PLAYER_MAP[playerId];
   const imported = importedSeasonRows(player);
   if(imported.length) appendStatsTable(season, imported);
-  if(data && data.season.length){
-    const heading = document.createElement('h5');
-    heading.className = 'watch-film-stats-subhead';
-    heading.textContent = 'CFBD 2026 season stats';
-    season.appendChild(heading);
-    appendStatsTable(season, data.season);
-  } else if(!imported.length && !data){
-    season.innerHTML = '<div class="watch-film-data-empty">Loading season stats…</div>';
-  } else if(!imported.length) {
-    season.innerHTML = '<div class="watch-film-data-empty">No CFBD season stats are available for this player in 2026.</div>';
-  }
+  if(!imported.length) season.innerHTML = '<div class="watch-film-data-empty">No imported workbook season totals are available.</div>';
   if(player && player.importedStatsNote){
     const note = document.createElement('div');
     note.className = 'watch-film-data-empty';
@@ -1540,14 +1490,12 @@ function renderWatchFilmData(playerId, data){
   } else {
     gameLogStatus.textContent = espnLog.message;
   }
-  const espnGames = espnLog && espnLog.status === 'matched' ? espnLog.games : [];
-  const cfbdGames = data && Array.isArray(data.games) ? data.games : [];
-  const games = espnGames.length ? espnGames : cfbdGames;
+  const games = espnLog && espnLog.status === 'matched' ? espnLog.games : [];
   updateWatchFilmWeekOptions(games);
   updateWatchFilmStatOptions(games);
   gameLog.replaceChildren();
   if(!games.length){
-    gameLog.innerHTML = `<div class="watch-film-data-empty">${espnLog && espnLog.status !== 'loading' ? 'No ESPN or CFBD 2026 game log is available. You can still add a game manually and attach film.' : 'Loading the 2026 game log…'}</div>`;
+    gameLog.innerHTML = `<div class="watch-film-data-empty">${espnLog && espnLog.status !== 'loading' ? 'No ESPN 2026 game log is available. You can still add a game manually and attach film.' : 'Loading the ESPN 2026 game log…'}</div>`;
     return;
   }
   const visibleGames = visibleGameLogGames(games, activeVideoGameFilter);
@@ -1568,13 +1516,13 @@ function renderWatchFilmData(playerId, data){
     select.addEventListener('click', ()=>{
       activeVideoGameFilter = gameKey;
       activeVideoGameSelection = gameKey;
-      renderWatchFilmData(playerId, cfbdStatsCache.get(cfbdCacheKey(playerId, currentStatsYear())) || null);
+      renderWatchFilmData(playerId);
       renderVideoPane(getMeta(playerId));
     });
     entry.append(select, meta);
     const stats = Array.isArray(game.stats) ? game.stats : [];
     const filteredStats = filterGameStats(stats, watchFilmStatFilter);
-    if(filteredStats.length) appendStatsTable(entry, filteredStats);
+    if(filteredStats.length) appendStatsAccordions(entry, filteredStats);
     else if(watchFilmStatFilter !== 'all'){
       const empty = document.createElement('div');
       empty.className = 'watch-film-data-empty';
@@ -1590,21 +1538,21 @@ async function loadEspnPlayerGameLog(playerId, forceRefresh){
   if(!player) return;
   const cached = espnGameLogCache.get(playerId);
   if(cached && !forceRefresh && cached.status !== 'loading'){
-    renderWatchFilmData(playerId, cfbdStatsCache.get(cfbdCacheKey(playerId, currentStatsYear())) || null);
+    renderWatchFilmData(playerId);
     renderVideoPane(getMeta(playerId));
     return;
   }
   const revision = (espnGameLogRequests.get(playerId) || 0) + 1;
   espnGameLogRequests.set(playerId, revision);
   espnGameLogCache.set(playerId, {status:'loading', message:'Loading the ESPN 2026 game log…', games:[]});
-  renderWatchFilmData(playerId, cfbdStatsCache.get(cfbdCacheKey(playerId, currentStatsYear())) || null);
+  renderWatchFilmData(playerId);
   if(!window.official7 || !window.official7.getEspnPlayerGameLog){
     espnGameLogCache.set(playerId, {
       status:'unavailable',
-      message:'ESPN game-log lookup is available in the Official 7 desktop app; the CFBD game log will be used if available.',
+      message:'ESPN game-log lookup is available in the Official 7 desktop app.',
       games:[]
     });
-    renderWatchFilmData(playerId, cfbdStatsCache.get(cfbdCacheKey(playerId, currentStatsYear())) || null);
+    renderWatchFilmData(playerId);
     return;
   }
   try{
@@ -1623,72 +1571,13 @@ async function loadEspnPlayerGameLog(playerId, forceRefresh){
     if(espnGameLogRequests.get(playerId) !== revision) return;
     espnGameLogCache.set(playerId, {
       status:'unavailable',
-      message:error && error.message ? `${error.message} The CFBD game log will be used if available.` : 'ESPN game-log lookup failed; the CFBD game log will be used if available.',
+      message:error && error.message ? error.message : 'ESPN game-log lookup failed.',
       games:[]
     });
   }
   if(currentFilmPlayerId === playerId){
-    renderWatchFilmData(playerId, cfbdStatsCache.get(cfbdCacheKey(playerId, currentStatsYear())) || null);
+    renderWatchFilmData(playerId);
     renderVideoPane(getMeta(playerId));
-  }
-}
-
-async function loadCfbdStats(playerId, forceRefresh){
-  const player = PLAYER_MAP[playerId];
-  if(!player) return;
-  const year = currentStatsYear();
-  const keyRevision = cfbdKeyRevision;
-  const cacheKey = cfbdCacheKey(playerId, year);
-  const cached = cfbdStatsCache.get(cacheKey);
-  if(cached && !forceRefresh){
-    if(currentModalId === playerId) renderCfbdStats(playerId, cached);
-    if(currentFilmPlayerId === playerId){
-      updateWatchFilmStatsStatus(playerId, cached);
-      renderWatchFilmData(playerId, cached);
-      renderVideoPane(getMeta(playerId));
-    }
-    return;
-  }
-  const status = document.getElementById('cfbd-stats-status');
-  const content = document.getElementById('cfbd-stats-content');
-  if(currentModalId === playerId){
-    status.textContent = `Loading ${year} stats for ${player.name}…`;
-    content.replaceChildren();
-  }
-  if(currentFilmPlayerId === playerId) document.getElementById('watch-film-stats-status').textContent = `Loading 2026 game data for ${player.name}…`;
-  if(!window.official7 || !window.official7.getPlayerStats){
-    if(currentModalId === playerId) status.textContent = "CFBD stats require the Official 7 Windows desktop app.";
-    if(currentFilmPlayerId === playerId){
-      document.getElementById('watch-film-stats-status').textContent = "CFBD season stats require the Official 7 Windows desktop app.";
-      renderWatchFilmData(playerId, {season:[], games:[]});
-    }
-    return;
-  }
-
-  try{
-    const data = await window.official7.getPlayerStats({
-      playerName: player.name,
-      school: player.school,
-      playerId: player.cfbdPlayerId,
-      year,
-      forceRefresh: Boolean(forceRefresh)
-    });
-    if(keyRevision !== cfbdKeyRevision) return;
-    cfbdStatsCache.set(cacheKey, data);
-    if(currentModalId === playerId) renderCfbdStats(playerId, data);
-    if(currentFilmPlayerId === playerId){
-      updateWatchFilmStatsStatus(playerId, data);
-      renderWatchFilmData(playerId, data);
-      renderVideoPane(getMeta(playerId));
-    }
-  }catch(error){
-    const message = error && error.message ? error.message : "Couldn't load CFBD stats. Try again.";
-    if(currentModalId === playerId) status.textContent = message;
-    if(currentFilmPlayerId === playerId){
-      document.getElementById('watch-film-stats-status').textContent = message;
-      renderWatchFilmData(playerId, {season:[], games:[]});
-      renderVideoPane(getMeta(playerId));
-    }
   }
 }
 
@@ -2025,37 +1914,6 @@ function renderHome(){
   // nav cards are static; nothing dynamic to refresh here anymore
 }
 
-function watchFilmIdentity(value){
-  return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
-}
-
-function registerCfbdFilmPlayer(result){
-  const id = `cfbd-${result.id}`;
-  let player = PLAYER_MAP[id];
-  if(!player){
-    player = {
-      id,
-      cfbdPlayerId: result.id,
-      name: result.name,
-      pos: result.position || "Player",
-      school: result.school || "",
-      height: result.height || "",
-      weight: result.weight || "",
-      consensusRank: Number.MAX_SAFE_INTEGER,
-      stats: {},
-      notes: []
-    };
-    PLAYER_MAP[id] = player;
-  }
-  return player;
-}
-
-function refreshWatchFilmRosterSearch(){
-  if(watchFilmSearch.trim().length >= 2){
-    document.getElementById('watch-film-search').dispatchEvent(new Event('input'));
-  }
-}
-
 function getWatchFilmPlayers(){
   const players = new Map(PLAYERS.map(player=>[player.id, player]));
   LEGACY_PLAYERS.forEach(player=>{
@@ -2065,9 +1923,6 @@ function getWatchFilmPlayers(){
     if(player && player.id && !players.has(player.id)) players.set(player.id, player);
   });
   (STATE.filmPlayers || []).forEach(player=>{
-    if(player && player.id && !players.has(player.id)) players.set(player.id, player);
-  });
-  watchFilmExternalResults.forEach(player=>{
     if(player && player.id && !players.has(player.id)) players.set(player.id, player);
   });
   return Array.from(players.values());
@@ -2132,96 +1987,30 @@ function setWatchFilmControlsEnabled(enabled){
 function openWatchFilmPlayer(playerId){
   const player = PLAYER_MAP[playerId];
   if(!player) return;
-  if(player.cfbdPlayerId){
-    if(!Array.isArray(STATE.filmPlayers)) STATE.filmPlayers = [];
-    const savedPlayer = {
-      id: player.id,
-      cfbdPlayerId: player.cfbdPlayerId,
-      name: player.name,
-      pos: player.pos,
-      school: player.school,
-      height: player.height,
-      weight: player.weight,
-      consensusRank: Number.isSafeInteger(player.consensusRank) ? player.consensusRank : Number.MAX_SAFE_INTEGER,
-      positionRank: player.positionRank,
-      stats: player.stats || {},
-      importedStatsNote: player.importedStatsNote || "",
-      importedStatsSource: player.importedStatsSource || "",
-      importedTeam: player.importedTeam || "",
-      notes: []
-    };
-    const savedIndex = STATE.filmPlayers.findIndex(item=>item.id === player.id);
-    if(savedIndex < 0) STATE.filmPlayers.push(savedPlayer);
-    else STATE.filmPlayers[savedIndex] = {...STATE.filmPlayers[savedIndex], ...savedPlayer};
-    PLAYER_MAP[player.id] = {...player, ...savedPlayer};
-    saveState();
-  }
   currentFilmPlayerId = playerId;
   activeClipId = null;
   activeVideoGameFilter = 'all';
   activeVideoGameSelection = 'unassigned';
   watchFilmStatFilter = 'all';
   document.getElementById('watch-film-player-name').textContent = player.name;
-  document.getElementById('watch-film-player-sub').textContent = `${player.pos} · ${player.school || 'School not listed'} · game-tagged local film`;
-  document.getElementById('watch-film-stats-status').textContent = "Loading 2026 game data…";
-  renderWatchFilmData(playerId, null);
+  document.getElementById('watch-film-player-sub').textContent = `${player.pos} · ${player.school || 'School not listed'} · game-tagged film`;
+  document.getElementById('watch-film-stats-status').textContent = "Loading 2026 ESPN game data…";
+  renderWatchFilmData(playerId);
   renderWatchFilmPlayers();
   renderVideoPane(getMeta(playerId));
   loadEspnPlayerGameLog(playerId, false);
-  loadCfbdStats(playerId, false);
-  loadRemoteClips(playerId).then(()=>{
-    if(currentFilmPlayerId === playerId) renderVideoPane(getMeta(playerId));
-  }).catch(()=>{});
 }
 
 document.getElementById('watch-film-search').addEventListener('input', event=>{
   watchFilmSearch = event.target.value;
-  watchFilmExternalResults = [];
-  const revision = ++watchFilmSearchRevision;
-  clearTimeout(watchFilmSearchTimer);
-  const status = document.getElementById('watch-film-search-status');
-  const term = watchFilmSearch.trim();
-  if(term.length < 2){
-    status.textContent = "Type 2+ characters to search the CFBD 2026 roster. A CFBD API key is required for players not already listed.";
-    renderWatchFilmPlayers();
-    return;
-  }
-  if(!window.official7 || !window.official7.searchPlayers){
-    status.textContent = "CFBD roster search is available in the Official 7 desktop app with a configured API key.";
-    renderWatchFilmPlayers();
-    return;
-  }
-  status.textContent = "Searching the CFBD 2026 roster…";
+  document.getElementById('watch-film-search-status').textContent =
+    watchFilmSearch.trim() ? "Filtering your board and saved local film players." : "Search your board and saved local film players.";
   renderWatchFilmPlayers();
-  const keyRevision = cfbdKeyRevision;
-  watchFilmSearchTimer = setTimeout(async()=>{
-    try{
-      const results = await window.official7.searchPlayers({searchTerm:term, year:2026});
-      if(revision !== watchFilmSearchRevision || keyRevision !== cfbdKeyRevision) return;
-      const localPlayers = getWatchFilmPlayers();
-      watchFilmExternalResults = results.map(registerCfbdFilmPlayer).filter(result=>{
-        const name = watchFilmIdentity(result.name);
-        const school = watchFilmIdentity(result.school);
-        return !localPlayers.some(player=>
-          watchFilmIdentity(player.name) === name &&
-          watchFilmIdentity(player.school) === school
-        );
-      });
-      status.textContent = `${watchFilmExternalResults.length} CFBD roster player${watchFilmExternalResults.length === 1 ? "" : "s"} found outside your local player list.`;
-      renderWatchFilmPlayers();
-    }catch(error){
-      if(revision !== watchFilmSearchRevision || keyRevision !== cfbdKeyRevision) return;
-      status.textContent = error && error.message ? error.message : "CFBD roster search failed. Try again.";
-      renderWatchFilmPlayers();
-    }
-  }, 350);
 });
 document.getElementById('watch-film-scope').addEventListener('change', event=>{
   watchFilmScope = event.target.value;
   renderWatchFilmPlayers();
 });
-document.getElementById('watch-film-cfbd-settings-open').addEventListener('click', openCfbdSettings);
-
 /* ---------- WEEKLY REPORTS — Stock Watch (driven by this week's entered stats) ---------- */
 const STAT_FIELDS_BY_POS = {
   QB: [["YDS","Pass Yds"],["TD","Pass TD"],["INT","INT"],["RATING","Rating"]],
@@ -2855,14 +2644,11 @@ function openModal(id, tab){
     ? `Source: ${p.importedStatsSource}${p.importedTeam ? ` · ${p.importedTeam}` : ""}${p.importedStatsNote ? ` · ${p.importedStatsNote}` : ""}`
     : "No imported workbook season totals are available for this player.";
   document.getElementById('ov-blurb').textContent = scoutBlurb(p, rank);
-  document.getElementById('cfbd-stats-status').textContent = "Loading player stats…";
-  document.getElementById('cfbd-stats-content').replaceChildren();
 
   renderNotesPane(meta);
 
   switchMTab(tab || 'overview');
   document.getElementById('modal-overlay').classList.add('open');
-  loadCfbdStats(id, false);
 }
 function closeModal(){
   document.getElementById('modal-overlay').classList.remove('open');
@@ -2933,47 +2719,38 @@ function revokeActiveObjectUrl(){
   if(_activeObjectUrl){ URL.revokeObjectURL(_activeObjectUrl); _activeObjectUrl = null; }
 }
 
-/* ---------- CLOUD VIDEO STORAGE (survives across devices/browsers) ---------- */
-// Uses the Artifact platform's `assets` + `db` capabilities when this page is
-// open inside claude.ai (viewer frame). When unavailable (e.g. opened as a
-// bare local file), uploads fall back to this-device-only IndexedDB storage.
-async function getCloudCaps(){
-  if(typeof window === 'undefined' || !window.claude || !window.claude.use) return {assets:null, db:null};
+/* ---------- GITHUB-REPOSITORY VIDEO UPLOADS + SHARED CLIP MANIFEST ---------- */
+const GITHUB_VIDEO_MAX_BYTES = 50 * 1024 * 1024;
+const GITHUB_VIDEO_MIME_TYPES = new Set(["video/mp4","video/webm","video/quicktime","video/x-m4v","video/ogg"]);
+
+function getSharedFilmClips(playerId){
+  return packagedSharedFilmClips.filter(clip=>clip.playerId === playerId);
+}
+
+async function loadPackagedSharedFilmManifest(){
+  const status = document.getElementById('watch-film-shared-status');
+  if(!window.official7 || typeof window.official7.getSharedFilmManifest !== 'function'){
+    status.textContent = "Shared film is available in the installed Official 7 app.";
+    return;
+  }
   try{
-    const [assets, db] = await Promise.all([
-      window.claude.use('assets').catch(()=>null),
-      window.claude.use('db').catch(()=>null)
-    ]);
-    return {assets, db};
-  }catch(e){
-    return {assets:null, db:null};
+    const manifest = await window.official7.getSharedFilmManifest();
+    packagedSharedFilmClips = Array.isArray(manifest.clips) ? manifest.clips : [];
+    status.textContent = packagedSharedFilmClips.length
+      ? `${packagedSharedFilmClips.length} shared film clip${packagedSharedFilmClips.length === 1 ? "" : "s"} available from the public repository.`
+      : "No shared film clips are available from the public repository.";
+    if(currentFilmPlayerId) renderVideoPane(getMeta(currentFilmPlayerId));
+  }catch(error){
+    status.textContent = error && error.message ? error.message : "The shared film list could not be loaded.";
+    status.classList.add('error');
   }
 }
-const _remoteClipsCache = {}; // playerId -> array of {id, kind:'cloud', assetId, url, label, filename}
-async function loadRemoteClips(playerId){
-  const {db} = await getCloudCaps();
-  if(!db){ _remoteClipsCache[playerId] = _remoteClipsCache[playerId] || []; return _remoteClipsCache[playerId]; }
-  try{
-    const snap = await db.doc('video_clips/'+playerId).get();
-    const clips = (snap.exists && snap.data() && Array.isArray(snap.data().clips)) ? snap.data().clips : [];
-    _remoteClipsCache[playerId] = clips;
-    return clips;
-  }catch(e){
-    _remoteClipsCache[playerId] = _remoteClipsCache[playerId] || [];
-    return _remoteClipsCache[playerId];
-  }
-}
-async function saveRemoteClips(playerId, clips){
-  const {db} = await getCloudCaps();
-  if(!db) return false;
-  await db.doc('video_clips/'+playerId).set({clips});
-  _remoteClipsCache[playerId] = clips;
-  return true;
-}
+
 function getAllClips(playerId, meta){
   const local = meta.videoClips || [];
-  const remote = _remoteClipsCache[playerId] || [];
-  return local.concat(remote);
+  const shared = getSharedFilmClips(playerId);
+  const ids = new Set(local.map(clip=>clip.id));
+  return local.concat(shared.filter(clip=>!ids.has(clip.id)));
 }
 
 /* ---------- VIDEO — multi-clip support ---------- */
@@ -3005,11 +2782,10 @@ function getKnownVideoGames(playerId, meta){
   (meta.videoGames || []).forEach(game=>{
     if(game && game.gameKey && game.label) games.set(game.gameKey, game);
   });
-  const cached = cfbdStatsCache.get(cfbdCacheKey(playerId, currentStatsYear()));
   const espnLog = espnGameLogCache.get(playerId);
-  const gamesToShow = espnLog && espnLog.status === 'matched' ? espnLog.games : (cached ? cached.games : []);
+  const gamesToShow = espnLog && espnLog.status === 'matched' ? espnLog.games : [];
   gamesToShow.forEach(game=>{
-    const gameKey = game.gameKey || `cfbd:${game.season || currentStatsYear()}:${game.id}`;
+    const gameKey = gameKeyForLogGame(game);
     const week = game.week ? `Week ${game.week} · ` : '';
     const postseason = game.seasonType && game.seasonType !== 'regular' ? ` · ${game.seasonType}` : '';
     const date = game.date ? new Date(game.date).toLocaleDateString() : '';
@@ -3063,15 +2839,18 @@ function renderVideoPane(meta){
   document.getElementById('video-url-input').value = "";
   const allClips = getAllClips(currentFilmPlayerId, meta);
   renderVideoGameOptions(currentFilmPlayerId, meta);
-  const clips = activeVideoGameFilter === 'all' ? allClips : allClips.filter(clip=>
-    activeVideoGameFilter === 'unassigned' ? !clip.gameKey : clip.gameKey === activeVideoGameFilter
-  );
+  const clips = filterVideoClips(allClips, activeVideoGameFilter, watchFilmStatFilter);
 
   if(!clips.length){
     activeClipId = null;
+    const emptyMessage = allClips.length
+      ? watchFilmStatFilter !== 'all'
+        ? 'No clips are tagged with this stat'
+        : 'No clips are assigned to this game yet'
+      : 'No clips added yet';
     box.innerHTML = `<div class="video-placeholder">
       <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="m17 10 5-3v10l-5-3"/></svg>
-      <p>${allClips.length ? 'No clips are assigned to this game yet' : 'No clips added yet'}</p>
+      <p>${emptyMessage}</p>
     </div>`;
     listEl.innerHTML = "";
     return;
@@ -3080,15 +2859,14 @@ function renderVideoPane(meta){
   const active = clips.find(c=>c.id===activeClipId);
   revokeActiveObjectUrl();
 
-  if(active.kind === 'cloud'){
-    // Stored via the assets capability — works from any device/browser.
+  if(active.kind === 'github'){
     box.innerHTML = `<video controls playsinline src="${active.url}"></video>`;
   } else if(active.kind === 'upload'){
     box.innerHTML = `<div class="video-placeholder"><p>Loading your video…</p></div>`;
     idbGetBlob(active.fileKey).then(blob=>{
       if(activeClipId !== active.id) return; // user switched away while loading
       if(!blob){
-        box.innerHTML = `<div class="video-error"><p><strong>Couldn't find this file.</strong></p><p>It was uploaded from a different browser or device, so it isn't stored here. Delete this clip and re-upload it — new uploads are now saved to the cloud and will follow you everywhere.</p></div>`;
+        box.innerHTML = `<div class="video-error"><p><strong>Couldn't find this file.</strong></p><p>This older local upload is not stored on this device. Re-upload it to the shared repository or add a new clip.</p></div>`;
         return;
       }
       const objUrl = URL.createObjectURL(blob);
@@ -3118,7 +2896,7 @@ function renderVideoPane(meta){
     chip.className = `clip-chip ${clip.id===activeClipId?'active':''}`;
     chip.dataset.clip = clip.id;
     const label = document.createElement('span');
-    const icon = clip.kind === 'cloud' ? '☁️' : (clip.kind === 'upload' ? '📁' : '🎬');
+    const icon = clip.kind === 'github' ? '☁️' : (clip.kind === 'upload' ? '📁' : '🎬');
     const gameLabel = clip.gameLabel || (clip.gameKey && getKnownVideoGames(currentFilmPlayerId, meta).get(clip.gameKey)?.label);
     label.textContent = `${icon} ${clip.label || 'Clip '+(index+1)}${gameLabel ? ` · ${gameLabel}` : ''}`;
     chip.appendChild(label);
@@ -3126,6 +2904,10 @@ function renderVideoPane(meta){
     remove.dataset.delclip = clip.id;
     remove.title = 'Remove clip';
     remove.textContent = '✕';
+    if(clip.shared){
+      remove.disabled = true;
+      remove.title = 'This clip is included in the published app manifest; update the next release to remove it.';
+    }
     chip.appendChild(remove);
     clipList.appendChild(chip);
   });
@@ -3149,21 +2931,14 @@ function renderVideoPane(meta){
           idbDeleteBlob(localClip.fileKey).catch(()=>{});
         }
         saveState();
-      } else {
-        // it's a cloud clip
-        const remote = _remoteClipsCache[playerId] || [];
-        const cloudClip = remote.find(c=>c.id===clipId);
-        const newRemote = remote.filter(c=>c.id!==clipId);
-        _remoteClipsCache[playerId] = newRemote;
-        saveRemoteClips(playerId, newRemote).catch(()=>{});
-        if(cloudClip && cloudClip.assetId){
-          const {assets} = await getCloudCaps();
-          if(assets) assets.delete(cloudClip.assetId).catch(()=>{});
-        }
+      } else if(getSharedFilmClips(playerId).some(clip=>clip.id===clipId)){
+        return;
       }
       renderVideoPane(meta);
       renderBoard();
-      showToast("Clip removed");
+      showToast(localClip && localClip.kind === 'github'
+        ? "Clip mapping removed locally; the repository file remains in GitHub"
+        : "Clip removed");
     });
   });
 }
@@ -3174,9 +2949,10 @@ function selectedVideoGame(meta){
   return game ? {gameKey, gameLabel:game.label} : {gameKey:null, gameLabel:null};
 }
 
-function setClipGame(clip, game){
+function setClipGame(clip, game, statKey){
   clip.gameKey = game.gameKey;
   clip.gameLabel = game.gameLabel;
+  clip.statKey = statKey;
 }
 
 async function assignSelectedClipToGame(){
@@ -3190,22 +2966,40 @@ async function assignSelectedClipToGame(){
     return;
   }
   const game = selectedVideoGame(meta);
+  const statKey = watchFilmStatFilter === 'all' ? null : watchFilmStatFilter;
   const localClip = (meta.videoClips || []).find(clip=>clip.id===activeClipId);
   if(localClip){
-    setClipGame(localClip, game);
+    const previousGame = {
+      gameKey:localClip.gameKey || null,
+      gameLabel:localClip.gameLabel || null,
+      statKey:localClip.statKey || null
+    };
+    setClipGame(localClip, game, statKey);
     saveState();
-  } else {
-    const playerId = currentFilmPlayerId;
-    const previous = _remoteClipsCache[playerId] || [];
-    const updated = previous.map(clip=>clip.id===activeClipId ? {...clip, ...game} : clip);
-    _remoteClipsCache[playerId] = updated;
-    try{
-      if(!await saveRemoteClips(playerId, updated)) throw new Error("Remote clip storage is unavailable.");
-    }catch(error){
-      _remoteClipsCache[playerId] = previous;
-      showToast("Couldn't save the game assignment");
-      return;
+    if(localClip.kind === 'github' && window.official7?.updateSharedFilmMapping){
+      try{
+        await window.official7.updateSharedFilmMapping({
+          clipId:localClip.id,
+          gameKey:game.gameKey,
+          gameLabel:game.gameLabel,
+          statKey
+        });
+        const sharedClip = packagedSharedFilmClips.find(clip=>clip.id===localClip.id);
+        if(sharedClip) setClipGame(sharedClip, game, statKey);
+      }catch(error){
+        setClipGame(localClip, previousGame, previousGame.statKey);
+        saveState();
+        renderVideoPane(meta);
+        showToast(error && error.message ? error.message : "Could not update the shared game mapping.");
+        return;
+      }
     }
+  } else if(getSharedFilmClips(currentFilmPlayerId).some(clip=>clip.id===activeClipId)){
+    showToast("Shared GitHub film mappings cannot be changed from an inherited clip.");
+    return;
+  } else {
+    showToast("Select a local clip to change its game");
+    return;
   }
   renderVideoPane(meta);
   showToast(game.gameLabel ? `Clip set to ${game.gameLabel}` : "Clip set to unassigned");
@@ -3216,9 +3010,16 @@ document.getElementById('video-game-select').addEventListener('change', event=>{
 });
 document.getElementById('video-game-filter').addEventListener('change', event=>{
   activeVideoGameFilter = event.target.value;
-  const cached = currentFilmPlayerId && cfbdStatsCache.get(cfbdCacheKey(currentFilmPlayerId, currentStatsYear()));
-  if(currentFilmPlayerId) renderWatchFilmData(currentFilmPlayerId, cached || null);
+  if(currentFilmPlayerId) renderWatchFilmData(currentFilmPlayerId);
   renderVideoPane(getMeta(currentFilmPlayerId));
+});
+document.getElementById('watch-film-week-select').addEventListener('change', event=>{
+  activeVideoGameFilter = event.target.value;
+  activeVideoGameSelection = activeVideoGameFilter === 'all' ? 'unassigned' : activeVideoGameFilter;
+  if(currentFilmPlayerId){
+    renderWatchFilmData(currentFilmPlayerId);
+    renderVideoPane(getMeta(currentFilmPlayerId));
+  }
 });
 document.getElementById('video-game-assign-btn').addEventListener('click', assignSelectedClipToGame);
 document.getElementById('video-game-add-btn').addEventListener('click', ()=>{
@@ -3267,50 +3068,69 @@ document.getElementById('video-upload-btn').addEventListener('click', async ()=>
   const statusEl = document.getElementById('video-upload-status');
   const file = fileInput.files && fileInput.files[0];
   if(!file) return;
-  if(!file.type.startsWith('video/')){
+  if(!GITHUB_VIDEO_MIME_TYPES.has(file.type)){
     statusEl.style.display = 'block';
-    statusEl.textContent = "That doesn't look like a video file.";
+    statusEl.textContent = "Only MP4, WebM, MOV, M4V, and OGG video files are allowed.";
+    return;
+  }
+  if(file.size > GITHUB_VIDEO_MAX_BYTES){
+    statusEl.style.display = 'block';
+    statusEl.textContent = "The video file exceeds the 50 MB upload limit.";
     return;
   }
   const playerId = currentFilmPlayerId;
   const meta = getMeta(playerId);
   const label = file.name.length > 24 ? file.name.slice(0,21)+'…' : file.name;
-  statusEl.style.display = 'block';
-  statusEl.textContent = `Storing ${file.name}…`;
-  try{
-    const {assets, db} = await getCloudCaps();
-    if(assets && db){
-      // Cloud path: stored on the artifact itself — plays back on any device/browser.
-      const result = await assets.upload(file, {type: file.type || 'video/mp4'});
-      const clip = {id:'vc'+Date.now(), kind:'cloud', assetId: result.id, url: result.url, filename: file.name, label, ...selectedVideoGame(meta)};
-      const existing = _remoteClipsCache[playerId] || (await loadRemoteClips(playerId));
-      const newRemote = existing.concat([clip]);
-      await saveRemoteClips(playerId, newRemote);
-      activeClipId = clip.id;
-      statusEl.style.display = 'none';
-      renderVideoPane(meta);
-      renderBoard();
-      showToast("Video uploaded — available on any device");
-    } else {
-      // Fallback: this device/browser only (no cloud capability available here).
-      if(!meta.videoClips) meta.videoClips = [];
-      const fileKey = 'vf' + Date.now() + '_' + Math.random().toString(36).slice(2,8);
-      await idbPutBlob(fileKey, file);
-      const clip = {id:'vc'+Date.now(), kind:'upload', fileKey, filename:file.name, label, ...selectedVideoGame(meta)};
-      meta.videoClips.push(clip);
-      activeClipId = clip.id;
-      saveState();
-      statusEl.style.display = 'block';
-      statusEl.textContent = "Saved to this device only (open claude.ai to sync across devices).";
-      setTimeout(()=>{ statusEl.style.display = 'none'; }, 4000);
-      renderVideoPane(meta);
-      renderBoard();
-      showToast("Video stored on this device");
-    }
-    fileInput.value = "";
-  }catch(err){
+  if(!window.official7 || typeof window.official7.publishSharedFilmVideo !== 'function'){
     statusEl.style.display = 'block';
-    statusEl.textContent = "Couldn't store this file — it may be too large, or storage is unavailable right now.";
+    statusEl.textContent = "GitHub owner upload is available only in the desktop app.";
+    return;
+  }
+  statusEl.style.display = 'block';
+  statusEl.textContent = `Uploading ${file.name} to the public GitHub repository…`;
+  document.getElementById('video-upload-btn').disabled = true;
+  try{
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const player = PLAYER_MAP[playerId];
+    const selectedGame = selectedVideoGame(meta);
+    const result = await window.official7.publishSharedFilmVideo({
+      fileName:file.name,
+      mimeType:file.type,
+      bytes,
+      playerId,
+      playerName:player ? player.name : "",
+      label,
+      gameKey:selectedGame.gameKey,
+      gameLabel:selectedGame.gameLabel,
+      statKey:watchFilmStatFilter === 'all' ? null : watchFilmStatFilter
+    });
+    if(!Array.isArray(meta.videoClips)) meta.videoClips = [];
+    const clip = {
+      id:result.id,
+      kind:'github',
+      url:result.url,
+      filename:file.name,
+      label,
+      repoPath:result.repoPath,
+      shared:true,
+      statKey:watchFilmStatFilter === 'all' ? null : watchFilmStatFilter,
+      ...selectedGame
+    };
+    meta.videoClips.push(clip);
+    packagedSharedFilmClips = packagedSharedFilmClips.filter(item=>item.id !== clip.id);
+    packagedSharedFilmClips.push({...clip, shared:true});
+    activeClipId = clip.id;
+    saveState();
+    statusEl.textContent = "Upload complete. The video and game mapping are saved in the public GitHub repository.";
+    renderVideoPane(meta);
+    renderBoard();
+    showToast("Video published to GitHub");
+    fileInput.value = "";
+  }catch(error){
+    statusEl.style.display = 'block';
+    statusEl.textContent = error && error.message ? error.message : "GitHub upload failed.";
+  }finally{
+    document.getElementById('video-upload-btn').disabled = false;
   }
 });
 document.getElementById('ov-photo-save').addEventListener('click', ()=>{
@@ -3374,110 +3194,76 @@ document.getElementById('note-add-btn').addEventListener('click', ()=>{
   showToast("Note added");
 });
 
-function setCfbdSettingsMessage(message, isError){
-  const element = document.getElementById('cfbd-settings-message');
+function setGithubOwnerSettingsMessage(message, isError){
+  const element = document.getElementById('github-owner-settings-message');
   element.textContent = message;
   element.classList.toggle('error', Boolean(isError));
 }
 
-async function openCfbdSettings(){
-  const overlay = document.getElementById('cfbd-settings-overlay');
-  const removeButton = document.getElementById('cfbd-settings-remove');
-  const saveButton = document.getElementById('cfbd-settings-save');
-  document.getElementById('cfbd-api-key').value = '';
-  removeButton.style.display = 'none';
-  saveButton.disabled = false;
-  setCfbdSettingsMessage("Checking secure key storage…", false);
-  overlay.classList.add('open');
+async function openGithubOwnerSettings(){
+  const overlay = document.getElementById('github-owner-settings-overlay');
+  document.getElementById('github-owner-token').value = '';
+  let status = {configured:false};
   try{
-    const status = await window.official7.getCfbdKeyStatus();
-    if(!status.available){
-      saveButton.disabled = true;
-      setCfbdSettingsMessage("Secure Windows storage isn't available, so the API key can't be saved on this device.", true);
-    }else if(status.configured){
-      removeButton.style.display = '';
-      setCfbdSettingsMessage("An encrypted API key is saved on this device. The key itself cannot be viewed here.", false);
-    }else{
-      setCfbdSettingsMessage("No API key is saved on this device.", false);
+    if(window.official7 && window.official7.getGithubOwnerStatus){
+      status = await window.official7.getGithubOwnerStatus();
     }
   }catch(error){
-    setCfbdSettingsMessage(error && error.message ? error.message : "Couldn't check secure key storage.", true);
+    status = {configured:false};
   }
+  setGithubOwnerSettingsMessage(status.configured
+    ? "GitHub owner authorization is configured locally."
+    : "No write authorization is configured. Customer builds do not include one.", false);
+  overlay.classList.add('open');
 }
 
-document.getElementById('cfbd-settings-open').addEventListener('click', openCfbdSettings);
-document.getElementById('cfbd-settings-close').addEventListener('click', ()=>{
-  document.getElementById('cfbd-api-key').value = '';
-  document.getElementById('cfbd-settings-overlay').classList.remove('open');
+document.getElementById('github-owner-settings-open').addEventListener('click', openGithubOwnerSettings);
+document.getElementById('github-owner-settings-watch-film').addEventListener('click', openGithubOwnerSettings);
+document.getElementById('github-owner-settings-close').addEventListener('click', ()=>{
+  document.getElementById('github-owner-settings-overlay').classList.remove('open');
 });
-document.getElementById('cfbd-settings-overlay').addEventListener('click', event=>{
-  if(event.target.id === 'cfbd-settings-overlay') document.getElementById('cfbd-settings-close').click();
+document.getElementById('github-owner-settings-overlay').addEventListener('click', event=>{
+  if(event.target.id === 'github-owner-settings-overlay') document.getElementById('github-owner-settings-close').click();
 });
-document.getElementById('cfbd-settings-save').addEventListener('click', async ()=>{
-  const input = document.getElementById('cfbd-api-key');
-  const key = input.value;
-  input.value = '';
-  if(!key.trim()){
-    setCfbdSettingsMessage("Enter your API key first.", true);
+document.getElementById('github-owner-settings-save').addEventListener('click', async ()=>{
+  const token = document.getElementById('github-owner-token').value.trim();
+  if(!token){
+    setGithubOwnerSettingsMessage("Enter a GitHub owner token.", true);
     return;
   }
-  const button = document.getElementById('cfbd-settings-save');
-  button.disabled = true;
   try{
-    await window.official7.saveCfbdKey(key);
-    cfbdKeyRevision++;
-    cfbdStatsCache.clear();
-    refreshWatchFilmRosterSearch();
-    setCfbdSettingsMessage("API key saved encrypted on this device.", false);
-    document.getElementById('cfbd-settings-remove').style.display = '';
-    if(currentModalId) loadCfbdStats(currentModalId, true);
-    else if(currentFilmPlayerId) loadCfbdStats(currentFilmPlayerId, true);
+    await window.official7.saveGithubOwnerToken(token);
+    document.getElementById('github-owner-token').value = '';
+    setGithubOwnerSettingsMessage("GitHub owner authorization saved in Windows secure storage.", false);
+    showToast("Owner authorization saved");
   }catch(error){
-    setCfbdSettingsMessage(error && error.message ? error.message : "Couldn't save the API key.", true);
-  }finally{
-    button.disabled = false;
+    setGithubOwnerSettingsMessage(error && error.message ? error.message : "Could not save owner authorization.", true);
   }
 });
-document.getElementById('cfbd-settings-remove').addEventListener('click', async ()=>{
-  const button = document.getElementById('cfbd-settings-remove');
-  button.disabled = true;
+document.getElementById('github-owner-settings-remove').addEventListener('click', async ()=>{
   try{
-    await window.official7.removeCfbdKey();
-    cfbdKeyRevision++;
-    refreshWatchFilmRosterSearch();
-    button.style.display = 'none';
-    setCfbdSettingsMessage("Saved API key removed from this device.", false);
-    document.getElementById('cfbd-stats-status').textContent = "Add a CFBD API key in CFBD Settings to load season and game stats.";
-    document.getElementById('cfbd-stats-content').replaceChildren();
-    document.getElementById('watch-film-stats-status').textContent = "CFBD season stats and roster search need an API key. ESPN game-log lookup is independent; you can also add a game manually.";
-    cfbdStatsCache.clear();
+    await window.official7.removeGithubOwnerToken();
+    setGithubOwnerSettingsMessage("GitHub owner authorization removed.", false);
+    showToast("Owner authorization removed");
   }catch(error){
-    setCfbdSettingsMessage(error && error.message ? error.message : "Couldn't remove the API key.", true);
-  }finally{
-    button.disabled = false;
+    setGithubOwnerSettingsMessage(error && error.message ? error.message : "Could not remove owner authorization.", true);
   }
-});
-document.getElementById('cfbd-stats-refresh').addEventListener('click', ()=>{
-  if(currentModalId) loadCfbdStats(currentModalId, true);
 });
 document.getElementById('watch-film-stats-refresh').addEventListener('click', ()=>{
-  if(currentFilmPlayerId){
-    loadCfbdStats(currentFilmPlayerId, true);
-    loadEspnPlayerGameLog(currentFilmPlayerId, true);
-  }
+  if(currentFilmPlayerId) loadEspnPlayerGameLog(currentFilmPlayerId, true);
 });
 document.getElementById('watch-film-stat-filter').addEventListener('change', event=>{
   watchFilmStatFilter = event.target.value;
   if(currentFilmPlayerId){
-    renderWatchFilmData(currentFilmPlayerId, cfbdStatsCache.get(cfbdCacheKey(currentFilmPlayerId, currentStatsYear())) || null);
+    renderWatchFilmData(currentFilmPlayerId);
+    renderVideoPane(getMeta(currentFilmPlayerId));
   }
 });
 document.getElementById('video-season-year').addEventListener('change', event=>{
   if(Number(event.target.value) !== 2026) return;
   activeVideoGameFilter = 'all';
-  if(currentFilmPlayerId) loadCfbdStats(currentFilmPlayerId, true);
+  if(currentFilmPlayerId) loadEspnPlayerGameLog(currentFilmPlayerId, true);
 });
-
 let appUpdateState = {status:'idle', currentVersion:null};
 function renderAppUpdateStatus(state){
   appUpdateState = state;
@@ -3564,7 +3350,7 @@ STATE.customPlayers.forEach(cp=>{
   }
 });
 STATE.filmPlayers.forEach(player=>{
-  if(player && player.id && player.cfbdPlayerId && !PLAYER_MAP[player.id]){
+  if(player && player.id && !PLAYER_MAP[player.id]){
     PLAYER_MAP[player.id] = player;
   }
 });
@@ -3578,6 +3364,7 @@ Object.entries(STATE.photoOverrides).forEach(([pid, url])=>{
 if(orderChanged) saveState();
 renderAll();
 initAppUpdates();
+loadPackagedSharedFilmManifest();
 </script>
 </body>
 </html>

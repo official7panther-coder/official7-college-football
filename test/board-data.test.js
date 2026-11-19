@@ -11,10 +11,12 @@ function appHelpers() {
   const start = html.indexOf("function gameStatKey(stat){");
   const end = html.indexOf("\nfunction importedSeasonRows", start);
   const migrateStart = end + 1;
-  const migrateEnd = html.indexOf("\nfunction renderCfbdStats", migrateStart);
+  const migrateEnd = html.indexOf("\nfunction updateWatchFilmStatsStatus", migrateStart);
   const source = `${html.slice(start, end)}\n${html.slice(migrateStart, migrateEnd)}
 globalThis.testHelpers = {
   filterGameStats,
+  filterVideoClips,
+  groupStatsByCategory,
   migrateBoardOrder,
   updateWatchFilmStatOptions,
   updateWatchFilmWeekOptions,
@@ -137,10 +139,58 @@ test("Watch Film has collapsible stats and a week picker linked to one game's re
   assert.match(html, /<select id="watch-film-stat-filter"/);
 });
 
+test("Watch Film filters clips by selected game and stat and groups stats into accordions", () => {
+  const { filterVideoClips, groupStatsByCategory } = appHelpers();
+  const clips = [
+    { id: "pass", gameKey: "espn:2026:1", statKey: JSON.stringify(["Passing", "Attempts"]) },
+    { id: "rush", gameKey: "espn:2026:1", statKey: JSON.stringify(["Rushing", "Attempts"]) },
+    { id: "other-game", gameKey: "espn:2026:2", statKey: JSON.stringify(["Passing", "Attempts"]) }
+  ];
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(filterVideoClips(clips, "espn:2026:1", JSON.stringify(["Passing", "Attempts"])))),
+    [clips[0]]
+  );
+  assert.deepEqual(filterVideoClips(clips, "espn:2026:1", "all").map((clip) => clip.id), ["pass", "rush"]);
+  assert.deepEqual(filterVideoClips(clips, "espn:2026:1", JSON.stringify(["Receiving", "Yards"])), []);
+
+  const groups = groupStatsByCategory([
+    { category: "Rushing", statType: "Attempts" },
+    { category: "Passing", statType: "Completions" },
+    { category: "Passing", statType: "Attempts" }
+  ]);
+  assert.deepEqual(JSON.parse(JSON.stringify(groups)), [
+    ["Passing", [
+      { category: "Passing", statType: "Completions" },
+      { category: "Passing", statType: "Attempts" }
+    ]],
+    ["Rushing", [{ category: "Rushing", statType: "Attempts" }]]
+  ]);
+  assert.match(html, /appendStatsAccordions\(entry, filteredStats\)/);
+});
+
 test("Tankathon refresh UI and request bridge are removed", () => {
   const main = fs.readFileSync(path.join(root, "main.js"), "utf8");
   const preload = fs.readFileSync(path.join(root, "preload.js"), "utf8");
   assert.doesNotMatch(html, /tankathon-refresh-btn|refreshTankathonRankings|Refresh Tankathon ranks/);
   assert.doesNotMatch(main, /fetchTankathonBoard|refresh-tankathon-rankings/);
   assert.doesNotMatch(preload, /refreshTankathonRankings|refresh-tankathon-rankings/);
+});
+
+test("CFBD integration is removed and ESPN remains the only live stats source", () => {
+  const main = fs.readFileSync(path.join(root, "main.js"), "utf8");
+  const preload = fs.readFileSync(path.join(root, "preload.js"), "utf8");
+  assert.doesNotMatch(html, /cfbd-settings|official7:.*cfbd|api\.collegefootballdata\.com/i);
+  assert.doesNotMatch(main, /api\.collegefootballdata\.com|official7:.*cfbd/i);
+  assert.doesNotMatch(preload, /cfbd|collegefootballdata/i);
+  assert.match(html, /getEspnPlayerGameLog/);
+  assert.match(html, /Imported season totals/);
+});
+
+test("GitHub owner uploads use secure write auth and public repository manifests", () => {
+  assert.match(html, /publishSharedFilmVideo/);
+  assert.match(html, /GITHUB_VIDEO_MAX_BYTES/);
+  assert.match(html, /GITHUB_VIDEO_MIME_TYPES/);
+  assert.match(html, /public GitHub repository/);
+  assert.match(html, /getSharedFilmManifest/);
+  assert.doesNotMatch(html, /api\.cloudinary\.com|upload_preset|Cloudinary setup/i);
 });

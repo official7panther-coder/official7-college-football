@@ -11,10 +11,11 @@ contextBridge.exposeInMainWorld("official7", {
     ipcRenderer.on("official7:app-update-status", listener);
     return () => ipcRenderer.removeListener("official7:app-update-status", listener);
   },
-  getCfbdKeyStatus: () => ipcRenderer.invoke("official7:cfbd-key-status"),
-  saveCfbdKey: (key) => ipcRenderer.invoke("official7:save-cfbd-key", key),
-  removeCfbdKey: () => ipcRenderer.invoke("official7:remove-cfbd-key"),
-  getPlayerStats: (query) => ipcRenderer.invoke("official7:get-player-stats", query),
   getEspnPlayerGameLog: (query) => ipcRenderer.invoke("official7:get-espn-player-game-log", query),
-  searchPlayers: (query) => ipcRenderer.invoke("official7:search-players", query)
+  getSharedFilmManifest: () => ipcRenderer.invoke("official7:get-shared-film-manifest"),
+  getGithubOwnerStatus: () => ipcRenderer.invoke("official7:get-github-owner-status"),
+  saveGithubOwnerToken: (token) => ipcRenderer.invoke("official7:save-github-owner-token", token),
+  removeGithubOwnerToken: () => ipcRenderer.invoke("official7:remove-github-owner-token"),
+  publishSharedFilmVideo: (upload) => ipcRenderer.invoke("official7:publish-shared-film-video", upload),
+  updateSharedFilmMapping: (mapping) => ipcRenderer.invoke("official7:update-shared-film-mapping", mapping)
 });
