@@ -1,0 +1,67 @@
+{
+  "name": "official7-big-board",
+  "version": "1.0.2",
+  "description": "Official 7 — 2027 Big Board desktop app",
+  "main": "main.js",
+  "author": "Official 7",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64 --publish never",
+    "dist:publish": "electron-builder --win nsis --x64 --publish always",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "electron": "^39.2.7",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.official7.bigboard",
+    "productName": "Official 7 Big Board",
+    "publish": {
+      "provider": "github",
+      "owner": "official7panther-coder",
+      "repo": "official7-college-football",
+      "releaseType": "release"
+    },
+    "asar": true,
+    "files": [
+      "main.js",
+      "preload.js",
+      "lib/**",
+      "official7-college-football.html",
+      "assets\\official7-logo.png",
+      "assets\\official7-icon.ico",
+      "package.json"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "win": {
+      "icon": "assets\\official7-icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "${productName}-${version}-Setup.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "installerIcon": "assets\\official7-icon.ico",
+      "uninstallerIcon": "assets\\official7-icon.ico",
+      "installerHeaderIcon": "assets\\official7-icon.ico",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  },
+  "dependencies": {
+    "cheerio": "^1.2.0",
+    "electron-updater": "^6.8.11"
+  }
+}
