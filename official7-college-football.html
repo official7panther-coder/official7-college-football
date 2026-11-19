@@ -812,7 +812,7 @@ select:focus{border-color:var(--chrome);}
 .watch-film-stats-subhead{font-size:10px;color:var(--chrome-2);margin:12px 0 4px;}
 .watch-film-data-panel details>summary{cursor:pointer;color:var(--chrome-2);font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;margin-bottom:8px;}
 .watch-film-stat-filter-label{display:block;color:var(--muted);font-size:10px;margin:8px 0 4px;}
-#watch-film-stat-filter{width:100%;margin-bottom:8px;background:var(--panel-2);border:1px solid var(--line);color:var(--ice);padding:7px 9px;border-radius:8px;font-size:11px;}
+#watch-film-stat-filter,#watch-film-week-select{width:100%;margin-bottom:8px;background:var(--panel-2);border:1px solid var(--line);color:var(--ice);padding:7px 9px;border-radius:8px;font-size:11px;}
 .watch-film-data-empty{font-size:11px;color:var(--muted);line-height:1.5;padding:8px 0;}
 .watch-film-game-entry{background:var(--panel-2);border:1px solid var(--line-soft);border-radius:9px;padding:9px 10px;margin:7px 0;}
 .watch-film-game-entry.active{border-color:var(--chrome);}
@@ -1075,13 +1075,19 @@ footer{text-align:center;padding:26px;color:var(--muted-dim);font-size:11.5px;}
         <div class="cfbd-status" id="watch-film-stats-status">Select a player to load 2026 game data and film.</div>
         <div class="watch-film-data-grid">
           <section class="watch-film-data-panel">
-            <h4>2026 season stats</h4>
-            <div id="watch-film-season-stats"><div class="watch-film-data-empty">Select a player to load available season stats.</div></div>
+            <details id="watch-film-season-details" open>
+              <summary>2026 season stats</summary>
+              <div id="watch-film-season-stats"><div class="watch-film-data-empty">Select a player to load available season stats.</div></div>
+            </details>
           </section>
           <section class="watch-film-data-panel">
             <details id="watch-film-game-log-details" open>
               <summary>2026 game log · select a game to filter film</summary>
               <div class="cfbd-status" id="watch-film-game-log-status">ESPN game logs load without a CFBD API key when an exact roster match is available.</div>
+              <label class="watch-film-stat-filter-label" for="watch-film-week-select">Choose a week/game</label>
+              <select id="watch-film-week-select" aria-label="Choose a week or game">
+                <option value="all">All games</option>
+              </select>
               <label class="watch-film-stat-filter-label" for="watch-film-stat-filter">Per-game stat</label>
               <select id="watch-film-stat-filter" aria-label="Filter game log by stat">
                 <option value="all">All available stats</option>
@@ -1333,6 +1339,14 @@ function appendStatsTable(container, rows){
     th.textContent = label;
     headerRow.appendChild(th);
   });
+  document.getElementById('watch-film-week-select').addEventListener('change', event=>{
+    activeVideoGameFilter = event.target.value;
+    activeVideoGameSelection = activeVideoGameFilter === 'all' ? 'unassigned' : activeVideoGameFilter;
+    if(currentFilmPlayerId){
+      renderWatchFilmData(currentFilmPlayerId, cfbdStatsCache.get(cfbdCacheKey(currentFilmPlayerId, currentStatsYear())) || null);
+      renderVideoPane(getMeta(currentFilmPlayerId));
+    }
+  });
   head.appendChild(headerRow);
   table.appendChild(head);
   const body = document.createElement('tbody');
@@ -1352,6 +1366,22 @@ function appendStatsTable(container, rows){
 
 function gameStatKey(stat){
   return JSON.stringify([stat.category || "Other", stat.statType || "Stat"]);
+}
+
+function gameKeyForLogGame(game){
+  return game.gameKey || `cfbd:${game.season || currentStatsYear()}:${game.id}`;
+}
+
+function gameWeekLabel(game){
+  const week = game.week ? `Week ${game.week}` : `Game ${game.id}`;
+  const opponent = `${game.atVs ? `${game.atVs} ` : ""}${game.opponent || "Opponent unavailable"}`;
+  const result = [game.score, game.result].filter(Boolean).join(" · ");
+  return `${week} · ${opponent}${result ? ` · ${result}` : ""}`;
+}
+
+function visibleGameLogGames(games, selectedGameKey){
+  const selectedGame = games.find(game=>gameKeyForLogGame(game) === selectedGameKey);
+  return selectedGame ? [selectedGame] : games;
 }
 
 function filterGameStats(stats, selectedMetric){
@@ -1382,6 +1412,24 @@ function updateWatchFilmStatOptions(games){
   });
   watchFilmStatFilter = metrics.has(previous) ? previous : "all";
   select.value = watchFilmStatFilter;
+}
+
+function updateWatchFilmWeekOptions(games){
+  const select = document.getElementById('watch-film-week-select');
+  select.replaceChildren();
+  const allOption = document.createElement('option');
+  allOption.value = "all";
+  allOption.textContent = "All games";
+  select.appendChild(allOption);
+  games.forEach(game=>{
+    const option = document.createElement('option');
+    option.value = gameKeyForLogGame(game);
+    option.textContent = gameWeekLabel(game);
+    select.appendChild(option);
+  });
+  select.value = games.some(game=>gameKeyForLogGame(game) === activeVideoGameFilter)
+    ? activeVideoGameFilter
+    : "all";
 }
 
 function importedSeasonRows(player){
@@ -1495,14 +1543,16 @@ function renderWatchFilmData(playerId, data){
   const espnGames = espnLog && espnLog.status === 'matched' ? espnLog.games : [];
   const cfbdGames = data && Array.isArray(data.games) ? data.games : [];
   const games = espnGames.length ? espnGames : cfbdGames;
+  updateWatchFilmWeekOptions(games);
   updateWatchFilmStatOptions(games);
   gameLog.replaceChildren();
   if(!games.length){
     gameLog.innerHTML = `<div class="watch-film-data-empty">${espnLog && espnLog.status !== 'loading' ? 'No ESPN or CFBD 2026 game log is available. You can still add a game manually and attach film.' : 'Loading the 2026 game log…'}</div>`;
     return;
   }
-  games.forEach(game=>{
-    const gameKey = game.gameKey || `cfbd:${game.season || currentStatsYear()}:${game.id}`;
+  const visibleGames = visibleGameLogGames(games, activeVideoGameFilter);
+  visibleGames.forEach(game=>{
+    const gameKey = gameKeyForLogGame(game);
     const entry = document.createElement('article');
     entry.className = `watch-film-game-entry ${activeVideoGameFilter===gameKey?'active':''}`;
     const select = document.createElement('button');
@@ -2072,7 +2122,7 @@ function renderWatchFilmPlayers(){
 }
 
 function setWatchFilmControlsEnabled(enabled){
-  ['watch-film-stats-refresh','video-game-select','video-game-filter','video-game-assign-btn',
+  ['watch-film-stats-refresh','watch-film-week-select','video-game-select','video-game-filter','video-game-assign-btn',
    'watch-film-stat-filter','video-game-add-input','video-game-add-btn','video-url-input','video-save-btn',
    'video-file-input','video-upload-btn'].forEach(id=>{
     document.getElementById(id).disabled = !enabled;
@@ -3167,7 +3217,7 @@ document.getElementById('video-game-select').addEventListener('change', event=>{
 document.getElementById('video-game-filter').addEventListener('change', event=>{
   activeVideoGameFilter = event.target.value;
   const cached = currentFilmPlayerId && cfbdStatsCache.get(cfbdCacheKey(currentFilmPlayerId, currentStatsYear()));
-  if(cached) renderWatchFilmData(currentFilmPlayerId, cached);
+  if(currentFilmPlayerId) renderWatchFilmData(currentFilmPlayerId, cached || null);
   renderVideoPane(getMeta(currentFilmPlayerId));
 });
 document.getElementById('video-game-assign-btn').addEventListener('click', assignSelectedClipToGame);

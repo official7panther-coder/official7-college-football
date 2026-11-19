@@ -13,18 +13,35 @@ function appHelpers() {
   const migrateStart = end + 1;
   const migrateEnd = html.indexOf("\nfunction renderCfbdStats", migrateStart);
   const source = `${html.slice(start, end)}\n${html.slice(migrateStart, migrateEnd)}
-globalThis.testHelpers = {filterGameStats, migrateBoardOrder, updateWatchFilmStatOptions};`;
+globalThis.testHelpers = {
+  filterGameStats,
+  migrateBoardOrder,
+  updateWatchFilmStatOptions,
+  updateWatchFilmWeekOptions,
+  visibleGameLogGames
+};`;
   const context = {
     watchFilmStatFilter: "all",
+  activeVideoGameFilter: "all",
     document: {
-      getElementById() {
-        return context.select;
+    getElementById(id) {
+      return id === "watch-film-week-select" ? context.weekSelect : context.statSelect;
       },
       createElement() {
         return { value: "", textContent: "" };
       }
     },
-    select: {
+  statSelect: {
+      value: "all",
+      options: [],
+      replaceChildren() {
+        this.options = [];
+      },
+      appendChild(option) {
+        this.options.push(option);
+      }
+    },
+    weekSelect: {
       value: "all",
       options: [],
       replaceChildren() {
@@ -82,17 +99,31 @@ test("board migration keeps a saved personal order and appends new imported pros
   ]));
 });
 
-test("Watch Film stat options use returned categories and selected filters remain per-game aggregates", () => {
-  const { filterGameStats, updateWatchFilmStatOptions, context } = appHelpers();
+test("Watch Film has collapsible stats and a week picker linked to one game's result, totals, and film", () => {
+  const { filterGameStats, updateWatchFilmStatOptions, updateWatchFilmWeekOptions, visibleGameLogGames, context } = appHelpers();
   const games = [
-    { stats: [
+    { id: "401000001", gameKey: "espn:2026:401000001", week: 1, opponent: "Texas", score: "20-17", result: "W", stats: [
       { category: "Passing", statType: "Attempts", stat: 20 },
       { category: "Passing", statType: "Yards", stat: 230 },
       { category: "Rushing", statType: "Attempts", stat: 4 }
+    ] },
+    { id: "401000002", gameKey: "espn:2026:401000002", week: 2, opponent: "Oregon", score: "14-24", result: "L", stats: [
+      { category: "Passing", statType: "Attempts", stat: 18 }
     ] }
   ];
+  updateWatchFilmWeekOptions(games);
   updateWatchFilmStatOptions(games);
-  assert.deepEqual(context.select.options.map((option) => option.textContent), [
+  assert.deepEqual(context.weekSelect.options.map((option) => option.textContent), [
+    "All games",
+    "Week 1 · Texas · 20-17 · W",
+    "Week 2 · Oregon · 14-24 · L"
+  ]);
+  context.activeVideoGameFilter = "espn:2026:401000002";
+  updateWatchFilmWeekOptions(games);
+  assert.equal(context.weekSelect.value, "espn:2026:401000002");
+  assert.equal(JSON.stringify(visibleGameLogGames(games, context.weekSelect.value)), JSON.stringify([games[1]]));
+  assert.equal(visibleGameLogGames(games, "all").length, games.length);
+  assert.deepEqual(context.statSelect.options.map((option) => option.textContent), [
     "All available stats",
     "Passing · Attempts",
     "Passing · Yards",
@@ -101,6 +132,8 @@ test("Watch Film stat options use returned categories and selected filters remai
   const yards = filterGameStats(games[0].stats, JSON.stringify(["Passing", "Yards"]));
   assert.equal(JSON.stringify(yards), JSON.stringify([{ category: "Passing", statType: "Yards", stat: 230 }]));
   assert.match(html, /<details id="watch-film-game-log-details" open>/);
+  assert.match(html, /<details id="watch-film-season-details" open>/);
+  assert.match(html, /<select id="watch-film-week-select"/);
   assert.match(html, /<select id="watch-film-stat-filter"/);
 });
 
