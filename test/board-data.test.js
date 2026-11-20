@@ -129,7 +129,8 @@ test("Watch Film has collapsible stats and a week picker linked to one game's re
     "All available stats",
     "Passing · Attempts",
     "Passing · Yards",
-    "Rushing · Attempts"
+    "Rushing · Attempts",
+    "Incompletions"
   ]);
   const yards = filterGameStats(games[0].stats, JSON.stringify(["Passing", "Yards"]));
   assert.equal(JSON.stringify(yards), JSON.stringify([{ category: "Passing", statType: "Yards", stat: 230 }]));
