@@ -846,6 +846,170 @@ footer{text-align:center;padding:26px;color:var(--muted-dim);font-size:11.5px;}
   .pick-row{grid-template-columns:40px 1fr;}
   .pick-team{grid-column:1/-1;}
 }
+
+/* ===== Official 7 visual upgrade (v1.0.9) ===== */
+:root{ --tier:#3b9bff; --ease:cubic-bezier(.22,.8,.26,1); }
+/* tier colour bands */
+.divider-row{ background:linear-gradient(90deg, color-mix(in srgb,var(--tier) 22%,transparent), transparent 75%); border-top-color:var(--tier); }
+.divider-row .divider-label{ color:var(--tier); text-shadow:0 0 18px color-mix(in srgb,var(--tier) 55%,transparent); }
+.board-row{ border-left:3px solid var(--tier); }
+.board-row:hover{ border-left-color:var(--tier); background:
+  linear-gradient(155deg, color-mix(in srgb,var(--tier) 12%,transparent), transparent 45%), var(--panel);
+  transform:translateX(3px); box-shadow:0 10px 28px -14px color-mix(in srgb,var(--tier) 60%,transparent); }
+.board-row .rank-badge{ border-color:var(--tier); box-shadow:inset 0 0 0 1px rgba(255,255,255,.06), 0 0 14px -4px var(--tier); }
+/* entrance + view animations */
+@keyframes o7-rise{ from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:none} }
+@keyframes o7-pop{ 0%{transform:scale(.6);opacity:0} 70%{transform:scale(1.12)} 100%{transform:scale(1);opacity:1} }
+@keyframes o7-up{ 0%{transform:translateY(5px);opacity:0} 100%{transform:none;opacity:1} }
+@keyframes o7-down{ 0%{transform:translateY(-5px);opacity:0} 100%{transform:none;opacity:1} }
+@keyframes o7-grow{ from{transform:scaleX(0)} to{transform:scaleX(1)} }
+@keyframes o7-draw{ from{stroke-dashoffset:var(--len)} to{stroke-dashoffset:0} }
+.board-row.o7-in{ animation:o7-rise .45s var(--ease) both; animation-delay:calc(var(--i,0) * 18ms); }
+.view.active{ animation:o7-rise .35s var(--ease) both; }
+.delta-up{ animation:o7-up .5s var(--ease) both; box-shadow:0 0 12px -4px var(--riser); }
+.delta-down{ animation:o7-down .5s var(--ease) both; box-shadow:0 0 12px -4px var(--faller); }
+.delta-up,.delta-down{ font-weight:700; }
+/* grade badges */
+.o7-grade{ flex-shrink:0; min-width:38px; height:28px; padding:0 8px; border-radius:8px; border:1px solid var(--line);
+  background:var(--panel-2); color:var(--muted-dim); font:700 12px 'JetBrains Mono',monospace; cursor:pointer;
+  display:flex; align-items:center; justify-content:center; transition:transform .15s var(--ease), border-color .15s; }
+.o7-grade:hover{ transform:scale(1.08); border-color:var(--chrome); }
+.o7-grade.set{ animation:o7-pop .35s var(--ease) both; color:#04101c; border-color:transparent; }
+.o7-grade.g-a{ background:linear-gradient(135deg,#34e2ac,#12b886); }
+.o7-grade.g-b{ background:linear-gradient(135deg,#7fc4ff,#3b9bff); }
+.o7-grade.g-c{ background:linear-gradient(135deg,#ffe08a,#ffcf52); }
+.o7-grade.g-d{ background:linear-gradient(135deg,#ff9aa2,#ff5f6b); }
+/* compare charts */
+.o7-charts{ display:grid; grid-template-columns:minmax(280px,380px) 1fr; gap:18px; margin-bottom:18px; }
+@media(max-width:900px){ .o7-charts{ grid-template-columns:1fr; } }
+.o7-card{ background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px; }
+.o7-card h4{ margin:0 0 12px; font:400 14px 'Anton',sans-serif; letter-spacing:.06em; text-transform:uppercase; color:var(--chrome-2); }
+.o7-legend{ display:flex; flex-wrap:wrap; gap:10px; margin-top:10px; font-size:11.5px; color:var(--muted); }
+.o7-legend i{ display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:6px; vertical-align:-1px; }
+.o7-radar polygon.shape{ stroke-dasharray:var(--len); animation:o7-draw .9s var(--ease) both; }
+.o7-bar-row{ margin-bottom:12px; }
+.o7-bar-label{ font:600 10.5px 'JetBrains Mono',monospace; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin-bottom:5px; }
+.o7-bar{ display:flex; align-items:center; gap:8px; margin-bottom:4px; }
+.o7-bar .track{ flex:1; height:8px; background:var(--panel-2); border-radius:6px; overflow:hidden; }
+.o7-bar .fill{ height:100%; border-radius:6px; transform-origin:left; animation:o7-grow .8s var(--ease) both; }
+.o7-bar .num{ width:52px; text-align:right; font:600 11px 'JetBrains Mono',monospace; color:var(--ice); }
+@media (prefers-reduced-motion:reduce){ *{ animation-duration:.01ms !important; animation-delay:0ms !important; transition-duration:.01ms !important; } }
+
+
+/* ===== Official 7 blue-neon theme (v1.1.0) — applies to every tab ===== */
+:root{
+  --void:#030a18; --panel:rgba(8,20,46,.82); --panel-2:rgba(12,30,66,.72);
+  --line:rgba(59,155,255,.28); --line-soft:rgba(59,155,255,.14);
+  --ice:#eaf4ff; --muted:#8fb0d6; --muted-dim:#5f7ea6;
+  --chrome:#2f8dff; --chrome-2:#8cc8ff; --chrome-dim:#0f3b7a;
+  --glow:0 0 0 1px rgba(59,155,255,.35), 0 0 22px -4px rgba(47,141,255,.55), inset 0 0 22px -12px rgba(47,141,255,.6);
+  --radius:12px; --radius-sm:8px;
+  --head:'Inter',system-ui,sans-serif;
+}
+html{ background:var(--void); }
+body{ background:
+  radial-gradient(1100px 380px at 12% -80px, rgba(47,141,255,.38), transparent 70%),
+  radial-gradient(1100px 380px at 88% -80px, rgba(47,141,255,.30), transparent 70%),
+  radial-gradient(900px 500px at 50% 110%, rgba(18,80,190,.45), transparent 70%),
+  linear-gradient(180deg,#040d22 0%,#030a18 60%,#02060f 100%) fixed; }
+body.bg-locker::after{ content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background:linear-gradient(180deg,rgba(3,10,24,.50) 0%,rgba(3,10,24,.72) 55%,rgba(3,10,24,.92) 100%); }
+main{ max-width:1560px; }
+/* titles: heavy italic like the mockups */
+h1,h2,h3,.section-head h2,.hero-title{ font-family:var(--head); font-style:italic; font-weight:900; letter-spacing:.01em; text-transform:uppercase; }
+.section-head h2::after{ content:" //"; color:var(--chrome); letter-spacing:-.08em; text-shadow:0 0 14px rgba(47,141,255,.9); }
+.section-head p{ color:var(--muted); }
+.view{ padding-top:6px; }
+
+/* ===== top nav ===== */
+.o7-topnav{ position:sticky; top:0; z-index:60; display:flex; align-items:center; gap:14px; padding:10px clamp(14px,2.4vw,34px);
+  background:linear-gradient(180deg,rgba(4,14,36,.96),rgba(4,14,36,.82)); backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line); box-shadow:0 8px 30px -14px rgba(47,141,255,.7); }
+.o7-topnav .o7-logo{ height:54px; width:auto; border-radius:8px; cursor:pointer; filter:drop-shadow(0 0 10px rgba(47,141,255,.8)); }
+.o7-links{ display:flex; gap:8px; flex:1; justify-content:center; flex-wrap:wrap; }
+.o7-link{ display:flex; align-items:center; gap:8px; padding:9px 16px; border-radius:10px; border:1px solid var(--line); background:linear-gradient(180deg,rgba(18,44,92,.75),rgba(8,20,46,.8));
+  color:var(--ice); font:800 12.5px var(--head); letter-spacing:.07em; text-transform:uppercase; cursor:pointer; transition:transform .15s var(--ease), box-shadow .2s, border-color .2s; }
+.o7-link svg{ width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:2; }
+.o7-link:hover{ transform:translateY(-1px); border-color:var(--chrome-2); box-shadow:var(--glow); }
+.o7-link.active{ background:linear-gradient(180deg,#2f8dff,#1456c4); border-color:#8cc8ff; box-shadow:var(--glow); }
+.o7-right{ display:flex; align-items:center; gap:10px; min-width:0; }
+.o7-right .app-update-controls{ display:flex; align-items:center; gap:8px; font-size:11px; color:var(--muted); }
+.o7-right .app-update-status{ max-width:170px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.o7-iconbtn{ width:40px; height:40px; border-radius:50%; border:1px solid var(--line); background:rgba(10,26,58,.8); color:var(--ice); cursor:pointer; display:grid; place-items:center; }
+.o7-iconbtn:hover{ box-shadow:var(--glow); }
+@media(max-width:1180px){ .o7-link span{ display:none; } .o7-right .app-version,.o7-right .app-update-status{ display:none; } }
+
+/* old hero is replaced by per-page headers except on the board */
+.hero{ display:none; }
+body.view-board .hero{ display:flex; min-height:230px; background:linear-gradient(180deg,rgba(4,14,36,.2),rgba(3,10,24,.85)); border-bottom:1px solid var(--line); }
+.hero .logo-img,.hero-top{ display:none; }
+.hero-title{ font-size:clamp(34px,5vw,64px); } .hero-title em{ color:var(--chrome-2); text-shadow:0 0 22px rgba(47,141,255,.9); }
+.toolbar{ background:rgba(4,14,36,.72); border-bottom:1px solid var(--line); }
+body:not(.view-board) .toolbar{ display:none; }
+body.view-board .toolbar .app-update-controls{ display:none; }
+
+/* ===== panels, cards, buttons, inputs everywhere ===== */
+.btn{ background:linear-gradient(180deg,rgba(24,56,112,.85),rgba(10,26,58,.9)); border:1px solid var(--line); color:var(--ice); border-radius:10px; font-weight:700; transition:box-shadow .2s, transform .15s var(--ease), border-color .2s; }
+.btn:hover{ border-color:var(--chrome-2); box-shadow:var(--glow); transform:translateY(-1px); }
+.btn.primary{ background:linear-gradient(180deg,#2f8dff,#1456c4); border-color:#8cc8ff; }
+input[type=text],input[type=search],input[type=number],input:not([type]),select,textarea{ background:rgba(6,18,42,.85)!important; border:1px solid var(--line)!important; color:var(--ice)!important; border-radius:10px; }
+input:focus,select:focus,textarea:focus{ outline:none; border-color:var(--chrome-2)!important; box-shadow:var(--glow); }
+.board-row,.stock-form,.watch-film-sidebar,.watch-film-data-panel,.scouting-list,.scouting-editor,.compare-table-wrap,.note-item,.clip-chip,.weekly-card,.empty-state,.positions-col,.pos-col{
+  background:var(--panel); border:1px solid var(--line); box-shadow:inset 0 0 26px -16px rgba(47,141,255,.7); }
+.chip,.pos-chip{ border-color:var(--line); background:rgba(8,22,50,.8); }
+.chip.active,.pos-chip.active{ background:linear-gradient(180deg,#2f8dff,#1456c4); border-color:#8cc8ff; box-shadow:var(--glow); }
+.nav-grid{ display:none; }
+
+/* ===== HOME dashboard ===== */
+#view-home .section-head{ display:none; }
+.o7-home{ display:grid; grid-template-columns:minmax(280px,1fr) minmax(360px,1.25fr) minmax(280px,1fr); gap:18px; padding:8px 0 24px; align-items:start; }
+@media(max-width:1100px){ .o7-home{ grid-template-columns:1fr; } }
+.o7-col{ display:flex; flex-direction:column; gap:18px; min-width:0; }
+.o7-box{ background:var(--panel); border:1px solid rgba(59,155,255,.5); border-radius:14px; padding:14px 16px; box-shadow:var(--glow); position:relative; overflow:hidden; }
+.o7-box::before{ content:""; position:absolute; inset:0 0 auto 0; height:2px; background:linear-gradient(90deg,transparent,var(--chrome-2),transparent); opacity:.8; }
+.o7-box h3{ margin:0 0 10px; font-size:17px; color:var(--ice); display:flex; align-items:center; gap:8px; }
+.o7-box h3 small{ margin-left:auto; font:600 11px var(--head); color:var(--muted); text-transform:none; font-style:normal; letter-spacing:0; }
+.o7-rowitem{ display:flex; align-items:center; gap:10px; padding:8px; border-radius:10px; border:1px solid transparent; cursor:pointer; transition:background .15s, border-color .15s, transform .15s var(--ease); }
+.o7-rowitem:hover{ background:rgba(47,141,255,.14); border-color:var(--line); transform:translateX(3px); }
+.o7-rank{ font:900 italic 26px var(--head); color:var(--ice); width:42px; text-shadow:0 0 12px rgba(47,141,255,.8); }
+.o7-ph{ width:46px; height:46px; border-radius:50%; background:#0d2350 center/cover no-repeat; border:2px solid rgba(140,200,255,.6); flex-shrink:0; display:grid; place-items:center; font:800 13px var(--head); color:var(--chrome-2); overflow:hidden; }
+.o7-ph img{ width:100%; height:100%; object-fit:cover; }
+.o7-nm{ font:800 14px var(--head); } .o7-sub{ font-size:11.5px; color:var(--muted); }
+.o7-ovr{ margin-left:auto; min-width:46px; text-align:center; padding:5px 8px; border-radius:9px; border:2px solid #f5c84b; color:#ffe08a; background:rgba(60,44,6,.6); font:900 20px var(--head); line-height:1; box-shadow:0 0 14px -4px #f5c84b; }
+.o7-ovr small{ display:block; font:700 8.5px var(--head); letter-spacing:.1em; opacity:.8; }
+.o7-ovr.none{ border-color:var(--line); color:var(--muted); background:rgba(8,22,50,.6); box-shadow:none; font-size:15px; }
+.o7-brand{ text-align:center; padding:6px 0 0; }
+.o7-brand img{ width:min(100%,400px); -webkit-mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 100%); mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 100%); filter:drop-shadow(0 0 30px rgba(47,141,255,.85)); }
+.o7-brand h2{ font-size:clamp(30px,4vw,50px); margin:6px 0 2px; text-shadow:0 0 24px rgba(47,141,255,.9); }
+.o7-brand h2::after{ content:none!important; }
+.o7-brand p{ margin:0; font:700 13px var(--head); letter-spacing:.38em; color:var(--chrome-2); }
+.o7-counters{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.o7-counter{ text-align:center; padding:12px 6px; }
+.o7-counter b{ display:block; font:900 italic 34px var(--head); text-shadow:0 0 16px rgba(47,141,255,.9); }
+.o7-counter span{ font:700 11px var(--head); letter-spacing:.12em; color:var(--muted); }
+.o7-tiles{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+@media(max-width:700px){ .o7-tiles{ grid-template-columns:repeat(2,1fr); } }
+.o7-tile{ aspect-ratio:1/1.05; border-radius:14px; border:1px solid rgba(140,200,255,.55); cursor:pointer; position:relative; overflow:hidden;
+  background:linear-gradient(160deg,rgba(47,141,255,.38),rgba(6,18,44,.94) 70%); box-shadow:var(--glow); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px;
+  font:900 italic clamp(13px,1.15vw,19px) var(--head); text-transform:uppercase; text-align:center; line-height:1.05; padding:0 4px; transition:transform .2s var(--ease), box-shadow .2s; }
+.o7-tile:hover{ transform:translateY(-4px) scale(1.02); box-shadow:0 0 0 1px #8cc8ff, 0 0 34px -2px rgba(47,141,255,.95); }
+.o7-tile svg{ width:38px; height:38px; stroke:var(--ice); fill:none; stroke-width:1.8; filter:drop-shadow(0 0 8px rgba(140,200,255,.9)); }
+.o7-spot{ display:flex; gap:14px; align-items:flex-end; min-height:230px; background:linear-gradient(180deg,rgba(47,141,255,.12),rgba(6,18,44,.92)); }
+.o7-spot .photo{ width:46%; aspect-ratio:1/1.1; background:#0d2350 center/cover no-repeat; border-radius:12px; border:1px solid var(--line); display:grid; place-items:center; font:900 54px var(--head); color:var(--chrome-dim); }
+.o7-spot .info{ flex:1; }
+.o7-spot .info .o7-ovr{ margin:10px 0; display:inline-block; }
+.o7-actions{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px; }
+.o7-actions .btn{ padding:9px 4px; font-size:11px; letter-spacing:.06em; text-transform:uppercase; }
+.o7-act{ display:flex; gap:10px; align-items:flex-start; padding:8px 4px; border-bottom:1px solid var(--line-soft); font-size:12.5px; }
+.o7-act:last-child{ border:0; } .o7-act i{ color:var(--chrome-2); font-style:normal; } .o7-act small{ display:block; color:var(--muted); font-size:11px; }
+.o7-empty{ color:var(--muted); font-size:12.5px; padding:6px 2px; }
+.o7-thumb{ width:64px; height:40px; border-radius:6px; background:linear-gradient(135deg,#0d2a5e,#06142e); border:1px solid var(--line); display:grid; place-items:center; flex-shrink:0; color:var(--chrome-2); }
+
+/* ===== numeric grade badge on board rows ===== */
+.o7-grade{ font-family:var(--head); }
+.o7-grade.set{ background:rgba(60,44,6,.7); color:#ffe08a; border:2px solid #f5c84b; box-shadow:0 0 12px -4px #f5c84b; }
+.o7-grade-input{ width:54px; height:28px; text-align:center; font:800 12px var(--head); }
+
 </style>
 </head>
 <body>
@@ -920,9 +1084,9 @@ footer{text-align:center;padding:26px;color:var(--muted-dim);font-size:11.5px;}
       </div>
       <div class="nav-card" data-goto="watch-film">
         <span class="nav-eyebrow">Player Film</span>
-        <h3>Watch Film</h3>
+        <h3>Film Room</h3>
         <p>Find prospects on or off your board, organize clips by game, and watch their film.</p>
-        <span class="nav-cta">Open Watch Film →</span>
+        <span class="nav-cta">Open Film Room →</span>
       </div>
       <div class="nav-card" data-goto="compare">
         <span class="nav-eyebrow">Head to Head</span>
@@ -1034,7 +1198,7 @@ footer{text-align:center;padding:26px;color:var(--muted-dim);font-size:11.5px;}
   <section class="view" id="view-watch-film">
     <div class="section-head">
       <div>
-        <h2>Watch Film</h2>
+        <h2>Film Room</h2>
         <p>Browse your Big Board and saved film players. ESPN supplies the 2026 game log and per-game stats.</p>
       </div>
       <div style="display:flex;gap:8px;align-items:center;">
@@ -1708,7 +1872,7 @@ function renderBoard(){
         <div class="compare-check ${isCompared?'checked':''}" data-compare="${p.id}" title="Add to compare">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>
         </div>
-        <button class="icon-btn ${meta.videoClips.length?'active':''}" data-openvideo="${p.id}" title="Watch Film" style="position:relative;">
+        <button class="icon-btn ${meta.videoClips.length?'active':''}" data-openvideo="${p.id}" title="Film Room" style="position:relative;">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="m17 10 5-3v10l-5-3"/></svg>
           ${meta.videoClips.length? `<span class="badge-count">${meta.videoClips.length}</span>`:""}
         </button>
@@ -3410,6 +3574,291 @@ if(orderChanged) saveState();
 renderAll();
 initAppUpdates();
 loadPackagedSharedFilmManifest();
+
+/* ===== Official 7 visual upgrade (v1.0.9): additive, observes the DOM so existing render code is untouched ===== */
+(function(){
+  "use strict";
+  const TIER_COLORS = ["#ffcf52","#34e2ac","#3b9bff","#a78bfa","#ff8a5c","#ff5f6b","#7d90a6"];
+  const SERIES = ["#3b9bff","#ffcf52","#34e2ac","#ff5f6b","#a78bfa","#ff8a5c"];
+  const GRADES = ["", "A+","A","A-","B+","B","B-","C+","C","C-","D"];
+  const gradeClass = g => g ? "g-" + g[0].toLowerCase() : "";
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+  /* ---------- board: tier bands, stagger, grade badges ---------- */
+  const list = document.getElementById("board-list");
+  let busy = false;
+  function decorateBoard(){
+    if(!list || busy) return;
+    busy = true;
+    try{
+      let tier = -1, i = 0;
+      list.querySelectorAll(":scope > li").forEach(li=>{
+        if(li.classList.contains("divider-row")){ tier++; }
+        const color = TIER_COLORS[Math.max(tier,0) % TIER_COLORS.length];
+        li.style.setProperty("--tier", tier < 0 && !list.querySelector(".divider-row") ? "#3b9bff" : color);
+        if(li.classList.contains("board-row")){
+          if(!li.dataset.o7){
+            li.dataset.o7 = "1";
+            li.style.setProperty("--i", Math.min(i, 25));
+            li.classList.add("o7-in");
+            const id = li.dataset.id;
+            const meta = (typeof getMeta === "function") ? getMeta(id) : {};
+            const btn = document.createElement("button");
+            btn.className = "o7-grade" + (meta.grade ? " set " + gradeClass(meta.grade) : "");
+            btn.textContent = meta.grade || "—";
+            btn.title = "Click to cycle grade (shift-click to go back)";
+            btn.addEventListener("click", e=>{
+              e.stopPropagation();
+              const m = getMeta(id);
+              const idx = GRADES.indexOf(m.grade || "");
+              const next = (idx + (e.shiftKey ? GRADES.length - 1 : 1)) % GRADES.length;
+              m.grade = GRADES[next] || undefined;
+              if(!m.grade) delete m.grade;
+              saveState();
+              btn.className = "o7-grade" + (m.grade ? " set " + gradeClass(m.grade) : "");
+              btn.textContent = m.grade || "—";
+            });
+            const actions = li.querySelector(".row-actions");
+            if(actions) actions.parentNode.insertBefore(btn, actions);
+          }
+          i++;
+        }
+      });
+    } finally { busy = false; }
+  }
+  if(list){
+    new MutationObserver(()=>{ if(!busy) decorateBoard(); }).observe(list, {childList:true});
+    decorateBoard();
+  }
+
+  /* ---------- compare: radar + bars ---------- */
+  const cmp = document.getElementById("compare-content");
+  let cmpBusy = false;
+  const num = v => { const n = typeof v === "number" ? v : parseFloat(String(v).replace(/,/g,"")); return isFinite(n) ? n : null; };
+
+  function radarSVG(players, keys, maxes){
+    const S = 320, c = S/2, R = 112, n = keys.length;
+    const pt = (k, r) => { const a = -Math.PI/2 + (2*Math.PI*k/n); return [c + r*Math.cos(a), c + r*Math.sin(a)]; };
+    let g = "";
+    [.25,.5,.75,1].forEach(f=>{ g += `<polygon points="${keys.map((_,k)=>pt(k,R*f).join(",")).join(" ")}" fill="none" stroke="#1b2634" stroke-width="1"/>`; });
+    keys.forEach((key,k)=>{
+      const [x,y] = pt(k,R), [lx,ly] = pt(k,R+20);
+      g += `<line x1="${c}" y1="${c}" x2="${x}" y2="${y}" stroke="#1b2634"/>`;
+      g += `<text x="${lx}" y="${ly}" fill="#7d90a6" font-size="10" font-family="JetBrains Mono,monospace" text-anchor="middle" dominant-baseline="middle">${esc(key.length>11?key.slice(0,10)+"…":key)}</text>`;
+    });
+    players.forEach((p,pi)=>{
+      const pts = keys.map((key,k)=>{ const v = num(p.stats[key]); return pt(k, R * (v && maxes[key] ? v/maxes[key] : 0)).map(x=>x.toFixed(1)).join(","); });
+      const col = SERIES[pi % SERIES.length];
+      g += `<polygon class="shape" style="--len:900" points="${pts.join(" ")}" fill="${col}" fill-opacity=".16" stroke="${col}" stroke-width="2.2" stroke-linejoin="round"/>`;
+    });
+    return `<svg class="o7-radar" viewBox="0 0 ${S} ${S}" width="100%" role="img" aria-label="Radar chart comparing selected players">${g}</svg>`;
+  }
+
+  function barsHTML(players, keys, maxes){
+    return keys.map(key=>`<div class="o7-bar-row"><div class="o7-bar-label">${esc(key)}</div>` +
+      players.map((p,pi)=>{
+        const v = num(p.stats[key]); const w = v && maxes[key] ? Math.max(2, v/maxes[key]*100) : 0;
+        return `<div class="o7-bar"><div class="track"><div class="fill" style="width:${w}%;background:${SERIES[pi%SERIES.length]};animation-delay:${pi*60}ms"></div></div><span class="num">${v===null?"—":esc(p.stats[key])}</span></div>`;
+      }).join("") + `</div>`).join("");
+  }
+
+  function decorateCompare(){
+    if(!cmp || cmpBusy) return;
+    cmpBusy = true;
+    try{
+      const old = cmp.querySelector(".o7-charts"); if(old) old.remove();
+      const players = (STATE.compare || []).map(id=>PLAYER_MAP[id]).filter(Boolean);
+      if(players.length < 2 || !cmp.querySelector(".compare-table-wrap")) return;
+      const keys = [...new Set(players.flatMap(p=>Object.keys(p.stats || {})))].filter(k=>players.some(p=>num(p.stats[k]) !== null));
+      if(!keys.length) return;
+      const maxes = {}; keys.forEach(k=>{ maxes[k] = Math.max(...players.map(p=>num(p.stats[k]) || 0)); });
+      const radarKeys = keys.filter(k=>players.filter(p=>num(p.stats[k]) !== null).length >= 2).slice(0,8);
+      const legend = `<div class="o7-legend">${players.map((p,i)=>`<span><i style="background:${SERIES[i%SERIES.length]}"></i>${esc(p.name)}</span>`).join("")}</div>`;
+      const wrap = document.createElement("div");
+      wrap.className = "o7-charts";
+      wrap.innerHTML = `<div class="o7-card"><h4>Profile</h4>${radarKeys.length>=3 ? radarSVG(players, radarKeys, maxes) : '<p style="color:var(--muted);font-size:12px">Needs 3+ shared stats for a radar.</p>'}${legend}</div>` +
+        `<div class="o7-card"><h4>Head to head</h4>${barsHTML(players, keys.slice(0,10), maxes)}</div>`;
+      cmp.prepend(wrap);
+    } finally { cmpBusy = false; }
+  }
+  if(cmp){
+    new MutationObserver(()=>{ if(!cmpBusy) decorateCompare(); }).observe(cmp, {childList:true});
+    decorateCompare();
+  }
+})();
+
+
+/* ===== Official 7 blue-neon theme (v1.1.0): top nav, Home dashboard, numeric grades ===== */
+(function(){
+  "use strict";
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const ICON = {
+    home:'<svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>',
+    board:'<svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
+    film:'<svg viewBox="0 0 24 24"><path d="M6 4v16l14-8z"/></svg>',
+    reports:'<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/></svg>',
+    compare:'<svg viewBox="0 0 24 24"><path d="M7 7h13l-3-3M17 17H4l3 3"/></svg>',
+    rankings:'<svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>',
+    search:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>'
+  };
+  const NAV = [
+    ["home","Home","home"],["board","Big Board","board"],["watch-film","Film Room","film"],
+    ["scouting","Reports","reports"],["compare","Compare","compare"],["positions","Rankings","rankings"]
+  ];
+
+  /* ---------- top nav ---------- */
+  const logoSrc = (document.querySelector(".hero .logo-img") || {}).src || "assets/official7-logo.png";
+  const nav = document.createElement("nav");
+  nav.className = "o7-topnav";
+  nav.setAttribute("aria-label", "Main");
+  nav.innerHTML = `<img class="o7-logo" src="${logoSrc}" alt="Official 7 College Football" data-nav="home">
+    <div class="o7-links">${NAV.map(([v,l,i])=>`<button class="o7-link" data-nav="${v}">${ICON[i]}<span>${l}</span></button>`).join("")}</div>
+    <div class="o7-right"><button class="o7-iconbtn" id="o7-search-btn" title="Search the board" aria-label="Search">${ICON.search}</button></div>`;
+  document.body.insertBefore(nav, document.body.firstChild);
+  const upd = document.querySelector(".app-update-controls");
+  if(upd) nav.querySelector(".o7-right").prepend(upd);
+  nav.addEventListener("click", e=>{
+    const t = e.target.closest("[data-nav]");
+    if(t){ switchView(t.dataset.nav); return; }
+    if(e.target.closest("#o7-search-btn")){
+      switchView("board");
+      const s = document.getElementById("search-input"); if(s) s.focus();
+    }
+  });
+
+  const baseSwitch = switchView;
+  switchView = function(view){
+    baseSwitch(view);
+    document.body.classList.toggle("view-board", view === "board");
+    nav.querySelectorAll(".o7-link").forEach(b=>b.classList.toggle("active", b.dataset.nav === view || (view==="weekly" && b.dataset.nav==="scouting")));
+    if(view === "home") renderHomeDashboard();
+  };
+
+  /* ---------- helpers over app data ---------- */
+  const ovrOf = id => { const v = Number(getMeta(id).ovr); return Number.isFinite(v) && v > 0 ? v : null; };
+  const ovrBadge = id => { const v = ovrOf(id); return v ? `<div class="o7-ovr">${v}<small>OVR</small></div>` : `<div class="o7-ovr none">—</div>`; };
+  const photo = p => p && p.photo ? `<img src="${esc(p.photo)}" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode(this.dataset.i))" data-i="${esc(((p.name||'?').split(' ').map(w=>w[0]).slice(0,2).join('')))}">` : esc(((p&&p.name)||"?").split(" ").map(w=>w[0]).slice(0,2).join(""));
+  const ranked = () => { const idx = playerRankIndex(); return PLAYERS.filter(p=>idx[p.id]).sort((a,b)=>idx[a.id]-idx[b.id]); };
+  function allClips(){
+    const out = [];
+    getWatchFilmPlayers().forEach(p=>{ getAllClips(p.id, getMeta(p.id)).forEach(c=>out.push({p, c})); });
+    const stamp = c => Number(String(c.id).match(/(\d{12,})/)?.[1]) || 0;
+    return out.sort((a,b)=>stamp(b.c)-stamp(a.c));
+  }
+  function timeAgo(ts){
+    if(!ts) return "";
+    const m = Math.round((Date.now()-ts)/60000);
+    if(m < 1) return "just now"; if(m < 60) return m+" min ago";
+    const h = Math.round(m/60); if(h < 24) return h+" hr ago";
+    return Math.round(h/24)+" days ago";
+  }
+  window.o7LogActivity = function(kind, text, playerId){
+    if(!Array.isArray(STATE.activity)) STATE.activity = [];
+    STATE.activity.unshift({ ts: Date.now(), kind, text, playerId: playerId || null });
+    STATE.activity = STATE.activity.slice(0, 40);
+    saveState();
+  };
+  const baseOpen = openWatchFilmPlayer;
+  openWatchFilmPlayer = function(id){
+    baseOpen(id);
+    const p = PLAYER_MAP[id];
+    if(p && !(STATE.activity||[]).slice(0,1).some(a=>a.kind==="film" && a.playerId===id && Date.now()-a.ts < 60000)) o7LogActivity("film", "Watched film: "+p.name, id);
+  };
+
+  /* ---------- HOME dashboard ---------- */
+  function renderHomeDashboard(){
+    const host = document.getElementById("view-home");
+    if(!host) return;
+    let root = document.getElementById("o7-home");
+    if(!root){ root = document.createElement("div"); root.id = "o7-home"; root.className = "o7-home"; host.appendChild(root); }
+    const list = ranked();
+    const top = list.slice(0,5);
+    const spot = list[0];
+    const clips = allClips();
+    const noteCount = PLAYERS.reduce((n,p)=>n+((getMeta(p.id).notes||[]).length),0);
+    const feed = (STATE.activity||[]).slice(0,5);
+    const goBtn = (view, label, icon) => `<div class="o7-tile" data-home="${view}">${ICON[icon]}<span>${label}</span></div>`;
+    root.innerHTML = `
+      <div class="o7-col">
+        <div class="o7-box"><h3>Top Prospects</h3>
+          ${top.map((p,i)=>`<div class="o7-rowitem" data-open="${esc(p.id)}"><div class="o7-rank">#${i+1}</div><div class="o7-ph">${photo(p)}</div>
+            <div><div class="o7-nm">${esc(p.name)}</div><div class="o7-sub">${esc(p.pos)} · ${esc(p.school||"")}</div></div>${ovrBadge(p.id)}</div>`).join("") || '<div class="o7-empty">Add prospects to your board.</div>'}
+        </div>
+        <div class="o7-box"><h3>Recent Activity</h3>
+          ${feed.length ? feed.map(a=>`<div class="o7-act"><i>▶</i><div>${esc(a.text)}<small>${timeAgo(a.ts)}</small></div></div>`).join("") : '<div class="o7-empty">Open some film or add notes and your activity shows up here.</div>'}
+        </div>
+      </div>
+      <div class="o7-col">
+        <div class="o7-brand"><img src="${logoSrc}" alt="Official 7 College Football"><h2>Official 7</h2><p>SCOUT // ANALYZE // DRAFT</p></div>
+        <div class="o7-counters">
+          <div class="o7-box o7-counter"><b>${PLAYERS.length}</b><span>PROSPECTS</span></div>
+          <div class="o7-box o7-counter"><b>${clips.length}</b><span>FILM CLIPS</span></div>
+          <div class="o7-box o7-counter"><b>${noteCount}</b><span>NOTES</span></div>
+        </div>
+        <div class="o7-tiles">${goBtn("board","Big Board","board")}${goBtn("watch-film","Film Room","film")}${goBtn("scouting","Reports","reports")}${goBtn("compare","Compare","compare")}</div>
+      </div>
+      <div class="o7-col">
+        <div class="o7-box"><h3>Player Spotlight</h3>
+          ${spot ? `<div class="o7-spot"><div class="photo" style="${spot.photo?`background-image:url('${esc(spot.photo)}')`:""}">${spot.photo?"":esc(spot.name[0])}</div>
+            <div class="info"><div class="o7-nm" style="font-size:22px;font-style:italic;text-transform:uppercase">${esc(spot.name)}</div><div class="o7-sub">${esc(spot.pos)} · ${esc(spot.school||"")}</div>${ovrBadge(spot.id)}</div></div>
+            <div class="o7-actions"><button class="btn" data-spot="film">Film Room</button><button class="btn" data-spot="report">View Report</button><button class="btn" data-spot="card">Player Card</button></div>` : '<div class="o7-empty">No players on the board yet.</div>'}
+        </div>
+        <div class="o7-box"><h3>Film Queue <small>${clips.length} clip${clips.length===1?"":"s"}</small></h3>
+          ${clips.slice(0,3).map(({p,c})=>`<div class="o7-rowitem" data-film="${esc(p.id)}" data-clip="${esc(c.id)}"><div class="o7-thumb">▶</div>
+            <div><div class="o7-nm">${esc(p.name)}</div><div class="o7-sub">${esc(c.gameLabel||c.label||"Clip")}</div></div></div>`).join("") || '<div class="o7-empty">No clips yet — upload film in the Film Room.</div>'}
+        </div>
+      </div>`;
+    root.onclick = e=>{
+      const home = e.target.closest("[data-home]"); if(home){ switchView(home.dataset.home); return; }
+      const open = e.target.closest("[data-open]"); if(open){ openModal(open.dataset.open); return; }
+      const film = e.target.closest("[data-film]"); if(film){ switchView("watch-film"); openWatchFilmPlayer(film.dataset.film); activeClipId = film.dataset.clip; renderVideoPane(getMeta(film.dataset.film)); return; }
+      const sp = e.target.closest("[data-spot]"); if(!sp || !spot) return;
+      if(sp.dataset.spot === "film"){ switchView("watch-film"); openWatchFilmPlayer(spot.id); }
+      else if(sp.dataset.spot === "report"){ scoutingActiveId = spot.id; switchView("scouting"); }
+      else openModal(spot.id);
+    };
+  }
+  window.renderHomeDashboard = renderHomeDashboard;
+
+  /* ---------- numeric OVR grade on board rows (replaces letter cycling) ---------- */
+  const list = document.getElementById("board-list");
+  function convertGrades(){
+    if(!list) return;
+    list.querySelectorAll(".o7-grade").forEach(btn=>{
+      if(btn.dataset.num) return;
+      btn.dataset.num = "1";
+      const clone = btn.cloneNode(false);
+      const li = btn.closest(".board-row"); const id = li && li.dataset.id;
+      const paint = ()=>{ const v = ovrOf(id); clone.className = "o7-grade" + (v ? " set" : ""); clone.textContent = v || "OVR"; };
+      clone.dataset.num = "1"; clone.title = "Click to set this player's overall grade (0–100)";
+      clone.addEventListener("click", e=>{
+        e.stopPropagation();
+        const input = document.createElement("input");
+        input.type = "number"; input.min = 0; input.max = 100; input.className = "o7-grade-input"; input.value = ovrOf(id) || "";
+        clone.replaceWith(input); input.focus(); input.select();
+        const done = save => {
+          if(save){
+            const raw = input.value.trim(); const m = getMeta(id);
+            if(raw === "") delete m.ovr; else { const n = Math.max(0, Math.min(100, Math.round(Number(raw)))); if(Number.isFinite(n)) m.ovr = n; }
+            delete m.grade; saveState();
+          }
+          input.replaceWith(clone); paint();
+        };
+        input.addEventListener("keydown", ev=>{ if(ev.key==="Enter") done(true); if(ev.key==="Escape") done(false); });
+        input.addEventListener("blur", ()=>done(true));
+        input.addEventListener("click", ev=>ev.stopPropagation());
+      });
+      btn.replaceWith(clone); paint();
+    });
+  }
+  if(list){ new MutationObserver(()=>setTimeout(convertGrades,0)).observe(list,{childList:true,subtree:true}); convertGrades(); }
+
+  /* initial state */
+  document.body.classList.toggle("view-board", activeView === "board");
+  nav.querySelectorAll(".o7-link").forEach(b=>b.classList.toggle("active", b.dataset.nav === activeView));
+  if(activeView === "home") renderHomeDashboard();
+})();
+
 </script>
 </body>
 </html>
