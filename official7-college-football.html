@@ -1010,6 +1010,62 @@ input:focus,select:focus,textarea:focus{ outline:none; border-color:var(--chrome
 .o7-grade.set{ background:rgba(60,44,6,.7); color:#ffe08a; border:2px solid #f5c84b; box-shadow:0 0 12px -4px #f5c84b; }
 .o7-grade-input{ width:54px; height:28px; text-align:center; font:800 12px var(--head); }
 
+
+/* ===== Official 7 Film Room v2 ===== */
+#view-watch-film > .section-head{ display:none; }
+.o7-fr{ display:grid; grid-template-columns:270px minmax(0,1fr) 370px; gap:16px; align-items:start; padding:6px 0 30px; }
+@media(max-width:1250px){ .o7-fr{ grid-template-columns:260px minmax(0,1fr); } .o7-fr-right{ grid-column:1 / -1; } }
+@media(max-width:850px){ .o7-fr{ grid-template-columns:1fr; } }
+.o7-fr-left,.o7-fr-center,.o7-fr-right{ display:flex; flex-direction:column; gap:14px; min-width:0; }
+.o7-fr .o7-box h3{ font-size:15px; }
+.o7-fr .watch-film-sidebar{ position:static; max-height:300px; overflow:auto; background:none; border:0; box-shadow:none; padding:0; }
+.o7-fr .watch-film-player-list{ max-height:210px; overflow:auto; }
+.o7-lib-row{ display:flex; justify-content:space-between; width:100%; padding:9px 12px; margin-bottom:4px; border-radius:9px; border:1px solid transparent; background:transparent; color:var(--ice); font:700 13px var(--head); cursor:pointer; text-align:left; }
+.o7-lib-row b{ color:var(--chrome-2); } .o7-lib-row:hover{ background:rgba(47,141,255,.14); }
+.o7-lib-row.on{ background:linear-gradient(180deg,#2f8dff,#1456c4); border-color:#8cc8ff; box-shadow:var(--glow); } .o7-lib-row.on b{ color:#fff; }
+.o7-f{ display:grid; grid-template-columns:84px 1fr; align-items:center; gap:8px; margin-bottom:8px; font:700 12.5px var(--head); } .o7-f select{ width:100%; padding:7px 9px; }
+.o7-f #video-game-filter{ width:100%; }
+.o7-angles{ display:flex; gap:8px; margin-bottom:10px; }
+.o7-tabbtn{ padding:7px 14px; border-radius:9px; border:1px solid var(--line); background:rgba(8,22,50,.8); color:var(--ice); font:800 12px var(--head); cursor:pointer; }
+.o7-tabbtn.on{ background:linear-gradient(180deg,#2f8dff,#1456c4); border-color:#8cc8ff; box-shadow:var(--glow); }
+.o7-fr-video .video-box{ border-radius:12px; overflow:hidden; border:1px solid var(--line); background:#02060f; }
+.o7-strip-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font:800 13px var(--head); }
+.o7-mini{ margin-left:8px; padding:5px 10px; border-radius:8px; border:1px solid var(--line); background:rgba(8,22,50,.8); color:var(--ice); font:800 11px var(--head); cursor:pointer; }
+.o7-strip #video-clip-list .clip-list{ display:flex; gap:10px; overflow-x:auto; padding-bottom:6px; flex-wrap:nowrap; }
+.o7-strip .clip-chip{ flex:0 0 150px; flex-direction:column; align-items:stretch; padding:6px; gap:6px; border-radius:10px; border:1px solid var(--line); background:rgba(8,22,50,.8); }
+.o7-strip .clip-chip.active{ border-color:#8cc8ff; box-shadow:var(--glow); }
+.o7-strip .clip-chip span{ font-size:11px; line-height:1.25; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.o7-strip .clip-chip button{ position:absolute; top:8px; right:8px; }
+.o7-strip .clip-chip{ position:relative; }
+.o7-thumb2{ position:relative; width:100%; aspect-ratio:16/9; border-radius:7px; overflow:hidden; background:linear-gradient(135deg,#0d2a5e,#06142e); display:grid; place-items:center; }
+.o7-thumb2 video{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; } .o7-thumb2 i{ position:relative; font-style:normal; color:#fff; text-shadow:0 0 8px #000; }
+.o7-trio{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,.9fr); gap:14px; } .o7-trio .o7-box{ min-width:0; } @media(max-width:1350px){ .o7-trio{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); } #o7-tags{ grid-column:1 / -1; } } @media(max-width:900px){ .o7-trio{ grid-template-columns:1fr; } }
+.o7-dl{ display:grid; grid-template-columns:78px 1fr; gap:6px; align-items:center; padding:5px 0; border-bottom:1px solid var(--line-soft); font-size:12px; } .o7-dl span{ color:var(--muted); } .o7-dl input,.o7-dl select{ padding:5px 8px; font-size:12px; }
+.o7-addrow{ display:flex; gap:8px; margin-bottom:10px; } .o7-addrow input{ flex:1; padding:8px 10px; }
+.o7-note{ position:relative; display:flex; gap:10px; align-items:flex-start; padding:8px; border:1px solid var(--line-soft); border-radius:9px; margin-bottom:6px; background:rgba(8,22,50,.6); }
+.o7-note p{ margin:0; flex:1; font-size:12.5px; } .o7-note p small{ display:block; color:var(--muted); }
+.o7-ts{ padding:3px 7px; border-radius:6px; border:1px solid var(--line); color:var(--chrome-2); font:700 11px 'JetBrains Mono',monospace; }
+.o7-x{ background:none; border:0; color:var(--muted); cursor:pointer; } .o7-x:hover{ color:var(--ice); } .o7-ed{ width:100%; padding:4px 8px; }
+.o7-tagwrap{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+.o7-tag{ padding:8px 14px; border-radius:9px; border:1px solid var(--line); background:rgba(8,22,50,.8); color:var(--ice); font:800 12px var(--head); cursor:pointer; }
+.o7-tag.on{ background:linear-gradient(180deg,#2f8dff,#1456c4); border-color:#8cc8ff; box-shadow:var(--glow); }
+.o7-manage summary{ cursor:pointer; font:800 13px var(--head); text-transform:uppercase; letter-spacing:.06em; }
+.o7-manage[open] summary{ margin-bottom:12px; }
+.o7-pc{ display:flex; gap:12px; align-items:center; margin-bottom:10px; }
+.o7-pc-ph{ width:84px; height:84px; border-radius:14px; background:#0d2350 center/cover no-repeat; border:2px solid rgba(140,200,255,.6); display:grid; place-items:center; font:900 34px var(--head); color:var(--chrome-dim); flex-shrink:0; }
+.o7-pc-id{ flex:1; min-width:0; } .o7-pc-name{ font:900 italic 22px var(--head); text-transform:uppercase; line-height:1.05; }
+.o7-scope{ font-size:12px; color:var(--muted); margin-bottom:8px; } .o7-scope b{ color:var(--chrome-2); }
+.o7-tabs{ display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; } .o7-tabs .o7-tabbtn{ padding:6px 11px; font-size:11.5px; }
+.o7-cbody h4{ margin:12px 0 6px; font:900 13px var(--head); text-transform:uppercase; letter-spacing:.05em; }
+.o7-cbody textarea{ width:100%; resize:vertical; padding:8px 10px; font-size:12.5px; }
+.o7-sc{ display:grid; grid-template-columns:1fr 1fr; gap:10px; } .o7-good,.o7-bad{ padding:8px; border-radius:10px; } .o7-good{ border:1px solid #1f9d6b; background:rgba(18,110,70,.2); } .o7-bad{ border:1px solid #c0392b; background:rgba(150,30,30,.2); } .o7-sc h4{ margin-top:0; }
+.o7-gr{ display:grid; grid-template-columns:120px 1fr 34px; gap:10px; align-items:center; margin-bottom:8px; font-size:12.5px; } .o7-gr b{ text-align:right; }
+.o7-gbar{ height:7px; background:rgba(8,22,50,.9); border-radius:6px; overflow:hidden; } .o7-gbar i{ display:block; height:100%; background:linear-gradient(90deg,#2f8dff,#8cc8ff); border-radius:6px; transition:width .4s var(--ease); }
+.o7-gr.in input{ width:100%; }
+
+.o7-fr input,.o7-fr select,.o7-fr textarea{ min-width:0; max-width:100%; box-sizing:border-box; }
+.o7-dl{ grid-template-columns:72px minmax(0,1fr); } .o7-addrow{ flex-wrap:wrap; } .o7-addrow input{ min-width:0; flex:1 1 140px; } .o7-addrow .btn{ white-space:nowrap; }
+
 </style>
 </head>
 <body>
@@ -3857,6 +3913,305 @@ loadPackagedSharedFilmManifest();
   document.body.classList.toggle("view-board", activeView === "board");
   nav.querySelectorAll(".o7-link").forEach(b=>b.classList.toggle("active", b.dataset.nav === activeView));
   if(activeView === "home") renderHomeDashboard();
+})();
+
+
+/* ===== Official 7 Film Room v2 (v1.2.0): library, filters, per-game notes/grades, tags, player card ===== */
+(function(){
+  "use strict";
+  const view = document.getElementById("view-watch-film");
+  if(!view) return;
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const $ = (sel, root) => (root || document).querySelector(sel);
+
+  const TRAITS = {
+    QB:["Arm Talent","Accuracy","Decision Making","Pocket Presence","Mobility"],
+    WR:["Route Running","Separation","Catching","YAC Ability","Football IQ"],
+    TE:["Route Running","Hands","Blocking","YAC Ability","Football IQ"],
+    RB:["Vision","Burst","Elusiveness","Pass Catching","Pass Protection"],
+    OT:["Pass Sets","Run Blocking","Anchor","Footwork","Football IQ"], IOL:["Pass Sets","Run Blocking","Anchor","Power","Football IQ"],
+    EDGE:["Pass Rush","Bend","Run Defense","Hand Usage","Motor"], DL:["Pass Rush","Run Defense","Power","Hand Usage","Motor"],
+    LB:["Instincts","Run Defense","Coverage","Blitzing","Range"], CB:["Man Coverage","Zone Coverage","Ball Skills","Tackling","Speed"], S:["Range","Coverage","Run Support","Ball Skills","Football IQ"]
+  };
+  const TAGS = {
+    QB:["Accuracy","Pocket","Deep Ball","Pressure","Turnover"], WR:["Route","Separation","Catch","YAC","1st Down","Explosive"],
+    TE:["Route","Catch","Block","YAC","Red Zone"], RB:["Vision","Burst","Elusive","Pass Pro","Explosive"],
+    OT:["Pass Set","Run Block","Anchor","Pancake"], IOL:["Pass Set","Run Block","Anchor","Pancake"],
+    EDGE:["Pass Rush","Bend","Run Stop","Sack","Pressure"], DL:["Pass Rush","Run Stop","Sack","Pressure"],
+    LB:["Run Stop","Coverage","Blitz","Tackle"], CB:["Coverage","Ball Skills","Tackle","Press","Interception"], S:["Coverage","Run Support","Ball Skills","Tackle"]
+  };
+  const ANGLES = ["Broadcast","All-22","End Zone"];
+  const posKey = p => { const x = String((p && p.pos) || "").toUpperCase().split("/")[0]; return TRAITS[x] ? x : (x==="OG"||x==="C" ? "IOL" : (x==="DT"?"DL":"WR")); };
+
+  const ui = { cat:"All Plays", angle:"Broadcast", tab:"overview", opp:"all", q:"all", down:"all", dist:"all" };
+  const uid = () => "n" + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+  const fmtT = s => { s = Math.max(0, Math.floor(s||0)); return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0"); };
+
+  /* ---------- per-player stores (kept inside the player's meta so they save, export and import with everything else) ---------- */
+  const cinfo = (meta, id) => { meta.clipInfo = meta.clipInfo || {}; return (meta.clipInfo[id] = meta.clipInfo[id] || {}); };
+  const ginfo = (meta, key) => { meta.gameInfo = meta.gameInfo || {}; return (meta.gameInfo[key] = meta.gameInfo[key] || {}); };
+  const clipInfoOf = (meta, id) => (meta.clipInfo && meta.clipInfo[id]) || {};
+
+  /* ---------- context helpers ---------- */
+  const player = () => currentFilmPlayerId ? PLAYER_MAP[currentFilmPlayerId] : null;
+  const metaNow = () => currentFilmPlayerId ? getMeta(currentFilmPlayerId) : null;
+  const clipsAll = () => { const m = metaNow(); return m ? getAllClips(currentFilmPlayerId, m) : []; };
+  const activeClip = () => clipsAll().find(c=>c.id===activeClipId) || null;
+  function gameLabelOf(clip, meta){
+    if(!clip || !clip.gameKey) return "";
+    return clip.gameLabel || (getKnownVideoGames(currentFilmPlayerId, meta).get(clip.gameKey) || {}).label || "Saved game";
+  }
+  function scope(){
+    const m = metaNow();
+    if(!m) return { key:"overall", label:"Overall (no game selected)" };
+    let key = activeVideoGameFilter !== "all" && activeVideoGameFilter !== "unassigned" ? activeVideoGameFilter : null;
+    const clip = activeClip();
+    if(!key && clip && clip.gameKey) key = clip.gameKey;
+    if(!key) return { key:"overall", label:"Overall (no game selected)" };
+    const g = getKnownVideoGames(currentFilmPlayerId, m).get(key);
+    return { key, label:(g && g.label) || (clip && clip.gameKey===key && clip.gameLabel) || "Selected game" };
+  }
+  const opponentOf = label => { const m = String(label||"").match(/(?:vs\.?|@|at)\s+([^·(]+?)(?:\s+·|\s*\(|$)/i); return m ? m[1].trim() : ""; };
+  const tagsOf = (meta, clip) => (clipInfoOf(meta, clip.id).tags || []);
+
+  /* ---------- filters applied on top of the app's own game/stat filter ---------- */
+  const baseFilter = filterVideoClips;
+  filterVideoClips = function(clips, gameFilter, statFilter){
+    const m = metaNow();
+    const out = baseFilter(clips, gameFilter, statFilter);
+    if(!m) return out;
+    return out.filter(c=>{
+      const i = clipInfoOf(m, c.id);
+      if(ui.cat !== "All Plays" && !(i.tags||[]).includes(ui.cat)) return false;
+      if(ui.angle !== "Broadcast" ? (i.angle||"Broadcast") !== ui.angle : false) return false;
+      if(ui.opp !== "all" && opponentOf(gameLabelOf(c, m)) !== ui.opp) return false;
+      if(ui.q !== "all" && String(i.quarter||"") !== ui.q) return false;
+      if(ui.down !== "all" && String(i.down||"") !== ui.down) return false;
+      if(ui.dist !== "all" && String(i.dist||"") !== ui.dist) return false;
+      return true;
+    });
+  };
+
+  /* ---------- layout: move the app's real elements into the 3-column Film Room ---------- */
+  const oldLayout = $(".watch-film-layout", view);
+  const sidebar = $(".watch-film-sidebar", view);
+  const stage = $(".watch-film-stage", view);
+  const heading = $(".watch-film-heading", stage);
+  const statsStatus = $("#watch-film-stats-status"), sharedStatus = $("#watch-film-shared-status");
+  const dataGrid = $(".watch-film-data-grid", stage);
+  const videoBox = $("#video-box"), clipList = $("#video-clip-list");
+  const gameToolbar = $(".video-game-toolbar", stage);
+  const manageBits = [...stage.children].filter(el => el !== heading && el !== videoBox && el !== clipList && el !== statsStatus && el !== sharedStatus && el !== dataGrid);
+
+  const root = document.createElement("div");
+  root.className = "o7-fr";
+  root.innerHTML = `
+    <aside class="o7-fr-left">
+      <div class="o7-box o7-fr-pickbox"><h3>Player</h3><div id="o7-fr-picker"></div></div>
+      <div class="o7-box"><h3>Film Library <small id="o7-lib-count"></small></h3><div id="o7-lib"></div></div>
+      <div class="o7-box"><h3>Filters</h3><div id="o7-filters"></div></div>
+    </aside>
+    <section class="o7-fr-center">
+      <div class="o7-box o7-fr-video">
+        <div class="o7-angles" id="o7-angles"></div>
+        <div id="o7-video-slot"></div>
+      </div>
+      <div class="o7-box o7-strip"><div class="o7-strip-head"><b id="o7-strip-title">CLIP</b><span><button class="o7-mini" id="o7-prev">◀ PREV</button><button class="o7-mini" id="o7-next">NEXT ▶</button></span></div><div id="o7-strip-slot"></div></div>
+      <div class="o7-trio">
+        <div class="o7-box" id="o7-details"></div>
+        <div class="o7-box" id="o7-notes"></div>
+        <div class="o7-box" id="o7-tags"></div>
+      </div>
+      <details class="o7-box o7-manage"><summary>Manage film, upload and ESPN game log</summary><div id="o7-manage-slot"></div></details>
+    </section>
+    <aside class="o7-fr-right"><div class="o7-box" id="o7-card"></div></aside>`;
+  oldLayout.replaceWith(root);
+  $("#o7-fr-picker").appendChild(sidebar);
+  $("#o7-video-slot").appendChild(videoBox);
+  $("#o7-strip-slot").appendChild(clipList);
+  const manage = $("#o7-manage-slot");
+  [heading, statsStatus, sharedStatus, dataGrid, gameToolbar, ...manageBits].filter(Boolean).forEach(el=>manage.appendChild(el));
+  const gameFilterSel = $("#video-game-filter");
+
+  /* ---------- left: library + filters ---------- */
+  function renderLibrary(){
+    const m = metaNow(), p = player(), host = $("#o7-lib");
+    if(!m){ host.innerHTML = '<div class="o7-empty">Pick a player to open their film.</div>'; $("#o7-lib-count").textContent = ""; return; }
+    const clips = clipsAll();
+    const counts = new Map();
+    (TAGS[posKey(p)] || []).forEach(t=>counts.set(t,0));
+    clips.forEach(c=>(clipInfoOf(m,c.id).tags||[]).forEach(t=>counts.set(t,(counts.get(t)||0)+1)));
+    $("#o7-lib-count").textContent = `(${clips.length} clip${clips.length===1?"":"s"})`;
+    const row = (name, n) => `<button class="o7-lib-row${ui.cat===name?" on":""}" data-cat="${esc(name)}"><span>${esc(name)}</span><b>${n}</b></button>`;
+    host.innerHTML = row("All Plays", clips.length) + [...counts.entries()].map(([t,n])=>row(t,n)).join("");
+  }
+  function distinct(list){ return [...new Set(list.filter(Boolean))]; }
+  function renderFilters(){
+    const m = metaNow(), host = $("#o7-filters");
+    if(!m){ host.innerHTML = '<div class="o7-empty">Filters appear once a player is open.</div>'; return; }
+    const clips = clipsAll();
+    const info = c => clipInfoOf(m, c.id);
+    const sel = (id, label, opts, cur) => `<label class="o7-f"><span>${label}</span><select id="${id}"><option value="all">All</option>${opts.map(o=>`<option value="${esc(o)}"${String(cur)===String(o)?" selected":""}>${esc(o)}</option>`).join("")}</select></label>`;
+    host.innerHTML =
+      sel("o7-f-opp","Opponent", distinct(clips.map(c=>opponentOf(gameLabelOf(c,m)))), ui.opp) +
+      `<label class="o7-f"><span>Game</span><span id="o7-f-game-slot"></span></label>` +
+      sel("o7-f-q","Quarter", ["1","2","3","4","OT"].filter(q=>clips.some(c=>String(info(c).quarter||"")===q)), ui.q) +
+      sel("o7-f-down","Down", distinct(clips.map(c=>info(c).down)).sort(), ui.down) +
+      sel("o7-f-dist","Distance", distinct(clips.map(c=>info(c).dist)).sort(), ui.dist);
+    if(gameFilterSel) $("#o7-f-game-slot").appendChild(gameFilterSel);
+  }
+
+  /* ---------- center: angle tabs, strip, details, notes, tags ---------- */
+  function renderAngles(){
+    $("#o7-angles").innerHTML = ANGLES.map(a=>`<button class="o7-tabbtn${ui.angle===a?" on":""}" data-angle="${a}">${a}</button>`).join("");
+  }
+  function visibleClips(){ const m = metaNow(); return m ? filterVideoClips(clipsAll(), activeVideoGameFilter, watchFilmStatFilter) : []; }
+  function renderStripHeader(){
+    const list = visibleClips(), idx = list.findIndex(c=>c.id===activeClipId);
+    $("#o7-strip-title").textContent = list.length ? `CLIP ${idx+1} OF ${list.length}` : "NO CLIPS";
+  }
+  function decorateStrip(){
+    const m = metaNow(); if(!m) return;
+    const clips = clipsAll();
+    clipList.querySelectorAll(".clip-chip").forEach(chip=>{
+      if(chip.dataset.o7) return; chip.dataset.o7 = "1";
+      const clip = clips.find(c=>c.id===chip.dataset.clip); if(!clip) return;
+      const thumb = document.createElement("div"); thumb.className = "o7-thumb2";
+      const direct = clip.url && /\.(mp4|webm|mov|m4v|ogg)(\?.*)?$/i.test(clip.url);
+      thumb.innerHTML = direct ? `<video muted preload="metadata" playsinline src="${esc(clip.url)}#t=0.3"></video><i>▶</i>` : "<i>▶</i>";
+      chip.prepend(thumb);
+    });
+  }
+  function renderDetails(){
+    const m = metaNow(), host = $("#o7-details"), clip = activeClip();
+    if(!m || !clip){ host.innerHTML = '<h3>Play Details</h3><div class="o7-empty">Select a clip to describe the play.</div>'; return; }
+    const i = clipInfoOf(m, clip.id);
+    const fld = (k, label, ph) => `<label class="o7-dl"><span>${label}</span><input data-detail="${k}" value="${esc(i[k]||"")}" placeholder="${ph}"></label>`;
+    host.innerHTML = `<h3>Play Details</h3>
+      <div class="o7-dl"><span>Game</span><b>${esc(gameLabelOf(clip,m) || "Not set")}</b></div>
+      <label class="o7-dl"><span>Quarter</span><select data-detail="quarter"><option value="">—</option>${["1","2","3","4","OT"].map(q=>`<option${String(i.quarter||"")===q?" selected":""}>${q}</option>`).join("")}</select></label>
+      <label class="o7-dl"><span>Down</span><input data-detail="down" value="${esc(i.down||"")}" placeholder="1st"></label>
+      <label class="o7-dl"><span>Distance</span><input data-detail="dist" value="${esc(i.dist||"")}" placeholder="10"></label>
+      ${fld("yard","Yard Line","OSU 40")}${fld("result","Result","36 Yd Reception")}
+      <label class="o7-dl"><span>Angle</span><select data-detail="angle">${ANGLES.map(a=>`<option${(i.angle||"Broadcast")===a?" selected":""}>${a}</option>`).join("")}</select></label>`;
+  }
+  function currentTime(){ const v = videoBox.querySelector("video"); return v ? v.currentTime : 0; }
+  function renderNotes(){
+    const m = metaNow(), host = $("#o7-notes"), clip = activeClip();
+    if(!m || !clip){ host.innerHTML = '<h3>Notes</h3><div class="o7-empty">Select a clip to add notes for this play.</div>'; return; }
+    const notes = clipInfoOf(m, clip.id).notes || [];
+    host.innerHTML = `<h3>Notes <small>${esc(gameLabelOf(clip,m) || "this clip")}</small></h3>
+      <div class="o7-addrow"><input id="o7-note-in" placeholder="Add a note at the current time…"><button class="btn" id="o7-note-add">+ Note</button></div>
+      <div class="o7-notelist">${notes.map(n=>`<div class="o7-note" data-nid="${n.id}"><span class="o7-ts">${fmtT(n.t)}</span><p>${esc(n.text)}</p><button class="o7-x" data-nedit="${n.id}" title="Edit">✎</button><button class="o7-x" data-ndel="${n.id}" title="Delete">🗑</button></div>`).join("") || '<div class="o7-empty">No notes on this clip yet.</div>'}</div>`;
+  }
+  function renderTags(){
+    const m = metaNow(), p = player(), host = $("#o7-tags"), clip = activeClip();
+    if(!m || !clip){ host.innerHTML = '<h3>Tags</h3><div class="o7-empty">Select a clip to tag it.</div>'; return; }
+    const on = new Set(clipInfoOf(m, clip.id).tags || []);
+    const all = [...new Set([...(TAGS[posKey(p)]||[]), ...clipsAll().flatMap(c=>clipInfoOf(m,c.id).tags||[]) ])];
+    host.innerHTML = `<h3>Tags</h3><div class="o7-tagwrap">${all.map(t=>`<button class="o7-tag${on.has(t)?" on":""}" data-tag="${esc(t)}">${esc(t)}${on.has(t)?" ✓":""}</button>`).join("")}</div>
+      <div class="o7-addrow"><input id="o7-tag-in" placeholder="Custom tag…"><button class="btn" id="o7-tag-add">+ Tag</button></div>`;
+  }
+
+  /* ---------- right: player card scoped to the selected game ---------- */
+  function overallFor(m, key){
+    const g = (m.gameInfo && m.gameInfo[key] && m.gameInfo[key].grades) || {};
+    const v = Object.values(g).map(Number).filter(n=>n>0);
+    return v.length ? Math.round(v.reduce((a,b)=>a+b,0)/v.length) : null;
+  }
+  function renderCard(){
+    const host = $("#o7-card"), p = player(), m = metaNow();
+    if(!p){ host.innerHTML = '<h3>Player</h3><div class="o7-empty">Select a player to see their card.</div>'; return; }
+    const sc = scope(), gi = (m.gameInfo && m.gameInfo[sc.key]) || {};
+    const grades = gi.grades || {}, traits = TRAITS[posKey(p)];
+    const ovr = overallFor(m, sc.key) || (Number(m.ovr) || null);
+    const tab = ui.tab;
+    const tabs = ["overview","grades","report","notes","history"].map(t=>`<button class="o7-tabbtn${tab===t?" on":""}" data-ctab="${t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join("");
+    let body = "";
+    if(tab === "overview"){
+      body = `<h4>Scouting Summary</h4><textarea data-g="summary" rows="3" placeholder="Write the summary for this game…">${esc(gi.summary||"")}</textarea>
+        <div class="o7-sc"><div class="o7-good"><h4>✓ Strengths</h4><textarea data-g="strengths" rows="5" placeholder="One per line">${esc((gi.strengths||[]).join("\n"))}</textarea></div>
+        <div class="o7-bad"><h4>⚠ Concerns</h4><textarea data-g="concerns" rows="5" placeholder="One per line">${esc((gi.concerns||[]).join("\n"))}</textarea></div></div>
+        <h4>Key Grades</h4>${traits.map(t=>`<div class="o7-gr"><span>${t}</span><div class="o7-gbar"><i style="width:${Math.min(100,Number(grades[t])||0)}%"></i></div><b>${grades[t]||"—"}</b></div>`).join("")}`;
+    } else if(tab === "grades"){
+      body = `<h4>Grades for this game</h4>${traits.map(t=>`<label class="o7-gr in"><span>${t}</span><input type="range" min="0" max="100" value="${Number(grades[t])||0}" data-grade="${esc(t)}"><b data-gval="${esc(t)}">${grades[t]||"—"}</b></label>`).join("")}
+        <p class="o7-sub">Overall for this game: <b>${ovr || "—"}</b> (average of the grades above)</p>`;
+    } else if(tab === "report"){
+      body = `<p class="o7-sub">Full stat line, position rank and breakdown live on the Reports page.</p><button class="btn primary" id="o7-open-report">Open scouting report</button>`;
+    } else if(tab === "notes"){
+      const rows = []; 
+      clipsAll().filter(c=>(c.gameKey||"overall")===sc.key || sc.key==="overall").forEach(c=>(clipInfoOf(m,c.id).notes||[]).forEach(n=>rows.push({c,n})));
+      body = `<h4>Game notes</h4><div class="o7-addrow"><input id="o7-gnote-in" placeholder="Add a note for ${esc(sc.label)}…"><button class="btn" id="o7-gnote-add">+ Note</button></div>
+        <div class="o7-notelist">${(gi.notes||[]).map(n=>`<div class="o7-note"><p>${esc(n.text)}</p><button class="o7-x" data-gndel="${n.id}">🗑</button></div>`).join("")}
+        ${rows.map(({c,n})=>`<div class="o7-note"><span class="o7-ts">${fmtT(n.t)}</span><p>${esc(n.text)}<small>${esc(c.label||"Clip")}</small></p></div>`).join("") || ((gi.notes||[]).length?"":'<div class="o7-empty">No notes for this game yet.</div>')}</div>`;
+    } else {
+      const items = (STATE.activity||[]).filter(a=>a.playerId===p.id).slice(0,12);
+      body = items.length ? items.map(a=>`<div class="o7-act"><i>▶</i><div>${esc(a.text)}</div></div>`).join("") : '<div class="o7-empty">History fills in as you watch film for this player.</div>';
+    }
+    host.innerHTML = `<div class="o7-pc"><div class="o7-pc-ph" style="${p.photo?`background-image:url('${esc(p.photo)}')`:""}">${p.photo?"":esc(p.name[0])}</div>
+      <div class="o7-pc-id"><div class="o7-pc-name">${esc(p.name)}</div><div class="o7-sub">${esc(p.pos)} | ${esc(p.height||"")} | ${esc(p.weight||"")} lbs</div><div class="o7-sub">${esc(p.school||"")}</div></div>
+      <div class="o7-ovr${ovr?"":" none"}">${ovr||"—"}<small>OVR</small></div></div>
+      <div class="o7-scope">Showing: <b>${esc(sc.label)}</b></div><div class="o7-tabs">${tabs}</div><div class="o7-cbody">${body}</div>`;
+  }
+
+  /* ---------- refresh + events ---------- */
+  function refresh(){
+    renderLibrary(); renderFilters(); renderAngles(); renderStripHeader(); decorateStrip(); renderDetails(); renderNotes(); renderTags(); renderCard();
+  }
+  const baseRender = renderVideoPane;
+  renderVideoPane = function(meta){ baseRender(meta); try{ refresh(); }catch(e){ console.error(e); } };
+  const baseOpen2 = openWatchFilmPlayer;
+  openWatchFilmPlayer = function(id){ ui.cat = "All Plays"; ui.opp = ui.q = ui.down = ui.dist = "all"; baseOpen2(id); try{ refresh(); }catch(e){ console.error(e); } };
+  if(gameFilterSel) gameFilterSel.addEventListener("change", ()=>setTimeout(()=>{ try{ refresh(); }catch(e){} },0));
+  new MutationObserver(()=>{ if(metaNow()) decorateStrip(); }).observe(clipList, {childList:true});
+
+  function again(){ const m = metaNow(); if(m) renderVideoPane(m); else refresh(); }
+  function save(){ saveState(); }
+  root.addEventListener("click", e=>{
+    const m = metaNow(); const t = e.target;
+    const cat = t.closest("[data-cat]"); if(cat){ ui.cat = cat.dataset.cat; again(); return; }
+    const ang = t.closest("[data-angle]"); if(ang){ ui.angle = ang.dataset.angle; again(); return; }
+    const ct = t.closest("[data-ctab]"); if(ct){ ui.tab = ct.dataset.ctab; renderCard(); return; }
+    if(t.closest("#o7-prev") || t.closest("#o7-next")){
+      const list = visibleClips(); if(!list.length) return;
+      const idx = list.findIndex(c=>c.id===activeClipId), step = t.closest("#o7-prev") ? -1 : 1;
+      activeClipId = list[(idx + step + list.length) % list.length].id; again(); return;
+    }
+    if(!m) return; const clip = activeClip();
+    if(t.closest("#o7-note-add") && clip){ const inp = $("#o7-note-in"); const text = inp.value.trim(); if(!text) return;
+      (cinfo(m, clip.id).notes = cinfo(m, clip.id).notes || []).push({ id:uid(), t:currentTime(), text:text.slice(0,2000), ts:Date.now() }); save(); renderNotes(); renderCard(); return; }
+    const nd = t.closest("[data-ndel]"); if(nd && clip){ const i = cinfo(m, clip.id); i.notes = (i.notes||[]).filter(n=>n.id!==nd.dataset.ndel); save(); renderNotes(); renderCard(); return; }
+    const ne = t.closest("[data-nedit]"); if(ne && clip){ const n = (cinfo(m, clip.id).notes||[]).find(x=>x.id===ne.dataset.nedit); if(!n) return;
+      const row = ne.closest(".o7-note"); row.querySelector("p").innerHTML = `<input class="o7-ed" value="${esc(n.text)}">`; const inp = row.querySelector("input"); inp.focus();
+      const done = ok => { if(ok && inp.value.trim()){ n.text = inp.value.trim().slice(0,2000); save(); } renderNotes(); renderCard(); };
+      inp.addEventListener("keydown", ev=>{ if(ev.key==="Enter") done(true); if(ev.key==="Escape") done(false); }); inp.addEventListener("blur", ()=>done(true)); return; }
+    const tg = t.closest("[data-tag]"); if(tg && clip){ const i = cinfo(m, clip.id); const s = new Set(i.tags||[]); s.has(tg.dataset.tag) ? s.delete(tg.dataset.tag) : s.add(tg.dataset.tag); i.tags = [...s]; save(); again(); return; }
+    if(t.closest("#o7-tag-add") && clip){ const v = $("#o7-tag-in").value.trim().slice(0,30); if(!v) return; const i = cinfo(m, clip.id); i.tags = [...new Set([...(i.tags||[]), v])]; save(); again(); return; }
+    if(t.closest("#o7-open-report")){ scoutingActiveId = currentFilmPlayerId; switchView("scouting"); return; }
+    if(t.closest("#o7-gnote-add")){ const inp = $("#o7-gnote-in"); const text = inp.value.trim(); if(!text) return; const g = ginfo(m, scope().key); (g.notes = g.notes || []).push({ id:uid(), text:text.slice(0,2000), ts:Date.now() }); save(); renderCard(); return; }
+    const gd = t.closest("[data-gndel]"); if(gd){ const g = ginfo(m, scope().key); g.notes = (g.notes||[]).filter(n=>n.id!==gd.dataset.gndel); save(); renderCard(); return; }
+  });
+  root.addEventListener("change", e=>{
+    const m = metaNow(); const t = e.target;
+    if(t.id === "o7-f-opp"){ ui.opp = t.value; again(); return; }
+    if(t.id === "o7-f-q"){ ui.q = t.value; again(); return; }
+    if(t.id === "o7-f-down"){ ui.down = t.value; again(); return; }
+    if(t.id === "o7-f-dist"){ ui.dist = t.value; again(); return; }
+    if(!m) return;
+    if(t.dataset.detail){ const clip = activeClip(); if(!clip) return; cinfo(m, clip.id)[t.dataset.detail] = t.value.trim().slice(0,80); save(); again(); return; }
+    if(t.dataset.g){ const g = ginfo(m, scope().key); const v = t.value;
+      if(t.dataset.g === "summary") g.summary = v.slice(0,3000); else g[t.dataset.g] = v.split("\n").map(s=>s.trim()).filter(Boolean).slice(0,12).map(s=>s.slice(0,200));
+      save(); renderCard(); return; }
+  });
+  root.addEventListener("input", e=>{
+    const t = e.target; if(!t.dataset.grade) return; const m = metaNow(); if(!m) return;
+    const g = ginfo(m, scope().key); g.grades = g.grades || {}; g.grades[t.dataset.grade] = Number(t.value) || 0;
+    const out = $(`[data-gval="${CSS.escape(t.dataset.grade)}"]`); if(out) out.textContent = t.value || "—";
+    clearTimeout(input_to); input_to = setTimeout(()=>{ save(); }, 400);
+  });
+  let input_to;
+  root.addEventListener("keydown", e=>{ if(e.key==="Enter"){ const id = e.target.id; if(id==="o7-note-in") $("#o7-note-add").click(); if(id==="o7-tag-in") $("#o7-tag-add").click(); if(id==="o7-gnote-in") $("#o7-gnote-add").click(); } });
+  refresh();
 })();
 
 </script>
