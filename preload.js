@@ -1,4 +1,4 @@
-const { contextBridge, ipcRenderer } = require("electron");
+const { contextBridge, ipcRenderer, webUtils } = require("electron");
 
 contextBridge.exposeInMainWorld("official7", {
   getAppVersion: () => ipcRenderer.invoke("official7:get-app-version"),
@@ -12,6 +12,13 @@ contextBridge.exposeInMainWorld("official7", {
     return () => ipcRenderer.removeListener("official7:app-update-status", listener);
   },
   getEspnPlayerGameLog: (query) => ipcRenderer.invoke("official7:get-espn-player-game-log", query),
+  isGoogleDriveConnected: () => ipcRenderer.invoke("official7:drive-connected"),
+  listDriveVideos: (search) => ipcRenderer.invoke("official7:drive-list", search),
+  backupToDrive: (json) => ipcRenderer.invoke("official7:drive-backup", json),
+  connectGoogleDrive: () => ipcRenderer.invoke("official7:drive-connect"),
+  uploadToGoogleDrive: (file) => ipcRenderer.invoke("official7:drive-upload", webUtils.getPathForFile(file), file.name),
+  savePdfReport: (html, name) => ipcRenderer.invoke("official7:save-pdf-report", html, name),
+  getEspnPlays: (gameId) => ipcRenderer.invoke("official7:get-espn-plays", gameId),
   getSharedFilmManifest: () => ipcRenderer.invoke("official7:get-shared-film-manifest"),
   getGithubOwnerStatus: () => ipcRenderer.invoke("official7:get-github-owner-status"),
   saveGithubOwnerToken: (token) => ipcRenderer.invoke("official7:save-github-owner-token", token),

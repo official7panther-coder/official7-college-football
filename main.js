@@ -1,8 +1,32 @@
-const { app, BrowserWindow, ipcMain, safeStorage } = require("electron");
+const { app, BrowserWindow, ipcMain, safeStorage, protocol, shell, dialog } = require("electron");
+const { createDrive } = require("./lib/google-drive");
+protocol.registerSchemesAsPrivileged([{ scheme: "o7drive", privileges: { standard: true, secure: true, stream: true } }]);
+const drive = createDrive({ app, safeStorage, shell, dialog });
+app.whenReady().then(() => protocol.handle("o7drive", drive.stream));
+ipcMain.handle("official7:drive-connected", (event) => { assertTrustedSender(event); return drive.connected(); });
+ipcMain.handle("official7:drive-list", (event, search) => { assertTrustedSender(event); return drive.list(search); });
+ipcMain.handle("official7:save-pdf-report", async (event, html, name) => {
+  assertTrustedSender(event);
+  const safe = String(name).replace(/[^\w .-]/g, "").slice(0, 60) || "player";
+  const picked = await dialog.showSaveDialog({ defaultPath: `${safe} report.pdf`, filters: [{ name: "PDF", extensions: ["pdf"] }] });
+  if (picked.canceled) return false;
+  const win = new BrowserWindow({ show: false, webPreferences: { javascript: false, sandbox: true } });
+  try {
+    await win.loadURL("data:text/html;charset=utf-8," + encodeURIComponent(String(html).slice(0, 200000)));
+    require("node:fs").writeFileSync(picked.filePath, await win.webContents.printToPDF({}));
+    return true;
+  } finally {
+    win.destroy();
+  }
+});
+ipcMain.handle("official7:drive-backup", (event, json) => { assertTrustedSender(event); return drive.backup(json); });
+ipcMain.handle("official7:drive-connect", (event) => { assertTrustedSender(event); return drive.connect(); });
+ipcMain.handle("official7:drive-upload", (event, filePath, name) => { assertTrustedSender(event); return drive.upload(filePath, name); });
 const { autoUpdater } = require("electron-updater");
 const fs = require("node:fs/promises");
 const path = require("node:path");
 const { fetchEspnPlayerGameLog } = require("./lib/espn");
+const { getGamePlays } = require("./lib/espn-pbp");
 const { validateSharedFilmManifest } = require("./lib/shared-film-manifest");
 const { createUpdateManager } = require("./lib/update-manager");
 const { publishVideo, updateClipMapping, verifyRepositoryAdmin } = require("./lib/github-film-publisher");
@@ -91,6 +115,11 @@ ipcMain.handle("official7:get-espn-player-game-log", async (event, query) => {
     position: query.position,
     year: query.year
   });
+});
+
+ipcMain.handle("official7:get-espn-plays", async (event, gameId) => {
+  assertTrustedSender(event);
+  return getGamePlays(String(gameId));
 });
 
 ipcMain.handle("official7:get-shared-film-manifest", async (event) => {

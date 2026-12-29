@@ -1067,6 +1067,51 @@ input:focus,select:focus,textarea:focus{ outline:none; border-color:var(--chrome
 .o7-dl{ grid-template-columns:72px minmax(0,1fr); } .o7-addrow{ flex-wrap:wrap; } .o7-addrow input{ min-width:0; flex:1 1 140px; } .o7-addrow .btn{ white-space:nowrap; }
 
 </style>
+<style>
+.o7-fr .watch-film-filters .search-wrap,#video-tag-incomp-btn,#video-untag-btn,#watch-film-search-status{display:none!important}
+.o7-addfilm{margin-left:auto;padding:6px 12px}
+.o7-add{background:#0a1530;color:#e8f0ff;border:1px solid #2b6fd6;border-radius:12px;width:min(460px,92vw)}
+.o7-add{max-height:88vh;overflow:auto}.o7-add>*{margin-bottom:10px}.o7-add label{display:block}.o7-add select{display:block;width:100%}
+.o7-bar{position:relative;height:6px;margin:14px 6px;background:#1c3561;border-radius:3px}
+.o7-bar button{position:absolute;top:-5px;width:10px;height:16px;margin-left:-5px;border:0;border-radius:3px;background:#ffd34d;cursor:pointer}
+.o7-add .video-form,.o7-add .video-game-add{display:flex;flex-wrap:wrap;gap:8px}
+.o7-add input[type=text],.o7-add input[type=file]{flex:1 1 100%!important;width:100%;min-width:0}
+.o7-add button[hidden]{display:none!important}
+.o7-pbprow{border-bottom:1px solid #1c3561;padding:6px 0}.o7-pbprow.on{background:#12306a}
+.o7-pbprow>button:first-child{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;cursor:pointer}
+.o7-draw{position:absolute;z-index:3}
+.o7-tools{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:8px 0;position:relative;z-index:4}
+.o7-tools button{background:#122450;color:#e8f0ff;border:1px solid #2b4f8f;border-radius:8px;padding:5px 9px;font-size:12px;cursor:pointer}
+.o7-tools button.on{background:#2b7cf0;border-color:#8cc4ff}.o7-tools .dot{width:22px;height:22px;padding:0;border-radius:50%}.o7-tools .dot.on{outline:2px solid #fff}
+.o7-reportbtn{margin-top:8px}
+.o7-rep{width:min(760px,94vw);max-height:90vh;background:#0a1530;color:#e8f0ff;border:1px solid #2b6fd6;border-radius:14px;padding:20px}
+.o7-rep table{width:100%;border-collapse:collapse}.o7-rep td,.o7-rep th{padding:6px 8px;border-bottom:1px solid #1c3561;text-align:left}.o7-rep-bar{display:flex;gap:8px;justify-content:flex-end}
+#o7-video-slot:fullscreen video{flex:1;min-height:0;width:100%!important;height:100%!important;max-height:none!important}
+.o7-seek{display:flex;gap:8px;align-items:center;margin:6px 0;font-size:12px}.o7-seek[hidden]{display:none}.o7-seek input{flex:1;cursor:pointer}
+.o7-cutclip .o7-bar{display:none}
+#o7-video-slot:fullscreen{background:#000;display:flex;flex-direction:column;justify-content:center}#o7-video-slot:fullscreen .o7-line{display:none}.o7-x{font-size:12px;margin:6px 0}.o7-x>*{margin:2px 4px 2px 0}.o7-keys{opacity:.7}.o7-bd{min-width:0}.o7-bdwrap{max-height:340px;overflow:auto}.o7-bd table{border-collapse:collapse;font-size:12px;white-space:nowrap}
+.o7-bd th{position:sticky;top:0;background:#14224a;padding:6px;text-align:left;text-transform:capitalize}.o7-bd th select,.o7-bd th input{width:90px}
+.o7-bd td{padding:6px;border-bottom:1px solid #1c3561;max-width:320px;overflow:hidden;text-overflow:ellipsis}
+.o7-bd tbody tr{cursor:pointer}.o7-bd tbody tr.on{background:#1d4a9e}
+#o7-play{width:100%}.o7-pbp{margin:8px 0}
+.o7-bd .o7-strip-head{flex-wrap:wrap;gap:10px;align-items:center}
+.o7-bd .o7-x{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.o7-bd .o7-x>div{background:#101f45;border:1px solid #25437a;border-radius:8px;padding:6px 10px}
+.o7-bd .o7-x select,.o7-bd .o7-x input{width:auto!important;padding:5px 8px}.o7-bd .o7-keys{margin-left:auto;background:none!important;border:0!important}
+.o7-bd .o7-bdwrap{max-height:460px;border:1px solid #25437a;border-radius:10px}.o7-bd table{width:100%;font-size:12.5px}
+.o7-bd th{font-size:11px;letter-spacing:.04em;text-transform:uppercase;border-bottom:2px solid #2b6fd6}.o7-bd th select,.o7-bd th input{width:100%!important;min-width:64px;padding:3px 6px;margin-top:4px;font-size:11px}
+.o7-bd td{padding:9px 10px}.o7-bd tbody tr:nth-child(even){background:#0d1b3d}.o7-bd tbody tr:hover{background:#16306b}.o7-bd tbody tr.on{background:#1d4a9e}
+@media(max-width:1250px){.o7-bd{order:2}.o7-fr-right{order:3}}
+/* cleaner, flatter theme */
+:root{--glow:0 8px 24px rgba(0,0,0,.35)}
+.o7-box{border:1px solid rgba(148,180,255,.14);border-radius:12px;background:linear-gradient(180deg,#0d1730,#0a1226)}
+.o7-box::before{display:none}
+.o7-box h3{font-style:normal!important;font-size:12px!important;letter-spacing:.09em;text-transform:uppercase;color:#8fa6d1}
+.o7-fr .btn,.o7-fr .o7-mini,.o7-tools button{border-radius:8px;border:1px solid rgba(148,180,255,.18);box-shadow:none;transition:background .15s}
+.o7-fr .btn:not(.primary):hover,.o7-fr .o7-mini:hover{background:#1a2c57}
+.o7-fr select,.o7-fr input[type=text],.o7-label{border-radius:8px;border:1px solid rgba(148,180,255,.16);background:#0a1328;color:#e8f0ff}
+.o7-lib-row{border-radius:8px}.o7-lib-row.on{box-shadow:inset 3px 0 0 #8cc4ff}
+.o7-label{width:110px;padding:5px 8px;font-size:12px}
+</style>
 </head>
 <body>
 
@@ -1269,6 +1314,7 @@ input:focus,select:focus,textarea:focus{ outline:none; border-color:var(--chrome
             <input id="watch-film-search" type="text" placeholder="Search players and schools…">
           </div>
           <select id="watch-film-scope" aria-label="Filter players">
+            <option value="film" selected>Available film</option>
             <option value="all">All players</option>
             <option value="board">My board</option>
             <option value="outside">Outside my board</option>
@@ -1342,12 +1388,14 @@ input:focus,select:focus,textarea:focus{ outline:none; border-color:var(--chrome
           <button class="btn" id="video-game-add-btn">Add game</button>
         </div>
         <div class="video-form">
-          <input type="text" id="video-url-input" placeholder="Paste a YouTube, Vimeo, Google Drive, Dropbox, or direct video link…">
+          <input type="text" id="video-url-input" placeholder="Paste a YouTube, Vimeo, or direct video link…">
           <button class="btn primary" id="video-save-btn">Add clip</button>
         </div>
         <div class="video-form" style="margin-top:8px;">
-          <input type="file" id="video-file-input" accept="video/*" style="flex:1;">
-          <button class="btn primary" id="video-upload-btn">Upload file</button>
+          <input type="file" id="video-file-input" accept="video/*" multiple style="flex:1;">
+          <button class="btn primary" id="video-upload-btn">Upload to Google Drive</button>
+          <button class="btn" id="o7-drive-connect">Connect Google Drive</button>
+          <label style="flex-basis:100%"><input type="checkbox" id="o7-share"> Also publish publicly to GitHub (needs owner token, one file at a time)</label>
         </div>
         <div id="video-upload-status" class="video-hint" style="display:none;"></div>
         <div class="video-hint">Add a separate clip for each game and assign it to that game. Select a per-game stat above to tag the clip to that stat; selecting a stat shows only matching clips.</div>
@@ -1497,7 +1545,7 @@ const espnGameLogCache = new Map();
 const espnGameLogRequests = new Map();
 let currentFilmPlayerId = null;
 let watchFilmSearch = "";
-let watchFilmScope = "all";
+let watchFilmScope = 'film';
 let activeVideoGameFilter = "all";
 let activeVideoGameSelection = "unassigned";
 let watchFilmStatFilter = "all";
@@ -2165,18 +2213,19 @@ function renderWatchFilmPlayers(){
   const search = watchFilmSearch.trim().toLowerCase();
   const players = getWatchFilmPlayers().filter(player=>{
     const onBoard = boardIds.has(player.id);
+    if(watchFilmScope === 'film' && !getAllClips(player.id, getMeta(player.id)).length) return false;
     if(watchFilmScope === 'board' && !onBoard) return false;
     if(watchFilmScope === 'outside' && onBoard) return false;
     if(search && !`${player.name} ${player.school} ${player.pos}`.toLowerCase().includes(search)) return false;
     return true;
   }).sort((a,b)=>(rankMap[a.id] || Number.MAX_SAFE_INTEGER) - (rankMap[b.id] || Number.MAX_SAFE_INTEGER) || a.name.localeCompare(b.name));
 
-  document.getElementById('watch-film-count').textContent = `${players.length} player${players.length===1?'':'s'} · ${watchFilmScope === 'board' ? 'on your board' : watchFilmScope === 'outside' ? 'outside your board' : 'all players'}`;
+  document.getElementById('watch-film-count').textContent = `${players.length} player${players.length===1?'':'s'} · ${watchFilmScope === 'board' ? 'on your board' : watchFilmScope === 'outside' ? 'outside your board' : watchFilmScope === 'film' ? 'with film' : 'all players'}`;
   list.replaceChildren();
   if(!players.length){
     const empty = document.createElement('div');
     empty.className = 'empty-state';
-    empty.textContent = "No players match your search.";
+    empty.textContent = watchFilmScope === 'film' ? "No film yet. Choose All players, pick one, then Add film." : "No players match your search.";
     list.appendChild(empty);
     return;
   }
@@ -2197,7 +2246,8 @@ function renderWatchFilmPlayers(){
     info.append(name, sub);
     const tag = document.createElement('span');
     tag.className = 'watch-film-player-tag';
-    tag.textContent = onBoard ? 'My board' : 'Outside board';
+    const n = getAllClips(player.id, getMeta(player.id)).length;
+    tag.textContent = n ? `${n} clip${n===1?'':'s'}` : 'No film';
     button.append(info, tag);
     button.addEventListener('click', ()=>openWatchFilmPlayer(player.id));
     list.appendChild(button);
@@ -3087,7 +3137,7 @@ function renderVideoPane(meta){
   const active = clips.find(c=>c.id===activeClipId);
   revokeActiveObjectUrl();
 
-  if(active.kind === 'github'){
+  if(active.kind === 'github' || active.kind === 'drive'){
     box.innerHTML = `<video controls playsinline src="${active.url}"></video>`;
   } else if(active.kind === 'upload'){
     box.innerHTML = `<div class="video-placeholder"><p>Loading your video…</p></div>`;
@@ -3277,7 +3327,7 @@ async function tagActiveClipStat(statKey){
     }
   }
   renderVideoPane(meta);
-  showToast(statKey ? "Clip tagged: Incompletions" : "Stat tag cleared");
+  showToast(statKey ? "Stat type saved" : "Stat type cleared");
 }
 document.getElementById('video-tag-incomp-btn').addEventListener('click', ()=>tagActiveClipStat('incompletions'));
 document.getElementById('video-untag-btn').addEventListener('click', ()=>tagActiveClipStat(null));
@@ -3310,7 +3360,7 @@ document.getElementById('video-save-btn').addEventListener('click', ()=>{
   const meta = getMeta(currentFilmPlayerId);
   if(!meta.videoClips) meta.videoClips = [];
   const game = selectedVideoGame(meta);
-  const clip = {id:'vc'+Date.now(), url:val, label:`Clip ${meta.videoClips.length+1}`, ...game};
+  const clip = {id:'vc'+Date.now(), url:val, label:`Clip ${meta.videoClips.length+1}`, ...game, statKey:document.getElementById('o7-add-stat')?.value || null};
   meta.videoClips.push(clip);
   activeClipId = clip.id;
   saveState();
@@ -3318,6 +3368,55 @@ document.getElementById('video-save-btn').addEventListener('click', ()=>{
   renderVideoPane(meta);
   renderBoard();
   showToast("Clip added");
+});
+async function showDriveButton(){
+  const connected = await window.official7?.isGoogleDriveConnected?.();
+  document.getElementById('o7-drive-connect').hidden = Boolean(connected);
+}
+showDriveButton();
+document.getElementById('o7-drive-connect').addEventListener('click', async ()=>{
+  try{
+    if(!window.official7?.connectGoogleDrive) throw new Error("Google Drive needs the desktop app.");
+    if(await window.official7.connectGoogleDrive()) { showToast("Google Drive connected. Prospects folder is ready."); showDriveButton(); }
+  }catch(error){ showToast(error.message); }
+});
+document.getElementById('video-upload-btn').addEventListener('click', async event=>{
+  if(document.getElementById('o7-share')?.checked) return; // leave it to the GitHub publisher below
+  event.stopImmediatePropagation();
+  if(!currentFilmPlayerId){ showToast("Select a player first"); return; }
+  const input = document.getElementById('video-file-input');
+  const statusEl = document.getElementById('video-upload-status');
+  const button = document.getElementById('video-upload-btn');
+  const files = [...(input.files || [])];
+  if(!files.length) return;
+  const meta = getMeta(currentFilmPlayerId);
+  const game = selectedVideoGame(meta);
+  const statKey = document.getElementById('o7-add-stat')?.value || null;
+  statusEl.style.display = 'block';
+  statusEl.textContent = "Uploading to your Google Drive Prospects folder. Keep the app open…";
+  button.disabled = true;
+  const added = [];
+  let failed = 0;
+  for(const [n, file] of files.entries()){
+    const id = 'vc' + (Date.now() + n);
+    try{
+      const driveId = await window.official7.uploadToGoogleDrive(file);
+      added.push({ id, kind:'drive', url:'o7drive://video/' + driveId, filename:file.name, label:file.name.replace(/\.[^.]+$/, ''), ...game, statKey });
+    }catch(error){ failed = error.message; }
+  }
+  button.disabled = false;
+  showDriveButton();
+  if(added.length){
+    meta.videoClips = [...(meta.videoClips || []), ...added];
+    activeClipId = added[0].id;
+    saveState();
+    input.value = "";
+  }
+  statusEl.textContent = failed || "";
+  statusEl.style.display = failed ? 'block' : 'none';
+  renderVideoPane(meta);
+  renderBoard();
+  showToast(`${added.length} video(s) uploaded to Google Drive`);
 });
 document.getElementById('video-upload-btn').addEventListener('click', async ()=>{
   if(!currentFilmPlayerId){
@@ -3362,7 +3461,7 @@ document.getElementById('video-upload-btn').addEventListener('click', async ()=>
       label,
       gameKey:selectedGame.gameKey,
       gameLabel:selectedGame.gameLabel,
-      statKey:watchFilmStatFilter === 'all' ? null : watchFilmStatFilter
+      statKey:document.getElementById('o7-add-stat')?.value || null
     });
     if(!Array.isArray(meta.videoClips)) meta.videoClips = [];
     const clip = {
@@ -3940,10 +4039,11 @@ loadPackagedSharedFilmManifest();
     EDGE:["Pass Rush","Bend","Run Stop","Sack","Pressure"], DL:["Pass Rush","Run Stop","Sack","Pressure"],
     LB:["Run Stop","Coverage","Blitz","Tackle"], CB:["Coverage","Ball Skills","Tackle","Press","Interception"], S:["Coverage","Run Support","Ball Skills","Tackle"]
   };
-  const ANGLES = ["Broadcast","All-22","End Zone"];
+  const ANGLES = ["All-22","Sideline","End Zone"];
   const posKey = p => { const x = String((p && p.pos) || "").toUpperCase().split("/")[0]; return TRAITS[x] ? x : (x==="OG"||x==="C" ? "IOL" : (x==="DT"?"DL":"WR")); };
 
-  const ui = { cat:"All Plays", angle:"Broadcast", tab:"overview", opp:"all", q:"all", down:"all", dist:"all" };
+  const ui = { cat:"All Plays", angle:"All-22", tab:"overview", opp:"all", q:"all", down:"all", dist:"all" };
+  const angleOf = i => i.angle === "Broadcast" ? "Sideline" : (i.angle || "All-22");
   const uid = () => "n" + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
   const fmtT = s => { s = Math.max(0, Math.floor(s||0)); return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0"); };
 
@@ -3982,8 +4082,8 @@ loadPackagedSharedFilmManifest();
     if(!m) return out;
     return out.filter(c=>{
       const i = clipInfoOf(m, c.id);
-      if(ui.cat !== "All Plays" && !(i.tags||[]).includes(ui.cat)) return false;
-      if(ui.angle !== "Broadcast" ? (i.angle||"Broadcast") !== ui.angle : false) return false;
+      if(!inCat(i, ui.cat)) return false;
+      if(i.marks ? i.marks[ui.angle] === undefined && Object.keys(i.marks).length < 1 : angleOf(i) !== ui.angle) return false;
       if(ui.opp !== "all" && opponentOf(gameLabelOf(c, m)) !== ui.opp) return false;
       if(ui.q !== "all" && String(i.quarter||"") !== ui.q) return false;
       if(ui.down !== "all" && String(i.down||"") !== ui.down) return false;
@@ -4034,16 +4134,293 @@ loadPackagedSharedFilmManifest();
   const gameFilterSel = $("#video-game-filter");
 
   /* ---------- left: library + filters ---------- */
+  const lastName = () => ((player()||{}).name || "").replace(/\s+(Jr\.?|Sr\.?|II|III|IV)$/i,"").split(" ").pop().toLowerCase();
+  const involves = text => !!lastName() && String(text||"").toLowerCase().includes(lastName());
+  function statsOf(i){
+    if(!involves(i.pbpText)) return [];
+    const t = `${i.ptype||""} ${i.pbpText}`, miss = /incompl|intercept/i.test(t), out = ["My plays"];
+    if(!miss && /reception|pass complet|pass .*complete|passing touchdown|^complete\b/i.test(t)) out.push(posKey(player())==="QB" ? "Completions" : "Receptions");
+    [["Incompletions",/incompl/i],["Rushes",/rush/i],["Touchdowns",/touchdown| TD\b/i],["Interceptions",/intercept/i],["Sacks",/sack/i]].forEach(([n,r])=>{ if(r.test(t)) out.push(n); });
+    return out;
+  }
+  const inCat = (i, cat) => cat === "All Plays" || (i.tags||[]).includes(cat) || statsOf(i).includes(cat);
   function renderLibrary(){
     const m = metaNow(), p = player(), host = $("#o7-lib");
     if(!m){ host.innerHTML = '<div class="o7-empty">Pick a player to open their film.</div>'; $("#o7-lib-count").textContent = ""; return; }
-    const clips = clipsAll();
-    const counts = new Map();
-    (TAGS[posKey(p)] || []).forEach(t=>counts.set(t,0));
-    clips.forEach(c=>(clipInfoOf(m,c.id).tags||[]).forEach(t=>counts.set(t,(counts.get(t)||0)+1)));
-    $("#o7-lib-count").textContent = `(${clips.length} clip${clips.length===1?"":"s"})`;
-    const row = (name, n) => `<button class="o7-lib-row${ui.cat===name?" on":""}" data-cat="${esc(name)}"><span>${esc(name)}</span><b>${n}</b></button>`;
-    host.innerHTML = row("All Plays", clips.length) + [...counts.entries()].map(([t,n])=>row(t,n)).join("");
+    const clips = clipsAll(), info = c => clipInfoOf(m, c.id);
+    $("#o7-lib-count").textContent = `(${clips.length} clips)`;
+    const cats = [...new Set(["All Plays","My plays", posKey(p)==="QB" ? "Completions" : "Receptions","Incompletions","Rushes","Touchdowns","Interceptions","Sacks", ...(TAGS[posKey(p)]||[]), ...clips.flatMap(c=>info(c).tags||[])])];
+    const list = clips.filter(c=>inCat(info(c), ui.cat));
+    host.innerHTML = cats.map(c=>`<button class="o7-lib-row${ui.cat===c?" on":""}" data-cat="${esc(c)}"><span>${esc(c)}</span><b>${clips.filter(x=>inCat(info(x),c)).length}</b></button>`).join("") + `
+      <label class="o7-f"><span>Play</span><select id="o7-libplay"><option value="">Choose a play</option>${list.map(c=>`<option value="${esc(c.id)}"${c.id===activeClipId?" selected":""}>${esc(c.label||"Clip")} </option>`).join("")}</select></label>
+      <details><summary>Move this game’s film</summary>
+      <label class="o7-f"><span>To player</span><input id="o7-mv-player" list="o7-mv-list" placeholder="Player name"></label><datalist id="o7-mv-list">${getWatchFilmPlayers().map(x=>`<option value="${esc(x.name)}">`).join("")}</datalist>
+      <label class="o7-f"><span>Game name</span><input id="o7-mv-game" value="${esc(gameLabelOf(activeClip()||clips[0], m))}"></label>
+      <button class="btn" id="o7-move">Move film</button></details>`;
+  }
+  function moveFilm(){
+    const from = metaNow(), fromId = currentFilmPlayerId, name = $("#o7-mv-player").value.trim(), label = $("#o7-mv-game").value.trim();
+    const current = activeClip() || (from.videoClips||[])[0]; if(!name || !current){ showToast("Type the player’s name"); return; }
+    const key = current.gameKey, moving = (from.videoClips||[]).filter(c=>c.gameKey===key);
+    if(!moving.length){ showToast("Shared GitHub film cannot be moved"); return; }
+    let to = getWatchFilmPlayers().find(x=>x.name.toLowerCase()===name.toLowerCase());
+    if(to && to.id === fromId){ showToast("That film is already with this player"); return; }
+    if(!to){
+      to = { id:"film-" + Date.now(), name, pos:"QB", school:"" };
+      (STATE.filmPlayers = STATE.filmPlayers || []).push(to); PLAYER_MAP[to.id] = to;
+    }
+    const dest = getMeta(to.id), ids = new Set(moving.map(c=>c.id));
+    moving.forEach(c=>{ if(label) c.gameLabel = label; if(from.clipInfo && from.clipInfo[c.id]){ cinfo(dest, c.id); dest.clipInfo[c.id] = from.clipInfo[c.id]; delete from.clipInfo[c.id]; } });
+    dest.videoClips = [...(dest.videoClips||[]).filter(c=>!ids.has(c.id)), ...moving];
+    from.videoClips = from.videoClips.filter(c=>!ids.has(c.id));
+    if(from.pbp && from.pbp[key]){ (dest.pbp = dest.pbp || {})[key] = from.pbp[key]; delete from.pbp[key]; }
+    saveState(); activeVideoGameFilter = "all"; openWatchFilmPlayer(to.id); renderWatchFilmPlayers();
+    showToast(`${moving.length} clips moved to ${to.name}`);
+  }
+  // name each cut after its play-by-play line
+  function nameClips(m){
+    ((m && m.videoClips) || []).forEach(c=>{
+      if(!String(c.id).startsWith("dx-")) return;
+      const text = String(clipInfoOf(m, c.id).pbpText || "").replace(/^\s*\([\d:]+\)\s*/, "").replace(/^(No Huddle[- ]?)?(Shotgun )?/i, "");
+      c.label = `Play ${c.id.split("-").pop()}` + (text ? `: ${text.slice(0,60)}` : "");
+    });
+  }
+
+  /* ---------- play-by-play linked to clips ---------- */
+  const pick = (r, ...keys) => { for(const k of keys){ if(r[k]) return r[k]; } return ""; };
+  const toPlay = r => ({ q:pick(r,"qtr","quarter","period"), time:pick(r,"time","clock"), down:pick(r,"down","dn"), dist:pick(r,"ydstogo","distance","dist"), yard:pick(r,"yrdln","yard_line","yardline","yard ln"),
+    type:pick(r,"play_type","playtype","type","result"), text:pick(r,"desc","play_text","playtext","description","play description","play"), yards:pick(r,"yards_gained","yards","gain","gn/ls"), air:pick(r,"air_yards") });
+  function linkFrom(m, key, row, clipId){
+    const g = m.pbp[key], clips = (m.videoClips||[]).filter(c=>c.gameKey===key), start = clips.findIndex(c=>c.id===clipId);
+    if(start < 0) return;
+    for(let k = row; k < g.rows.length; k++){
+      const old = g.link[k]; if(old){ const i = cinfo(m, old); ["pbpText","ptype","down","dist","yard","quarter","result","air"].forEach(f=>delete i[f]); }
+      g.link[k] = null;
+    }
+    g.rows.slice(row).forEach((r,n)=>{ const c = clips[start+n]; if(!c) return;
+      g.link.forEach((id,k)=>{ if(id===c.id) g.link[k] = null; });
+      g.link[row+n] = c.id;
+      Object.assign(cinfo(m, c.id), { pbpText:r.text, ptype:r.type, down:r.down, dist:r.dist, yard:r.yard, quarter:r.q, result:`${r.yards || 0} yds, ${r.type}`, air:r.air });
+    });
+  }
+  function setPbp(m, key, rows){
+    const plays = rows.filter(r=>"odk" in r || !/^(timeout|end )/i.test(pick(r,"play_type","type"))).map(r=>({ ...toPlay(r), raw:r }));
+    if(!plays.length || !plays.some(p=>p.text)) throw new Error("No play descriptions found in that CSV. Send me the file so I can match its columns.");
+    const first = (m.videoClips||[]).find(c=>c.gameKey===key); if(!first) throw new Error("Open a clip from that game first.");
+    (m.pbp = m.pbp || {})[key] = { rows:plays, link:[] };
+    linkFrom(m, key, 0, first.id);
+    return plays.length;
+  }
+  /* ---------- breakdown table: one row per clip, filter any column, press to watch ---------- */
+  const bd = document.createElement("div"); bd.className = "o7-box o7-bd"; $(".o7-fr-video", root).after(bd);
+  let colFilter = {}, chain = false, shown = [], tableKey = "";
+  function renderTable(){
+    const m = metaNow(), strip = $(".o7-strip", root);
+    const key = m && ((activeClip()||{}).gameKey || ((m.videoClips||[]).some(c=>c.gameKey===tableKey) ? tableKey : ""));
+    const clips = key ? (m.videoClips||[]).filter(c=>c.gameKey===key) : [];
+    const on = clips.some(c=>String(c.id).startsWith("dx-"));
+    bd.style.display = on ? "" : "none"; strip.style.display = on ? "none" : "";
+    if(!on) return;
+    if(key !== tableKey){ tableKey = key; colFilter = {}; }
+    const g = m.pbp && m.pbp[key], byClip = {};
+    if(g) g.link.forEach((id,k)=>{ if(id) byClip[id] = g.rows[k].raw || g.rows[k]; });
+    const ORDER = ["qtr","quarter","clock","time","dn","down","dist","yard ln","yrdln","result","gain","description","desc","text"], rank = h => (ORDER.indexOf(h) + 1) || 99;
+    const cols = g ? Object.keys(g.rows[0].raw || g.rows[0]).filter(h=>h !== "#" && g.rows.some(r=>(r.raw||r)[h])).sort((a,b)=>rank(a)-rank(b)) : [];
+    const rows = clips.map((c,n)=>({ c, n, r:byClip[c.id] || {} }));
+    const match = x => cols.every(h=>{ const f = colFilter[h]; if(!f) return true; const v = String(x.r[h]||""); return f.exact ? v === f.v : v.toLowerCase().includes(f.v.toLowerCase()); });
+    const cut = cutOf(m), list = rows.filter(x=>(!cut || cut.includes(x.c.id)) && inCat(clipInfoOf(m, x.c.id), ui.cat) && match(x)); shown = list.map(x=>x.c.id);
+    const head = cols.map(h=>{ const values = [...new Set(rows.map(x=>String(x.r[h]||"")).filter(Boolean))], f = (colFilter[h]||{}).v || "";
+      return `<th>${esc(h)}<br>` + (values.length <= 30 ? `<select data-col="${esc(h)}"><option value="">All</option>${values.sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).map(v=>`<option${v===f?" selected":""}>${esc(v)}</option>`).join("")}</select>` : `<input data-col="${esc(h)}" value="${esc(f)}" placeholder="Search">`) + "</th>"; }).join("");
+    const scroll = bd.querySelector(".o7-bdwrap"), top = scroll ? scroll.scrollTop : 0, left = scroll ? scroll.scrollLeft : 0;
+    bd.innerHTML = `<div class="o7-strip-head"><b>${esc(ui.cat)}: press a play to watch (${list.length} of ${clips.length})</b><span>
+        <label><input type="checkbox" id="o7-chain"${chain?" checked":""}> Play one after another</label>
+        <button class="o7-mini" id="o7-clearf">Clear filters</button>
+        ${g ? '<button class="o7-mini" data-shift="-1">PBP up 1</button><button class="o7-mini" data-shift="1">PBP down 1</button>' : ""}
+        <label class="o7-mini">Load CSV<input type="file" id="o7-bdfile" accept=".csv" hidden></label></span></div>
+      ${extrasHtml(m, key)}
+      <div class="o7-bdwrap"><table><thead><tr><th>#</th>${head}</tr></thead><tbody>${list.map(x=>`<tr data-row="${esc(x.c.id)}"${x.c.id===activeClipId?' class="on"':""}><td>▶ ${x.n+1}</td>${cols.map(h=>`<td title="${esc(x.r[h]||"")}">${esc(x.r[h]||"")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+    const wrap = bd.querySelector(".o7-bdwrap"); wrap.scrollTop = top; wrap.scrollLeft = left;
+  }
+  function watch(id){ activeClipId = id; ui.opp = ui.q = ui.down = ui.dist = "all"; activeVideoGameFilter = "all"; again();
+    setTimeout(()=>{ const v = videoBox.querySelector("video"); if(v) v.play().catch(()=>{}); }, 0); }
+  function shift(m, step){
+    const key = tableKey, g = m.pbp[key], clips = m.videoClips.filter(c=>c.gameKey===key);
+    g.offset = (g.offset || 0) + step;
+    g.link.forEach(id=>{ if(id){ const i = cinfo(m, id); ["pbpText","ptype","down","dist","yard","quarter","result","air"].forEach(f=>delete i[f]); } });
+    g.link = g.rows.map((r,k)=>{ const c = clips[k + g.offset]; if(!c) return null;
+      Object.assign(cinfo(m, c.id), { pbpText:r.text, ptype:r.type, down:r.down, dist:r.dist, yard:r.yard, quarter:r.q, result:`${r.yards || 0} yds, ${r.type}`, air:r.air }); return c.id; });
+  }
+  videoBox.addEventListener("pause", e=>{ const c = activeClip(); const g = segment(); if(!chain || !g || e.target.currentTime < g.end - 0.3) return;
+    const next = shown[shown.indexOf(c.id) + 1]; if(next) watch(next); }, true);
+
+  /* ---------- cut-ups, stat summary, keys, drawing, PDF report ---------- */
+  let cutName = "";
+  const cutOf = m => m && m.cutups && m.cutups[cutName];
+  function statLines(m, key){
+    const n = { att:0, comp:0, pyds:0, ptd:0, int:0, tgt:0, rec:0, ryds:0, rtd:0, car:0, uyds:0, utd:0 }, name = lastName();
+    ((m.videoClips)||[]).filter(c=>!key || c.gameKey===key).forEach(c=>{
+      const i = clipInfoOf(m, c.id), t = String(i.pbpText||"").toLowerCase(); if(!name || !t.includes(name) || /no play/.test(t)) return;
+      const yds = /loss of (\d+)/.test(t) ? -Number(RegExp.$1) : /for (-?\d+) ?y/.test(t) ? Number(RegExp.$1) : 0;
+      const td = /touchdown/.test(t) ? 1 : 0, picked = /intercept/.test(t), done = !picked && !/incompl/.test(t);
+      const who = name.replace(/[^a-z'-]/g,"");
+      if(new RegExp(who + "\\s+pass").test(t)){ n.att++; if(picked) n.int++; if(done){ n.comp++; n.pyds += yds; n.ptd += td; } }
+      else if(new RegExp(" to [^,(]*" + who).test(t) && /pass/.test(t)){ n.tgt++; if(done){ n.rec++; n.ryds += yds; n.rtd += td; } }
+      else if(new RegExp(who + "\\s+(rush|run|scramble)").test(t)){ n.car++; n.uyds += yds; n.utd += td; }
+    });
+    const out = [];
+    if(n.att) out.push(`Passing ${n.comp}/${n.att} (${Math.round(n.comp/n.att*100)}%), ${n.pyds} yds, ${n.ptd} TD, ${n.int} INT`);
+    if(n.tgt) out.push(`Receiving ${n.rec} of ${n.tgt} targets, ${n.ryds} yds, ${n.rtd} TD`);
+    if(n.car) out.push(`Rushing ${n.car} for ${n.uyds} yds, ${n.utd} TD`);
+    return out.join(" · ") || "No linked plays name this player";
+  }
+  function extrasHtml(m, key){
+    return `<div class="o7-x"><div><b>This game:</b> ${esc(statLines(m, key))}</div><div><b>All games:</b> ${esc(statLines(m))}</div>
+      <select id="o7-cut"><option value="">Saved cut-ups</option>${Object.keys(m.cutups||{}).map(k=>`<option${k===cutName?" selected":""}>${esc(k)}</option>`).join("")}</select>
+      <input id="o7-cutname" placeholder="Name this cut-up" maxlength="60"><button class="o7-mini" id="o7-cutsave">Save cut-up</button>
+      <div class="o7-keys">Keys: Space play/pause · ← → previous/next play · , . one frame · S slow motion</div></div>`;
+  }
+  let drawing = false, shape = "a", from = null, rate = 1;
+  const canvas = document.createElement("canvas"); canvas.className = "o7-draw";
+  $("#o7-video-slot").style.position = "relative"; $("#o7-video-slot").appendChild(canvas);
+  function paint(preview){
+    const v = videoBox.querySelector("video"), m = metaNow(), clip = activeClip(), ctx = canvas.getContext("2d");
+    canvas.style.display = v ? "" : "none"; if(!v) return;
+    const slot = $("#o7-video-slot").getBoundingClientRect(), box = v.getBoundingClientRect();
+    const vw = v.videoWidth || 16, vh = v.videoHeight || 9, fit = Math.min(box.width / vw, box.height / vh);
+    const w = canvas.width = Math.round(vw * fit), h = canvas.height = Math.round(vh * fit);
+    Object.assign(canvas.style, { left:(box.left-slot.left+(box.width-w)/2)+"px", top:(box.top-slot.top+(box.height-h)/2)+"px", pointerEvents:drawing ? "auto" : "none" });
+    if(!m || !clip || (!v.paused && !drawing)) return;
+    [...(clipInfoOf(m, clip.id).draw || []), ...(preview ? [preview] : [])].forEach(d=>shapeOn(ctx, d, w, h));
+  }
+  const point = e => [e.offsetX / canvas.width, e.offsetY / canvas.height];
+  canvas.addEventListener("pointerdown", e=>{ if(drawing){ from = point(e); canvas.setPointerCapture(e.pointerId); videoBox.querySelector("video")?.pause(); } });
+  canvas.addEventListener("pointermove", e=>{ if(!from) return; if(shape === "p") from.push(...point(e)); paint({ s:shape, col:color, w:thick, text:label || "Label", p:[...from, ...point(e)] }); });
+  canvas.addEventListener("pointerup", e=>{ const m = metaNow(), clip = activeClip(); if(!from || !m || !clip) return;
+    const i = cinfo(m, clip.id); const text = shape === "n" ? String((i.draw||[]).filter(d=>d.s==="n").length + 1) : label || "Label";
+    i.draw = [...(i.draw||[]), { s:shape, col:color, w:thick, text, p:[...from, ...point(e)] }]; from = null; saveState(); paint(); });
+  ["pause","play","loadedmetadata","seeked"].forEach(n=>videoBox.addEventListener(n, ()=>paint(), true));
+  videoBox.addEventListener("loadedmetadata", e=>{ e.target.playbackRate = rate; }, true);
+  window.addEventListener("resize", ()=>paint());
+  document.addEventListener("keydown", e=>{
+    const v = videoBox.querySelector("video");
+    if(!v || !videoBox.offsetParent || dlg.open || e.ctrlKey || e.metaKey || e.altKey || e.target.closest("input,textarea,select,button")) return;
+    const k = e.key.toLowerCase();
+    if(k === " "){ v.paused ? v.play() : v.pause(); }
+    else if(k === "arrowleft" || k === "arrowright"){ const id = shown[shown.indexOf(activeClipId) + (k === "arrowright" ? 1 : -1)]; if(id) watch(id); }
+    else if(k === "," || k === "."){ v.pause(); v.currentTime += (k === "." ? 1 : -1) / 30; }
+    else if(k === "s"){ rate = rate === 1 ? 0.35 : 1; v.playbackRate = rate; showToast(rate === 1 ? "Normal speed" : "Slow motion"); }
+    else return;
+    e.preventDefault(); e.stopPropagation();
+  }, true);
+
+  /* ---------- drawing menu (inside the video, so it stays in full screen) ---------- */
+  let color = "#ffd34d";
+  const tools = document.createElement("div"); tools.className = "o7-tools";
+  const TOOLS = [["p","✏ Pen"],["a","➚ Arrow"],["l","／ Line"],["c","◯ Circle"],["m","▼ Locator"],["s","◉ Spotlight"],["d","⇢ Dashed"],["u","↷ Curve"],["z","▭ Zone"],["t","T Text"],["n","① Number"]];
+  let thick = 3, label = "";
+  function renderTools(){
+    tools.innerHTML = `<button data-tool="off"${drawing?"":' class="on"'}>Video</button>` + TOOLS.map(([k,n])=>`<button data-tool="${k}"${drawing && shape===k?' class="on"':""}>${n}</button>`).join("") +
+      ["#ffd34d","#ff4d4d","#4dd2ff","#ffffff"].map(c=>`<button data-color="${c}" aria-label="Colour ${c}" class="dot${c===color?" on":""}" style="background:${c}"></button>`).join("") + `<button data-tool="thick">Line ${thick}px</button><input class="o7-label" placeholder="Text label" maxlength="30" value="${esc(label)}"><button data-tool="undo">Undo</button><button data-tool="clear">Clear</button><button data-tool="zin">Zoom +</button><button data-tool="zout">Zoom −</button>`;
+  }
+  tools.addEventListener("click", e=>{
+    const b = e.target.closest("button"); if(!b) return; e.stopPropagation();
+    const m = metaNow(), clip = activeClip(), k = b.dataset.tool;
+    if(k === "zin" || k === "zout"){ if(k === "zin") drawing = false; setZoom(zoom + (k === "zin" ? .5 : -.5)); renderTools(); paint(); return; }
+    if(k === "thick") thick = thick >= 9 ? 3 : thick + 3;
+    else if(b.dataset.color) color = b.dataset.color;
+    else if((k === "undo" || k === "clear") && m && clip){ const i = cinfo(m, clip.id); i.draw = k === "clear" ? [] : (i.draw||[]).slice(0,-1); saveState(); }
+    else if(k === "off") drawing = false;
+    else { setZoom(1); drawing = true; shape = k; videoBox.querySelector("video")?.pause(); }
+    renderTools(); paint();
+  });
+  $("#o7-video-slot").prepend(tools); renderTools();
+  tools.addEventListener("input", e=>{ label = e.target.value; });
+  function shapeOn(ctx, d, w, h){
+    const q = d.p.map((n,k)=>n * (k % 2 ? h : w)), [x1,y1] = q, x2 = q[q.length-2], y2 = q[q.length-1];
+    const oval = (x,y,rx,ry)=>{ ctx.beginPath(); ctx.ellipse(x,y,Math.abs(rx),Math.abs(ry),0,0,Math.PI*2); };
+    ctx.strokeStyle = ctx.fillStyle = d.col || "#ffd34d"; ctx.lineWidth = d.w || 3; ctx.lineCap = ctx.lineJoin = "round"; ctx.setLineDash(d.s === "d" ? [10,8] : []);
+    if(d.s === "z"){ ctx.globalAlpha = .25; ctx.fillRect(x1,y1,x2-x1,y2-y1); ctx.globalAlpha = 1; ctx.strokeRect(x1,y1,x2-x1,y2-y1); return; }
+    if(d.s === "t" || d.s === "n"){ ctx.font = "bold 18px Arial"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; if(d.s === "n"){ oval(x2,y2,14,14); ctx.fill(); ctx.fillStyle = "#000"; } else { ctx.strokeStyle = "#000"; ctx.lineWidth = 4; ctx.strokeText(d.text,x2,y2); } ctx.fillText(d.text,x2,y2); return; }
+    if(d.s === "u"){ const cx = (x1+x2)/2 + (y2-y1)*.3, cy = (y1+y2)/2 - (x2-x1)*.3, a = Math.atan2(y2-cy, x2-cx); ctx.beginPath(); ctx.moveTo(x1,y1); ctx.quadraticCurveTo(cx,cy,x2,y2); [-0.5,0.5].forEach(o=>{ ctx.moveTo(x2,y2); ctx.lineTo(x2-16*Math.cos(a+o), y2-16*Math.sin(a+o)); }); ctx.stroke(); return; }
+    if(d.s === "c"){ oval((x1+x2)/2, (y1+y2)/2, (x2-x1)/2, (y2-y1)/2); ctx.stroke(); }
+    else if(d.s === "s"){ const e = [(x1+x2)/2, (y1+y2)/2, (x2-x1)/2, (y2-y1)/2]; ctx.save(); oval(...e); ctx.rect(w,0,-w,h); ctx.fillStyle = "rgba(0,0,0,.55)"; ctx.fill(); ctx.restore(); oval(...e); ctx.stroke(); }
+    else if(d.s === "m"){ oval(x2, y2, w*.028, w*.01); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x2, y2-h*.13); ctx.lineTo(x2-9, y2-h*.13-15); ctx.lineTo(x2+9, y2-h*.13-15); ctx.fill(); }
+    else { ctx.beginPath(); ctx.moveTo(x1,y1); if(d.s === "p") for(let k=2;k<q.length;k+=2) ctx.lineTo(q[k],q[k+1]); else ctx.lineTo(x2,y2);
+      if(d.s === "a" || d.s === "d"){ const a = Math.atan2(y2-y1, x2-x1); [-0.5,0.5].forEach(o=>{ ctx.moveTo(x2,y2); ctx.lineTo(x2-16*Math.cos(a+o), y2-16*Math.sin(a+o)); }); }
+      ctx.stroke(); }
+  }
+
+  /* ---------- game report built from the linked play-by-play ---------- */
+  const rep = document.createElement("dialog"); rep.className = "o7-rep"; root.appendChild(rep);
+  function reportHtml(){
+    const m = metaNow(), p = player(), key = tableKey || (activeClip()||{}).gameKey, name = lastName().replace(/[^a-z'-]/g,"");
+    const clips = ((m && m.videoClips)||[]).filter(c=>c.gameKey===key);
+    const plays = clips.map(c=>{ const i = clipInfoOf(m, c.id), t = String(i.pbpText||"").toLowerCase();
+      const kind = !t.includes(name) || /no play/.test(t) ? "" : new RegExp(name+"\\s+pass").test(t) ? "Pass" : new RegExp(name+"\\s+(rush|run|scramble)").test(t) ? "Rush" : new RegExp(" to [^,(]*"+name).test(t) && /pass/.test(t) ? "Target" : "";
+      const y = /loss of (\d+)/.exec(t), g = /for (-?\d+) ?y/.exec(t), yds = /incompl|intercept/.test(t) ? 0 : y ? -y[1] : g ? +g[1] : 0;
+      return { kind, yds, down:+i.down || 0, dist:+i.dist || 0, q:i.quarter, td:/touchdown/.test(t), text:i.pbpText }; }).filter(x=>x.kind);
+    if(!plays.length) return `<h1>${esc(p.name)}</h1><p>No linked plays name this player. Load the CSV for this game first.</p>`;
+    const good = x => x.td || (x.down && x.dist && x.yds >= x.dist * (x.down === 1 ? .4 : x.down === 2 ? .6 : 1));
+    const sum = a => a.reduce((s,x)=>s+x.yds,0), avg = a => a.length ? (sum(a)/a.length).toFixed(1) : "0", pct = a => a.length ? Math.round(a.filter(good).length/a.length*100) : 0;
+    const table = (title, groups) => `<h3>${title}</h3><table><tr><th></th><th>Plays</th><th>Yards</th><th>Avg</th><th>Success</th></tr>${groups.filter(g=>g[1].length).map(([n,a])=>`<tr><td>${esc(n)}</td><td>${a.length}</td><td>${sum(a)}</td><td>${avg(a)}</td><td>${pct(a)}%</td></tr>`).join("")}</table>`;
+    const big = plays.filter(x=>x.td || x.yds >= (x.kind === "Rush" ? 10 : 15)), bad = plays.filter(x=>x.yds < 0 || /intercept|fumble/i.test(x.text));
+    const downs = [1,2,3,4].map(d=>[`Down ${d}`, plays.filter(x=>x.down===d)]), best = downs.filter(d=>d[1].length >= 3).sort((a,b)=>pct(b[1])-pct(a[1]));
+    const notes = [`${plays.length} plays involved, ${sum(plays)} yards, ${pct(plays)}% successful.`, `${big.length} explosive or scoring plays and ${bad.length} negative or turnover plays.`];
+    if(best.length > 1) notes.push(`Best on ${best[0][0].toLowerCase()} (${pct(best[0][1])}% success), weakest on ${best[best.length-1][0].toLowerCase()} (${pct(best[best.length-1][1])}%).`);
+    const list = (title, a) => `<h3>${title}</h3><ul>${a.map(x=>`<li>${esc(x.text)}</li>`).join("") || "<li>None</li>"}</ul>`;
+    const gi = ginfo(m, scope().key), mine = [gi.summary, ...(gi.strengths||[]).map(x=>"Strength: "+x), ...(gi.concerns||[]).map(x=>"Concern: "+x), ...Object.entries(gi.grades||{}).map(([k,v])=>`${k}: ${v}`)].filter(Boolean);
+    return `<h1>${esc(p.name)}</h1><p>${esc(p.pos||"")} · ${esc(p.school||"")} · ${esc(gameLabelOf(clips[0], m))}</p><p><b>${esc(statLines(m, key))}</b></p>
+      <h3>Takeaways</h3><ul>${notes.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${table("By play type", ["Pass","Rush","Target"].map(k=>[k, plays.filter(x=>x.kind===k)]))}${table("By down", downs)}
+      ${table("By quarter", [...new Set(plays.map(x=>x.q).filter(Boolean))].sort().map(q=>["Q"+q, plays.filter(x=>x.q===q)]))}${list("Explosive and scoring plays", big)}${list("Negative and turnover plays", bad)}${mine.length ? `<h3>Your scouting notes</h3><ul>${mine.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>` : ""}`;
+  }
+  function openReport(){
+    if(!metaNow()){ showToast("Select a player first"); return; }
+    rep.innerHTML = `<div class="o7-rep-bar"><button class="btn primary" data-pdf>Save PDF</button><button class="btn" data-x>Close</button></div>` + reportHtml(); rep.showModal();
+  }
+  rep.addEventListener("click", async e=>{
+    if(e.target.closest("[data-x]")){ rep.close(); return; }
+    if(!e.target.closest("[data-pdf]")) return;
+    try{
+      if(!window.official7?.savePdfReport) throw new Error("PDF reports need the desktop app.");
+      const css = "<meta charset='utf-8'><style>body{font:13px Arial}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:4px 10px}</style>";
+      if(await window.official7.savePdfReport(css + reportHtml(), player().name)) showToast("Report saved");
+    }catch(err){ showToast(err.message); }
+  });
+
+  bd.style.gridColumn = "1 / -1"; root.appendChild(bd);
+  const reportBtn = document.createElement("button"); reportBtn.className = "btn o7-reportbtn"; reportBtn.textContent = "📊 Game report"; reportBtn.addEventListener("click", openReport);
+  $(".o7-fr-video", root).appendChild(reportBtn);
+  /* ---------- Drive backup, zoom, delete one drawing ---------- */
+  let lastBackup = "";
+  async function backup(manual){
+    try{
+      if(!(await window.official7?.isGoogleDriveConnected?.())){ if(manual) showToast("Connect Google Drive first"); return; }
+      const json = JSON.stringify(STATE); if(!manual && json === lastBackup) return;
+      await window.official7.backupToDrive(json); lastBackup = json; if(manual) showToast("Backed up to your Drive Prospects folder");
+    }catch(e){ showToast("Backup failed: " + e.message); }
+  }
+  setInterval(backup, 300000); setTimeout(backup, 15000);
+  const backupBtn = document.createElement("button"); backupBtn.className = "btn o7-reportbtn"; backupBtn.textContent = "☁ Back up now"; backupBtn.addEventListener("click", ()=>backup(true));
+  $(".o7-fr-video", root).appendChild(backupBtn);
+  let zoom = 1;
+  function setZoom(z){ zoom = Math.min(4, Math.max(1, z)); const v = videoBox.querySelector("video"); if(v){ v.style.transform = `scale(${zoom})`; if(zoom === 1) v.style.transformOrigin = "center"; } videoBox.style.overflow = "hidden"; canvas.style.visibility = zoom > 1 ? "hidden" : ""; }
+  videoBox.addEventListener("wheel", e=>{ if(!e.ctrlKey || e.target.tagName !== "VIDEO") return; e.preventDefault(); const r = videoBox.getBoundingClientRect(); e.target.style.transformOrigin = `${(e.clientX-r.left)/r.width*100}% ${(e.clientY-r.top)/r.height*100}%`; setZoom(zoom + (e.deltaY < 0 ? .25 : -.25)); }, { passive:false });
+  videoBox.addEventListener("loadedmetadata", ()=>setZoom(1), true);
+  canvas.addEventListener("contextmenu", e=>{ e.preventDefault(); const m = metaNow(), clip = activeClip(); if(!m || !clip) return;
+    const i = cinfo(m, clip.id), [x,y] = point(e), far = d => Math.min(...d.p.map((n,k)=>k % 2 ? Infinity : Math.hypot(n - x, d.p[k+1] - y)));
+    const list = i.draw || [], best = list.reduce((a,d)=>!a || far(d) < far(a) ? d : a, null); if(best){ i.draw = list.filter(d=>d !== best); saveState(); paint(); } });
+
+  let allPbp = false;
+  const pbpKey = m => { const c = activeClip(); return (c && c.gameKey) || Object.keys(m.pbp||{})[0]; };
+  function pbpTab(m){
+    const key = pbpKey(m), g = m.pbp && m.pbp[key];
+    const load = '<label class="o7-f"><span>Load PBP CSV for this game</span><input type="file" id="o7-pbpfile" accept=".csv"></label>';
+    if(!g) return load;
+    const rows = g.rows.map((r,k)=>({r,k})).filter(x=>allPbp || involves(x.r.text));
+    return load + `<label><input type="checkbox" id="o7-allpbp"${allPbp?" checked":""}> Show every play</label>` + (rows.map(({r,k})=>{
+      const c = clipsAll().find(c=>c.id===g.link[k]);
+      return `<div class="o7-pbprow${c && c.id===activeClipId?" on":""}"><button data-go="${esc(c?c.id:"")}"><b>${esc(c?c.label:"No clip")}</b> Q${esc(r.q||"?")} ${esc(r.time)} ${esc(r.down)}&amp;${esc(r.dist)}<br>${esc(r.text)}</button><button class="o7-mini" data-link="${k}">This is the clip on screen</button></div>`;
+    }).join("") || '<div class="o7-empty">No plays name this player. Tick Show every play.</div>');
   }
   function distinct(list){ return [...new Set(list.filter(Boolean))]; }
   function renderFilters(){
@@ -4063,7 +4440,7 @@ loadPackagedSharedFilmManifest();
 
   /* ---------- center: angle tabs, strip, details, notes, tags ---------- */
   function renderAngles(){
-    $("#o7-angles").innerHTML = ANGLES.map(a=>`<button class="o7-tabbtn${ui.angle===a?" on":""}" data-angle="${a}">${a}</button>`).join("");
+    $("#o7-angles").innerHTML = ANGLES.map(a=>`<button class="o7-tabbtn${ui.angle===a?" on":""}" data-angle="${a}">${a}</button>`).join("") + '<button class="btn primary o7-addfilm" id="o7-addfilm">+ Add film</button>';
   }
   function visibleClips(){ const m = metaNow(); return m ? filterVideoClips(clipsAll(), activeVideoGameFilter, watchFilmStatFilter) : []; }
   function renderStripHeader(){
@@ -4093,8 +4470,167 @@ loadPackagedSharedFilmManifest();
       <label class="o7-dl"><span>Down</span><input data-detail="down" value="${esc(i.down||"")}" placeholder="1st"></label>
       <label class="o7-dl"><span>Distance</span><input data-detail="dist" value="${esc(i.dist||"")}" placeholder="10"></label>
       ${fld("yard","Yard Line","OSU 40")}${fld("result","Result","36 Yd Reception")}
-      <label class="o7-dl"><span>Angle</span><select data-detail="angle">${ANGLES.map(a=>`<option${(i.angle||"Broadcast")===a?" selected":""}>${a}</option>`).join("")}</select></label>`;
+      <label class="o7-dl"><span>Angle</span><select data-detail="angle">${ANGLES.map(a=>`<option${angleOf(i)===a?" selected":""}>${a}</option>`).join("")}</select></label>
+      <label class="o7-dl"><span>Stat type</span><select id="o7-stat">${statOptions(clip.statKey)}</select></label>
+      ${fld("air","Air yards","from film")}
+      ${yac(i) === null ? "" : `<div class="o7-dl"><span>YAC</span><b>${yac(i)}</b></div>`}
+      ${pbpHtml(clip, i)}`;
   }
+  const statOptions = cur => '<option value="">No stat</option>' + [...$("#watch-film-stat-filter").options].filter(o=>o.value!=="all").map(o=>`<option value="${esc(o.value)}"${o.value===cur?" selected":""}>${esc(o.textContent)}</option>`).join("");
+  const yac = i => { const y = String(i.result||"").match(/(-?\d+)\s*y/i); return y && i.air !== undefined && i.air !== "" && !isNaN(i.air) ? Number(y[1]) - Number(i.air) : null; };
+  const games = {}; let pbpError = "";
+  const eventOf = clip => (String(clip.gameKey||"").match(/^espn:\d+:(\d+)$/)||[])[1];
+  function pbpHtml(clip, i){
+    const id = eventOf(clip), text = i.pbpText ? `<p class="o7-pbp">${esc(i.pbpText)}</p>` : "";
+    if(!id) return text + '<div class="o7-empty">Set this clip to an ESPN game to get its play-by-play.</div>';
+    if(!games[id]) return text + `<button class="btn" id="o7-pbp-load">Get ESPN plays</button><div class="o7-empty">${esc(pbpError)}</div>`;
+    const last = player().name.replace(/\s+(Jr\.?|Sr\.?|II|III|IV)$/i,"").split(" ").pop().toLowerCase();
+    const mine = games[id].filter(p=>p.text.toLowerCase().includes(last)), list = mine.length ? mine : games[id];
+    return text + `<select id="o7-play"><option value="">${mine.length ? "Choose this player’s play" : "No name match, showing all plays"}</option>${list.map(p=>`<option value="${esc(p.id)}"${p.id===i.playId?" selected":""}>Q${p.period||"?"} ${esc(p.clock)} ${esc(p.text)}</option>`).join("")}</select>`;
+  }
+  async function loadPlays(){
+    const clip = activeClip(), id = clip && eventOf(clip); if(!id) return;
+    try{
+      if(!window.official7?.getEspnPlays) throw new Error("Play-by-play needs the desktop app.");
+      games[id] = (await window.official7.getEspnPlays(id)).plays; pbpError = "";
+    }catch(e){ pbpError = e.message; }
+    renderDetails();
+  }
+  function usePlay(m, clip, playId){
+    const p = (games[eventOf(clip)]||[]).find(x=>x.id===playId); if(!p) return;
+    const i = cinfo(m, clip.id), dd = p.downDistance.match(/^(\S+)\s*&\s*(\S+)/), y = p.text.match(/for (-?\d+) y/i);
+    Object.assign(i, { playId:p.id, pbpText:p.text, quarter:p.period>4?"OT":String(p.period||""), down:dd?dd[1]:"", dist:dd?dd[2]:"", yard:p.possession, result:y?`${y[1]} yds, ${p.type}`:p.type });
+    delete i.air;
+  }
+
+  /* ---------- one Add film window ---------- */
+  const dlg = document.createElement("dialog"); dlg.className = "o7-add";
+  dlg.innerHTML = '<h3>Add film</h3><label>Angle<select id="o7-add-angle"></select></label><label>Stat type<select id="o7-add-stat"></select></label><button class="o7-mini" id="o7-add-close">Close</button>';
+  root.appendChild(dlg);
+  const closeBtn = $("#o7-add-close", dlg);
+  [$("#video-game-select").closest("label"), $(".video-game-add", root), $("#video-url-input").parentElement, $("#video-file-input").parentElement, $("#video-upload-status")].forEach(el=>dlg.insertBefore(el, closeBtn));
+  closeBtn.addEventListener("click", ()=>dlg.close());
+  function openAdd(){
+    if(!metaNow()){ showToast("Select a player first"); return; }
+    $("#o7-add-angle").innerHTML = ANGLES.map(a=>`<option${a===ui.angle?" selected":""}>${a}</option>`).join("");
+    $("#o7-add-stat").innerHTML = statOptions("");
+    dlg.showModal();
+  }
+  let pending = null;
+  ["#video-save-btn","#video-upload-btn"].forEach(s=>$(s).addEventListener("click", ()=>{
+    const m = metaNow(); if(!m) return;
+    ui.angle = $("#o7-add-angle").value || ui.angle; ui.cat = "All Plays";
+    pending = { player:currentFilmPlayerId, angle:ui.angle, ids:new Set((m.videoClips||[]).map(c=>c.id)) };
+  }, true));
+  function claimNew(){
+    const m = metaNow(); if(!pending || !m || pending.player !== currentFilmPlayerId) return;
+    const added = (m.videoClips||[]).filter(c=>!pending.ids.has(c.id)); if(!added.length) return;
+    added.forEach(c=>{ cinfo(m, c.id).angle = pending.angle; });
+    pending = null; saveState(); dlg.close();
+  }
+
+  const line = document.createElement("div"); line.className = "o7-line"; $("#o7-video-slot").appendChild(line);
+  function seek(sec){ const v = videoBox.querySelector("video"); if(v){ v.currentTime = sec; v.play().catch(()=>{}); } }
+  function renderLine(){
+    const m = metaNow(), clip = activeClip(), v = videoBox.querySelector("video");
+    if(!m || !clip){ line.innerHTML = ""; return; }
+    const marks = clipInfoOf(m, clip.id).marks || {}, length = v && isFinite(v.duration) ? v.duration : 0;
+    const dots = [...ANGLES,"End Zone 2"].filter(a=>marks[a] !== undefined);
+    line.innerHTML = `<div class="o7-bar">${length ? dots.map(a=>`<button data-jump="${a}" data-t="${marks[a]}" style="left:${clip.end ? (marks[a]-clip.start)/(clip.end-clip.start)*100 : Math.min(100, marks[a]/length*100)}%" title="${a} ${fmtT(marks[a])}"></button>`).join("") : ""}</div>
+      <div>${ANGLES.map(a=>`<button class="o7-mini" data-mark="${a}">Mark ${a} start${marks[a] === undefined ? "" : " (" + fmtT(marks[a]) + ")"}</button>`).join(" ")}${dots.length ? ' <button class="o7-mini" id="o7-mark-clear">Clear marks</button>' : ""}</div>`;
+  }
+  videoBox.addEventListener("loadedmetadata", renderLine, true);
+
+  /* ---------- game from Drive + XChange cuts + play-by-play CSV ---------- */
+  const imp = document.createElement("div");
+  imp.innerHTML = `<h3>Bring in a game</h3>
+    <div class="video-form"><input type="text" id="o7-dv-q" placeholder="Search your Drive videos"><button class="btn" id="o7-dv-find">Find in Drive</button></div>
+    <label>Game video<select id="o7-dv-file"></select></label>
+    <label>XChange file<input type="file" id="o7-xc" accept=".xchange,.xml"></label>
+    <label>Play-by-play CSV (optional)<input type="file" id="o7-csv" accept=".csv"></label>
+    <button class="btn primary" id="o7-dv-go">Bring in game</button>`;
+  dlg.insertBefore(imp, closeBtn);
+  $("#o7-dv-find", dlg).addEventListener("click", async ()=>{
+    try{
+      const files = await window.official7.listDriveVideos($("#o7-dv-q", dlg).value);
+      $("#o7-dv-file", dlg).innerHTML = files.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join("");
+      if(!files.length) showToast("No videos found in Drive");
+    }catch(e){ showToast(e.message); }
+  });
+  function readCsv(text){
+    const rows = [[""]]; let q = false;
+    for(let n = 0; n < text.length; n++){
+      const c = text[n], row = rows[rows.length-1];
+      if(q){ if(c === '"' && text[n+1] === '"'){ row[row.length-1] += c; n++; } else if(c === '"') q = false; else row[row.length-1] += c; }
+      else if(c === '"') q = true; else if(c === ",") row.push(""); else if(c === "\n") rows.push([""]); else if(c !== "\r") row[row.length-1] += c;
+    }
+    const head = rows.shift().map(h=>h.trim().replace(/^\uFEFF/,"").toLowerCase());
+    return rows.filter(r=>r.length > 1).map(r=>Object.fromEntries(head.map((h,k)=>[h, r[k] || ""])));
+  }
+  const videoLength = url => new Promise(done=>{ const v = document.createElement("video"); v.preload = "metadata";
+    v.onloadedmetadata = ()=>done(v.duration); v.onerror = ()=>done(0); setTimeout(()=>done(0), 20000); v.src = url; });
+  $("#o7-dv-go", dlg).addEventListener("click", async ()=>{
+    const m = metaNow(), id = $("#o7-dv-file", dlg).value, xc = $("#o7-xc", dlg).files[0], csv = $("#o7-csv", dlg).files[0];
+    if(!m || !id || !xc){ showToast("Choose a Drive video and its XChange file"); return; }
+    const playerId = currentFilmPlayerId;
+    try{
+      const doc = new DOMParser().parseFromString((await xc.text()).replace(/^\uFEFF/,""), "application/xml");
+      const plays = [...doc.querySelectorAll("Plays > Play")].map(p=>({ n:p.querySelector("PlayNumber").textContent,
+        views:[...p.querySelectorAll("View")].map(v=>({ cam:v.querySelector("CameraView").textContent, at:Number(v.querySelector("MarkIn").textContent), len:Number(v.querySelector("Duration").textContent) })) })).filter(p=>p.views.length);
+      if(!plays.length) throw new Error("No plays found in that XChange file.");
+      const rows = csv ? readCsv(await csv.text()) : [];
+      const url = "o7drive://video/" + id, seconds = await videoLength(url);
+      const frames = Math.max(...plays.flatMap(p=>p.views.map(v=>v.at + v.len)));
+      // MarkIn is in frames: work out the frame rate from the video's length
+      const fps = [29.97, 30, 59.94, 60].reduce((best,f)=>seconds && Math.abs(frames/f - seconds) < Math.abs(frames/best - seconds) ? f : best, 59.94);
+      const name = (doc.querySelector("FileName")?.textContent || xc.name).replace(/\.\w+$/, ""), gameKey = `custom:drive:${id}`;
+      const clips = plays.map((p,k)=>{
+        const clipId = `dx-${id}-${p.n}`, i = cinfo(m, clipId);
+        const names = {}; p.views.forEach(v=>{ if(/^(SL|SIDE)/i.test(v.cam)) names[v.cam] = "Sideline"; else if(/^(EZ|END)/i.test(v.cam)) names[v.cam] = Object.values(names).includes("End Zone") ? "End Zone 2" : "End Zone"; else if(/^(A22|ALL)/i.test(v.cam)) names[v.cam] = "All-22"; });
+        i.marks = Object.fromEntries(p.views.filter(v=>names[v.cam]).map(v=>[names[v.cam], v.at/fps]));
+        return { id:clipId, kind:"drive", url, label:`Play ${p.n}`, gameKey, gameLabel:name,
+          start:Math.min(...Object.values(i.marks), p.views[0].at/fps), end:Math.max(...p.views.map(v=>v.at + v.len))/fps };
+      });
+      const ids = new Set(clips.map(c=>c.id));
+      m.videoClips = [...(m.videoClips || []).filter(c=>!ids.has(c.id)), ...clips];
+      if(rows.length) setPbp(m, gameKey, rows);
+      saveState(); dlg.close();
+      if(currentFilmPlayerId === playerId){ activeClipId = clips[0].id; ui.angle = "Sideline"; ui.cat = "All Plays"; renderVideoPane(m); }
+      showToast(`${clips.length} plays cut. Camera views: ${[...new Set(plays.flatMap(p=>p.views.map(v=>v.cam)))].join(", ")}`);
+    }catch(e){ showToast(e.message); }
+  });
+  // cut plays get their own timeline covering only the angle on screen, not the whole game video
+  function segment(){
+    const c = activeClip(), m = metaNow(); if(!c || !c.end || !m) return null;
+    const marks = clipInfoOf(m, c.id).marks || {}, start = marks[ui.angle] ?? c.start;
+    const later = Object.values(marks).filter(t=>t > start + 0.1);
+    return { start, end: later.length ? Math.min(...later) : c.end };
+  }
+  const bar = document.createElement("div"); bar.className = "o7-seek"; bar.hidden = true;
+  bar.innerHTML = '<button class="o7-mini" data-pp>Play</button><input type="range" min="0" step="0.01" value="0" aria-label="Position in this play"><span></span><button class="o7-mini" data-full>Full screen</button>';
+  videoBox.after(bar);
+  const slider = bar.querySelector("input");
+  const clock = t => `${Math.floor(t/60)}:${(t%60).toFixed(1).padStart(4,"0")}`;
+  function syncBar(){
+    const v = videoBox.querySelector("video"), g = segment();
+    bar.hidden = !v || !g; $("#o7-video-slot").classList.toggle("o7-cutclip", !bar.hidden); if(bar.hidden) return;
+    v.controls = false;
+    const at = Math.min(Math.max(v.currentTime - g.start, 0), g.end - g.start);
+    slider.max = g.end - g.start; slider.value = at;
+    bar.querySelector("span").textContent = `${clock(at)} / ${clock(g.end - g.start)}`;
+    bar.querySelector("[data-pp]").textContent = v.paused ? "Play" : "Pause";
+  }
+  function toggle(){ const v = videoBox.querySelector("video"); if(v) v.paused ? v.play().catch(()=>{}) : v.pause(); }
+  slider.addEventListener("input", ()=>{ const v = videoBox.querySelector("video"), g = segment(); if(v && g) v.currentTime = g.start + Number(slider.value); });
+  bar.querySelector("[data-pp]").addEventListener("click", toggle);
+  bar.querySelector("[data-full]").addEventListener("click", ()=>{ document.fullscreenElement ? document.exitFullscreen() : $("#o7-video-slot").requestFullscreen(); });
+  videoBox.addEventListener("click", e=>{ if(e.target.tagName === "VIDEO" && segment()) toggle(); });
+  videoBox.addEventListener("loadedmetadata", e=>{ const g = segment(); if(g) e.target.currentTime = g.start; syncBar(); }, true);
+  videoBox.addEventListener("timeupdate", e=>{ const g = segment(), v = e.target; if(g && v.currentTime >= g.end && !v.paused){ v.pause(); v.currentTime = g.end; } syncBar(); }, true);
+  videoBox.addEventListener("play", e=>{ const g = segment(), t = e.target.currentTime; if(g && (t >= g.end - 0.05 || t < g.start - 0.05)) e.target.currentTime = g.start; syncBar(); }, true);
+  ["pause","seeked"].forEach(n=>videoBox.addEventListener(n, syncBar, true));
+  document.addEventListener("fullscreenchange", ()=>setTimeout(()=>paint(), 100));
+
   function currentTime(){ const v = videoBox.querySelector("video"); return v ? v.currentTime : 0; }
   function renderNotes(){
     const m = metaNow(), host = $("#o7-notes"), clip = activeClip();
@@ -4126,9 +4662,10 @@ loadPackagedSharedFilmManifest();
     const grades = gi.grades || {}, traits = TRAITS[posKey(p)];
     const ovr = overallFor(m, sc.key) || (Number(m.ovr) || null);
     const tab = ui.tab;
-    const tabs = ["overview","grades","report","notes","history"].map(t=>`<button class="o7-tabbtn${tab===t?" on":""}" data-ctab="${t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join("");
+    const tabs = ["overview","pbp","grades","report","notes","history"].map(t=>`<button class="o7-tabbtn${tab===t?" on":""}" data-ctab="${t}">${t==="pbp" ? "PBP" : t[0].toUpperCase()+t.slice(1)}</button>`).join("");
     let body = "";
-    if(tab === "overview"){
+    if(tab === "pbp"){ body = pbpTab(m); }
+    else if(tab === "overview"){
       body = `<h4>Scouting Summary</h4><textarea data-g="summary" rows="3" placeholder="Write the summary for this game…">${esc(gi.summary||"")}</textarea>
         <div class="o7-sc"><div class="o7-good"><h4>✓ Strengths</h4><textarea data-g="strengths" rows="5" placeholder="One per line">${esc((gi.strengths||[]).join("\n"))}</textarea></div>
         <div class="o7-bad"><h4>⚠ Concerns</h4><textarea data-g="concerns" rows="5" placeholder="One per line">${esc((gi.concerns||[]).join("\n"))}</textarea></div></div>
@@ -4156,12 +4693,12 @@ loadPackagedSharedFilmManifest();
 
   /* ---------- refresh + events ---------- */
   function refresh(){
-    renderLibrary(); renderFilters(); renderAngles(); renderStripHeader(); decorateStrip(); renderDetails(); renderNotes(); renderTags(); renderCard();
+    renderLibrary(); renderFilters(); renderAngles(); renderStripHeader(); decorateStrip(); renderDetails(); renderNotes(); renderTags(); renderCard(); renderLine(); renderTable(); syncBar();
   }
   const baseRender = renderVideoPane;
-  renderVideoPane = function(meta){ baseRender(meta); try{ refresh(); }catch(e){ console.error(e); } };
+  renderVideoPane = function(meta){ claimNew(); nameClips(meta); baseRender(meta); try{ refresh(); renderWatchFilmPlayers(); }catch(e){ console.error(e); } };
   const baseOpen2 = openWatchFilmPlayer;
-  openWatchFilmPlayer = function(id){ ui.cat = "All Plays"; ui.opp = ui.q = ui.down = ui.dist = "all"; baseOpen2(id); try{ refresh(); }catch(e){ console.error(e); } };
+  openWatchFilmPlayer = function(id){ ui.cat = "All Plays"; ui.opp = ui.q = ui.down = ui.dist = "all"; baseOpen2(id); const first = clipsAll()[0]; ui.angle = first ? angleOf(clipInfoOf(metaNow(), first.id)) : "All-22"; try{ renderVideoPane(metaNow()); }catch(e){ console.error(e); } };
   if(gameFilterSel) gameFilterSel.addEventListener("change", ()=>setTimeout(()=>{ try{ refresh(); }catch(e){} },0));
   new MutationObserver(()=>{ if(metaNow()) decorateStrip(); }).observe(clipList, {childList:true});
 
@@ -4169,8 +4706,13 @@ loadPackagedSharedFilmManifest();
   function save(){ saveState(); }
   root.addEventListener("click", e=>{
     const m = metaNow(); const t = e.target;
-    const cat = t.closest("[data-cat]"); if(cat){ ui.cat = cat.dataset.cat; again(); return; }
-    const ang = t.closest("[data-angle]"); if(ang){ ui.angle = ang.dataset.angle; again(); return; }
+    const cat = t.closest("[data-cat]"); if(cat){ ui.cat = cat.dataset.cat; const first = visibleClips()[0]; if(first) activeClipId = first.id; again(); return; }
+    if(t.closest("#o7-move")){ moveFilm(); return; }
+    const ang = t.closest("[data-angle]"); if(ang){ const full = activeClip(), at = m && full && (clipInfoOf(m,full.id).marks||{})[ang.dataset.angle];
+      if(at !== undefined){ ui.angle = ang.dataset.angle; renderAngles(); seek(at); return; }
+      const cur = activeClip(), pid = m && cur && clipInfoOf(m,cur.id).playId; ui.angle = ang.dataset.angle;
+      const same = pid && visibleClips().find(c=>clipInfoOf(m,c.id).playId===pid); if(same) activeClipId = same.id; again(); return; }
+    if(t.closest("#o7-addfilm")){ openAdd(); return; }
     const ct = t.closest("[data-ctab]"); if(ct){ ui.tab = ct.dataset.ctab; renderCard(); return; }
     if(t.closest("#o7-prev") || t.closest("#o7-next")){
       const list = visibleClips(); if(!list.length) return;
@@ -4178,6 +4720,18 @@ loadPackagedSharedFilmManifest();
       activeClipId = list[(idx + step + list.length) % list.length].id; again(); return;
     }
     if(!m) return; const clip = activeClip();
+    const mk = t.closest("[data-mark]"); if(mk && clip){ if(!videoBox.querySelector("video")){ showToast("Angle markers need an uploaded or direct video file"); return; }
+      const i = cinfo(m, clip.id); i.marks = { ...(i.marks||{}), [mk.dataset.mark]: currentTime() }; save(); renderLine(); return; }
+    if(t.closest("#o7-mark-clear") && clip){ delete cinfo(m, clip.id).marks; save(); again(); return; }
+    const jump = t.closest("[data-jump]"); if(jump){ ui.angle = jump.dataset.jump; renderAngles(); seek(Number(jump.dataset.t)); return; }
+    const go = t.closest("[data-go]"); if(go){ if(!go.dataset.go) return; activeClipId = go.dataset.go; ui.cat = "All Plays"; ui.opp = ui.q = ui.down = ui.dist = "all"; activeVideoGameFilter = "all"; again(); return; }
+    const lk = t.closest("[data-link]"); if(lk){ const key = pbpKey(m); if(clip && clip.gameKey===key){ linkFrom(m, key, Number(lk.dataset.link), clip.id); save(); again(); showToast("Lined up from this play onwards"); } return; }
+    const tr = t.closest("[data-row]"); if(tr){ watch(tr.dataset.row); return; }
+    const sh = t.closest("[data-shift]"); if(sh){ shift(m, Number(sh.dataset.shift)); save(); again(); return; }
+    if(t.closest("#o7-clearf")){ colFilter = {}; cutName = ""; renderTable(); return; }
+    if(t.closest("#o7-cutsave")){ const name = $("#o7-cutname").value.trim(); if(!name || !shown.length){ showToast("Filter some plays and type a name"); return; } (m.cutups = m.cutups || {})[name] = [...shown]; cutName = name; save(); renderTable(); showToast("Cut-up saved"); return; }
+    if(t.closest("#o7-gamereport")){ openReport(); return; }
+    if(t.closest("#o7-pbp-load")){ loadPlays(); return; }
     if(t.closest("#o7-note-add") && clip){ const inp = $("#o7-note-in"); const text = inp.value.trim(); if(!text) return;
       (cinfo(m, clip.id).notes = cinfo(m, clip.id).notes || []).push({ id:uid(), t:currentTime(), text:text.slice(0,2000), ts:Date.now() }); save(); renderNotes(); renderCard(); return; }
     const nd = t.closest("[data-ndel]"); if(nd && clip){ const i = cinfo(m, clip.id); i.notes = (i.notes||[]).filter(n=>n.id!==nd.dataset.ndel); save(); renderNotes(); renderCard(); return; }
@@ -4198,6 +4752,16 @@ loadPackagedSharedFilmManifest();
     if(t.id === "o7-f-down"){ ui.down = t.value; again(); return; }
     if(t.id === "o7-f-dist"){ ui.dist = t.value; again(); return; }
     if(!m) return;
+    if(t.dataset.col){ colFilter[t.dataset.col] = t.value ? { v:t.value, exact:t.tagName === "SELECT" } : null; renderTable(); return; }
+    if(t.id === "o7-cut"){ cutName = t.value; ui.cat = "All Plays"; colFilter = {}; renderTable(); if(shown.length) watch(shown[0]); return; }
+    if(t.id === "o7-chain"){ chain = t.checked; return; }
+    if(t.id === "o7-bdfile"){ const f = t.files[0]; if(f) f.text().then(x=>{ setPbp(m, tableKey, readCsv(x)); colFilter = {}; save(); again(); }).catch(e=>showToast(e.message)); return; }
+    if(t.id === "o7-cat"){ ui.cat = t.value; const first = visibleClips()[0]; if(first) activeClipId = first.id; again(); return; }
+    if(t.id === "o7-libplay"){ if(t.value){ activeClipId = t.value; again(); } return; }
+    if(t.id === "o7-allpbp"){ allPbp = t.checked; renderCard(); return; }
+    if(t.id === "o7-pbpfile"){ const key = pbpKey(m), f = t.files[0]; if(f) f.text().then(x=>{ setPbp(m, key, readCsv(x)); save(); again(); }).catch(e=>showToast(e.message)); return; }
+    if(t.id === "o7-stat"){ tagActiveClipStat(t.value || null); return; }
+    if(t.id === "o7-play"){ const clip = activeClip(); if(clip){ usePlay(m, clip, t.value); save(); again(); } return; }
     if(t.dataset.detail){ const clip = activeClip(); if(!clip) return; cinfo(m, clip.id)[t.dataset.detail] = t.value.trim().slice(0,80); save(); again(); return; }
     if(t.dataset.g){ const g = ginfo(m, scope().key); const v = t.value;
       if(t.dataset.g === "summary") g.summary = v.slice(0,3000); else g[t.dataset.g] = v.split("\n").map(s=>s.trim()).filter(Boolean).slice(0,12).map(s=>s.slice(0,200));
