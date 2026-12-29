@@ -4341,12 +4341,13 @@ loadPackagedSharedFilmManifest();
   let thick = 3, label = "", timed = false;
   function renderTools(){
     tools.innerHTML = `<button data-tool="off"${drawing?"":' class="on"'}>Video</button>` + TOOLS.map(([k,n])=>`<button data-tool="${k}"${drawing && shape===k?' class="on"':""}>${n}</button>`).join("") +
-      ["#ffd34d","#ff4d4d","#4dd2ff","#ffffff"].map(c=>`<button data-color="${c}" aria-label="Colour ${c}" class="dot${c===color?" on":""}" style="background:${c}"></button>`).join("") + `<button data-tool="thick">Line ${thick}px</button><input class="o7-label" placeholder="Text label" maxlength="30" value="${esc(label)}"><button data-tool="timed"${timed?' class="on"':""}>⏱ Timed</button><button data-tool="undo">Undo</button><button data-tool="clear">Clear</button><button data-tool="zin">Zoom +</button><button data-tool="zout">Zoom −</button>`;
+      ["#ffd34d","#ff4d4d","#4dd2ff","#ffffff"].map(c=>`<button data-color="${c}" aria-label="Colour ${c}" class="dot${c===color?" on":""}" style="background:${c}"></button>`).join("") + `<button data-tool="thick">Line ${thick}px</button><input class="o7-label" placeholder="Text label" maxlength="30" value="${esc(label)}"><button data-tool="timed"${timed?' class="on"':""}>⏱ Timed</button><button data-tool="track">🎯 Track player</button><button data-tool="undo">Undo</button><button data-tool="clear">Clear</button><button data-tool="zin">Zoom +</button><button data-tool="zout">Zoom −</button>`;
   }
   tools.addEventListener("click", e=>{
     const b = e.target.closest("button"); if(!b) return; e.stopPropagation();
     const m = metaNow(), clip = activeClip(), k = b.dataset.tool;
     if(k === "zin" || k === "zout"){ if(k === "zin") drawing = false; setZoom(zoom + (k === "zin" ? .5 : -.5)); renderTools(); paint(); return; }
+    if(k === "track"){ track(); return; }
     if(k === "timed") timed = !timed;
     else if(k === "thick") thick = thick >= 9 ? 3 : thick + 3;
     else if(b.dataset.color) color = b.dataset.color;
@@ -4434,7 +4435,7 @@ loadPackagedSharedFilmManifest();
     const list = i.draw || [], best = list.reduce((a,d)=>!a || far(d) < far(a) ? d : a, null); if(best){ i.draw = list.filter(d=>d !== best); saveState(); paint(); } });
 
   /* ---------- export with drawings, voice notes, compare, scheme tags ---------- */
-  const PRESETS = { formation:["Trips","Doubles","Empty","Bunch","Pistol","Under center"], coverage:["Cover 0","Cover 1","Cover 2","Cover 3","Cover 4","Cover 6","Man","Zone"], route:["Go","Slant","Out","In","Curl","Post","Corner","Screen","Flat","Cross"] };
+  const PRESETS = { personnel:["10","11","12","13","20","21","22"], formation:["Trips","Doubles","Empty","Bunch","Pistol","Under center"], coverage:["Cover 0","Cover 1","Cover 2","Cover 3","Cover 4","Cover 6","Man","Zone"], route:["Go","Slant","Out","In","Curl","Post","Corner","Screen","Flat","Cross"] };
   const studio = document.createElement("div"); studio.className = "o7-studio"; $(".o7-fr-video", root).appendChild(studio);
   function renderStudio(){
     const m = metaNow(), c = activeClip(); if(!m || !c){ studio.innerHTML = ""; return; }
@@ -4533,7 +4534,7 @@ loadPackagedSharedFilmManifest();
       if(d.s === "f"){
         const k = d.keys; if(now < k[0][0] - .1 || now > k[k.length-1][0] + .5) return [];
         const b = k.find(x=>x[0] >= now) || k[k.length-1], a = k[Math.max(0, k.indexOf(b) - 1)], f = b[0] > a[0] ? Math.min(1, Math.max(0, (now - a[0]) / (b[0] - a[0]))) : 1;
-        const x = a[1] + (b[1]-a[1])*f, y = a[2] + (b[2]-a[2])*f; return [{ ...d, s:"c", p:[x-.03, y-.015, x+.03, y+.015] }];
+        const x = a[1] + (b[1]-a[1])*f, y = a[2] + (b[2]-a[2])*f; const [rx,ry] = d.size || [.03,.015]; return [{ ...d, s:d.look || "c", p:[x-rx, y-ry, x+rx, y+ry] }];
       }
       if(d.t0 === undefined) return playing ? [] : [d];
       if(now < d.t0 - .05 || now > d.t0 + 3) return [];
@@ -4595,9 +4596,10 @@ loadPackagedSharedFilmManifest();
   function openBoard(){
     const m = metaNow(), c = activeClip(); if(!m || !c) return;
     const i = cinfo(m, c.id); let items = [...(i.diagram||[])], tool = "O", line = null;
-    board.innerHTML = '<div class="o7-rep-bar"><button class="btn" data-b="O">Offence O</button><button class="btn" data-b="X">Defence X</button><button class="btn" data-b="route">Route</button><button class="btn" data-b="undo">Undo</button><button class="btn" data-b="png">Save image</button><button class="btn primary" data-b="close">Save and close</button></div><canvas width="700" height="420" style="width:100%;touch-action:none"></canvas>';
+    board.innerHTML = '<div class="o7-rep-bar"><button class="btn" data-b="O">Offence O</button><button class="btn" data-b="X">Defence X</button><button class="btn" data-b="route">Route</button><button class="btn" data-b="frame">Use this frame</button><button class="btn" data-b="tracks">Add tracked routes</button><button class="btn" data-b="undo">Undo</button><button class="btn" data-b="png">Save image</button><button class="btn primary" data-b="close">Save and close</button></div><canvas width="700" height="420" style="width:100%;touch-action:none"></canvas>';
     const cv = board.querySelector("canvas"), ctx = cv.getContext("2d");
-    const show = () => { ctx.fillStyle = "#14532d"; ctx.fillRect(0,0,700,420); ctx.strokeStyle = "#ffffff55"; ctx.lineWidth = 1;
+    let bg = null;
+    const show = () => { ctx.fillStyle = "#14532d"; ctx.fillRect(0,0,700,420); if(bg) ctx.drawImage(bg,0,0,700,420); ctx.strokeStyle = "#ffffff55"; ctx.lineWidth = 1;
       for(let y=30;y<420;y+=60){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(700,y); ctx.stroke(); }
       items.forEach(d=>{ ctx.strokeStyle = ctx.fillStyle = d.k === "X" ? "#ff7b7b" : "#fff"; ctx.lineWidth = 3;
         if(d.k !== "route"){ ctx.font = "bold 24px Arial"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(d.k, d.p[0], d.p[1]); return; }
@@ -4607,6 +4609,8 @@ loadPackagedSharedFilmManifest();
     cv.onpointermove = e => { if(line){ line.p.push(...at(e)); show(); } };
     cv.onpointerup = () => { line = null; };
     board.onclick = e => { const k = e.target.dataset.b; if(!k) return;
+      if(k === "frame"){ const v = videoBox.querySelector("video"); if(v) loadCopy(v.currentSrc).then(async x=>{ await seekTo(x, v.currentTime); bg = x; show(); }).catch(err=>showToast(err.message)); return; }
+      if(k === "tracks"){ const paths = (i.draw||[]).filter(d=>d.s === "f").map(d=>({ k:"route", p:d.keys.flatMap(x=>[x[1]*700, x[2]*420]) })); if(!paths.length) showToast("Track a player first"); items.push(...paths); show(); return; }
       if(k === "undo") items.pop(); else if(k === "png"){ const a = document.createElement("a"); a.href = cv.toDataURL(); a.download = "play diagram.png"; a.click(); }
       else if(k === "close"){ i.diagram = items; saveState(); board.close(); return; } else tool = k; show(); };
     show(); board.showModal();
@@ -4619,6 +4623,38 @@ loadPackagedSharedFilmManifest();
       for(let k=0;k<8;k++){ if(k === c) continue; const f = A[k][c] / A[c][c]; A[k] = A[k].map((v,j)=>v - f*A[c][j]); } }
     const h = A.map((row,k)=>row[8] / row[k]);
     return (x,y) => { const w = h[6]*x + h[7]*y + 1; return [(h[0]*x + h[1]*y + h[2])/w, (h[3]*x + h[4]*y + h[5])/w]; };
+  }
+
+  /* ---------- follow the player inside the last circle or spotlight ---------- */
+  let tracking = false;
+  async function track(){
+    const m = metaNow(), c = activeClip(), live = videoBox.querySelector("video"); if(tracking || !m || !c || !live) return;
+    const i = cinfo(m, c.id), ring = [...(i.draw||[])].reverse().find(d=>d.s === "c" || d.s === "s");
+    if(!ring){ showToast("Draw a tight Circle or Spotlight around the player first"); return; }
+    tracking = true; live.pause(); const start = live.currentTime, end = (segment() || { end:live.duration }).end;
+    try{
+      const v = await loadCopy(live.currentSrc), W = 640, H = Math.round(W * v.videoHeight / v.videoWidth), cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+      const ctx = cv.getContext("2d", { willReadFrequently:true });
+      const gray = async t => { await seekTo(v, t); ctx.drawImage(v, 0, 0, W, H); const d = ctx.getImageData(0,0,W,H).data, g = new Float32Array(W*H); for(let k=0;k<g.length;k++) g[k] = d[k*4]*.3 + d[k*4+1]*.59 + d[k*4+2]*.11; return g; };
+      const [x1,y1,x2,y2] = ring.p; let x = Math.round((x1+x2)/2*W), y = Math.round((y1+y2)/2*H);
+      const R = Math.max(6, Math.min(18, Math.round(Math.abs(x2-x1)*W/3)));
+      const patch = (g, px, py) => { const out = []; for(let b=-R;b<=R;b+=2) for(let a=-R;a<=R;a+=2) out.push(g[Math.min(H-1,Math.max(0,py+b))*W + Math.min(W-1,Math.max(0,px+a))]); return out; };
+      let look = patch(await gray(start), x, y), vx = 0, vy = 0, lost = false; const keys = [[start, x/W, y/H]];
+      for(let t = start + .1; t <= end && !lost; t += .1){
+        showToast(`Following the player: ${Math.round((t-start)/(end-start)*100)}%`);
+        const g = await gray(t); let best = { score:Infinity };
+        for(let dy=-22; dy<=22; dy+=2) for(let dx=-22; dx<=22; dx+=2){
+          const p = patch(g, x+vx+dx, y+vy+dy), score = p.reduce((s,n,k)=>s + Math.abs(n - look[k]), 0) / p.length + (Math.abs(dx) + Math.abs(dy)) * .15;
+          if(score < best.score) best = { score, p, x:x+vx+dx, y:y+vy+dy };
+        }
+        if(best.score > 45 || best.x < 0 || best.y < 0 || best.x >= W || best.y >= H){ lost = true; break; }
+        vx = best.x - x; vy = best.y - y; x = best.x; y = best.y; look = look.map((n,k)=>n*.85 + best.p[k]*.15); keys.push([t, x/W, y/H]);
+      }
+      i.draw = [...i.draw.filter(d=>d !== ring), { s:"f", look:ring.s, size:[Math.abs(x2-x1)/2, Math.abs(y2-y1)/2], col:ring.col, w:ring.w, keys, p:[...keys[keys.length-1].slice(1), ...keys[keys.length-1].slice(1)] }];
+      saveState(); drawing = false; renderTools(); live.currentTime = start;
+      showToast(lost ? "Lost him part way. Pause there, circle him again and Track" : "Tracking done. Press play");
+    }catch(e){ showToast("Could not track: " + e.message); }
+    tracking = false;
   }
 
   let allPbp = false;
@@ -4990,5 +5026,6 @@ loadPackagedSharedFilmManifest();
 })();
 
 </script>
+<script src="data/changelog.js"></script>
 </body>
 </html>
