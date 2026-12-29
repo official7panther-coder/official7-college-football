@@ -1,6 +1,6 @@
 const { app, BrowserWindow, ipcMain, safeStorage, protocol, shell, dialog } = require("electron");
 const { createDrive } = require("./lib/google-drive");
-protocol.registerSchemesAsPrivileged([{ scheme: "o7drive", privileges: { standard: true, secure: true, stream: true } }]);
+protocol.registerSchemesAsPrivileged([{ scheme: "o7drive", privileges: { standard: true, secure: true, stream: true, supportFetchAPI: true, corsEnabled: true } }]);
 const drive = createDrive({ app, safeStorage, shell, dialog });
 app.whenReady().then(() => protocol.handle("o7drive", drive.stream));
 ipcMain.handle("official7:drive-connected", (event) => { assertTrustedSender(event); return drive.connected(); });

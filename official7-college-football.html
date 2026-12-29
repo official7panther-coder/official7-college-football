@@ -1111,6 +1111,8 @@ input:focus,select:focus,textarea:focus{ outline:none; border-color:var(--chrome
 .o7-fr select,.o7-fr input[type=text],.o7-label{border-radius:8px;border:1px solid rgba(148,180,255,.16);background:#0a1328;color:#e8f0ff}
 .o7-lib-row{border-radius:8px}.o7-lib-row.on{box-shadow:inset 3px 0 0 #8cc4ff}
 .o7-label{width:110px;padding:5px 8px;font-size:12px}
+.o7-studio{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.o7-studio select{width:auto;padding:4px 8px;font-size:12px;text-transform:capitalize}
+.o7-cmp{width:min(1200px,96vw)}.o7-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.o7-two video,.o7-two select{width:100%}
 </style>
 </head>
 <body>
@@ -4218,17 +4220,19 @@ loadPackagedSharedFilmManifest();
     const m = metaNow(), strip = $(".o7-strip", root);
     const key = m && ((activeClip()||{}).gameKey || ((m.videoClips||[]).some(c=>c.gameKey===tableKey) ? tableKey : ""));
     const clips = key ? (m.videoClips||[]).filter(c=>c.gameKey===key) : [];
+    const cut = cutOf(m); if(cut) clips.splice(0, clips.length, ...(m.videoClips||[]).filter(c=>cut.includes(c.id)));
     const on = clips.some(c=>String(c.id).startsWith("dx-"));
     bd.style.display = on ? "" : "none"; strip.style.display = on ? "none" : "";
     if(!on) return;
     if(key !== tableKey){ tableKey = key; colFilter = {}; }
     const g = m.pbp && m.pbp[key], byClip = {};
-    if(g) g.link.forEach((id,k)=>{ if(id) byClip[id] = g.rows[k].raw || g.rows[k]; });
+    Object.values(m.pbp||{}).forEach(x=>x.link.forEach((id,k)=>{ if(id) byClip[id] = x.rows[k].raw || x.rows[k]; }));
     const ORDER = ["qtr","quarter","clock","time","dn","down","dist","yard ln","yrdln","result","gain","description","desc","text"], rank = h => (ORDER.indexOf(h) + 1) || 99;
     const cols = g ? Object.keys(g.rows[0].raw || g.rows[0]).filter(h=>h !== "#" && g.rows.some(r=>(r.raw||r)[h])).sort((a,b)=>rank(a)-rank(b)) : [];
-    const rows = clips.map((c,n)=>({ c, n, r:byClip[c.id] || {} }));
+    const rows = clips.map((c,n)=>{ const i = clipInfoOf(m, c.id); return { c, n, r:{ ...(cut ? { game:c.gameLabel } : {}), ...(byClip[c.id] || {}), ...Object.fromEntries(Object.keys(PRESETS).filter(k=>i[k]).map(k=>[k, i[k]])) } }; });
+    rows.forEach(x=>Object.keys(x.r).forEach(h=>{ if(x.r[h] && h !== "#" && !cols.includes(h)) cols.push(h); }));
     const match = x => cols.every(h=>{ const f = colFilter[h]; if(!f) return true; const v = String(x.r[h]||""); return f.exact ? v === f.v : v.toLowerCase().includes(f.v.toLowerCase()); });
-    const cut = cutOf(m), list = rows.filter(x=>(!cut || cut.includes(x.c.id)) && inCat(clipInfoOf(m, x.c.id), ui.cat) && match(x)); shown = list.map(x=>x.c.id);
+    const list = rows.filter(x=>inCat(clipInfoOf(m, x.c.id), ui.cat) && match(x)); shown = list.map(x=>x.c.id);
     const head = cols.map(h=>{ const values = [...new Set(rows.map(x=>String(x.r[h]||"")).filter(Boolean))], f = (colFilter[h]||{}).v || "";
       return `<th>${esc(h)}<br>` + (values.length <= 30 ? `<select data-col="${esc(h)}"><option value="">All</option>${values.sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).map(v=>`<option${v===f?" selected":""}>${esc(v)}</option>`).join("")}</select>` : `<input data-col="${esc(h)}" value="${esc(f)}" placeholder="Search">`) + "</th>"; }).join("");
     const scroll = bd.querySelector(".o7-bdwrap"), top = scroll ? scroll.scrollTop : 0, left = scroll ? scroll.scrollLeft : 0;
@@ -4297,7 +4301,11 @@ loadPackagedSharedFilmManifest();
   canvas.addEventListener("pointermove", e=>{ if(!from) return; if(shape === "p") from.push(...point(e)); paint({ s:shape, col:color, w:thick, text:label || "Label", p:[...from, ...point(e)] }); });
   canvas.addEventListener("pointerup", e=>{ const m = metaNow(), clip = activeClip(); if(!from || !m || !clip) return;
     const i = cinfo(m, clip.id); const text = shape === "n" ? String((i.draw||[]).filter(d=>d.s==="n").length + 1) : label || "Label";
-    i.draw = [...(i.draw||[]), { s:shape, col:color, w:thick, text, p:[...from, ...point(e)] }]; from = null; saveState(); paint(); });
+    const span = p => Math.hypot((p[2]-p[0]) * canvas.width, (p[3]-p[1]) * canvas.height), end = point(e);
+    const ref = (i.draw||[]).filter(d=>d.s==="k").pop(); let said = text;
+    if(shape === "k") said = `${parseFloat(label) || 10} yd`;
+    if(shape === "y"){ if(!ref){ showToast("First use Set yards along a known distance"); from = null; paint(); return; } said = `≈${(span([...from, ...end]) / span(ref.p) * parseFloat(ref.text)).toFixed(1)} yd`; }
+    i.draw = [...(i.draw||[]), { s:shape, col:color, w:thick, text:said, p:[...from, ...end] }]; from = null; saveState(); paint(); });
   ["pause","play","loadedmetadata","seeked"].forEach(n=>videoBox.addEventListener(n, ()=>paint(), true));
   videoBox.addEventListener("loadedmetadata", e=>{ e.target.playbackRate = rate; }, true);
   window.addEventListener("resize", ()=>paint());
@@ -4316,7 +4324,7 @@ loadPackagedSharedFilmManifest();
   /* ---------- drawing menu (inside the video, so it stays in full screen) ---------- */
   let color = "#ffd34d";
   const tools = document.createElement("div"); tools.className = "o7-tools";
-  const TOOLS = [["p","✏ Pen"],["a","➚ Arrow"],["l","／ Line"],["c","◯ Circle"],["m","▼ Locator"],["s","◉ Spotlight"],["d","⇢ Dashed"],["u","↷ Curve"],["z","▭ Zone"],["t","T Text"],["n","① Number"]];
+  const TOOLS = [["p","✏ Pen"],["a","➚ Arrow"],["l","／ Line"],["c","◯ Circle"],["m","▼ Locator"],["s","◉ Spotlight"],["d","⇢ Dashed"],["u","↷ Curve"],["z","▭ Zone"],["t","T Text"],["n","① Number"],["k","📏 Set yards"],["y","↔ Distance"]];
   let thick = 3, label = "";
   function renderTools(){
     tools.innerHTML = `<button data-tool="off"${drawing?"":' class="on"'}>Video</button>` + TOOLS.map(([k,n])=>`<button data-tool="${k}"${drawing && shape===k?' class="on"':""}>${n}</button>`).join("") +
@@ -4341,6 +4349,7 @@ loadPackagedSharedFilmManifest();
     ctx.strokeStyle = ctx.fillStyle = d.col || "#ffd34d"; ctx.lineWidth = d.w || 3; ctx.lineCap = ctx.lineJoin = "round"; ctx.setLineDash(d.s === "d" ? [10,8] : []);
     if(d.s === "z"){ ctx.globalAlpha = .25; ctx.fillRect(x1,y1,x2-x1,y2-y1); ctx.globalAlpha = 1; ctx.strokeRect(x1,y1,x2-x1,y2-y1); return; }
     if(d.s === "t" || d.s === "n"){ ctx.font = "bold 18px Arial"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; if(d.s === "n"){ oval(x2,y2,14,14); ctx.fill(); ctx.fillStyle = "#000"; } else { ctx.strokeStyle = "#000"; ctx.lineWidth = 4; ctx.strokeText(d.text,x2,y2); } ctx.fillText(d.text,x2,y2); return; }
+    if(d.s === "k" || d.s === "y"){ ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.font = "bold 15px Arial"; ctx.textAlign = "center"; ctx.fillText(d.text, (x1+x2)/2, (y1+y2)/2 - 10); return; }
     if(d.s === "u"){ const cx = (x1+x2)/2 + (y2-y1)*.3, cy = (y1+y2)/2 - (x2-x1)*.3, a = Math.atan2(y2-cy, x2-cx); ctx.beginPath(); ctx.moveTo(x1,y1); ctx.quadraticCurveTo(cx,cy,x2,y2); [-0.5,0.5].forEach(o=>{ ctx.moveTo(x2,y2); ctx.lineTo(x2-16*Math.cos(a+o), y2-16*Math.sin(a+o)); }); ctx.stroke(); return; }
     if(d.s === "c"){ oval((x1+x2)/2, (y1+y2)/2, (x2-x1)/2, (y2-y1)/2); ctx.stroke(); }
     else if(d.s === "s"){ const e = [(x1+x2)/2, (y1+y2)/2, (x2-x1)/2, (y2-y1)/2]; ctx.save(); oval(...e); ctx.rect(w,0,-w,h); ctx.fillStyle = "rgba(0,0,0,.55)"; ctx.fill(); ctx.restore(); oval(...e); ctx.stroke(); }
@@ -4371,7 +4380,7 @@ loadPackagedSharedFilmManifest();
     const gi = ginfo(m, scope().key), mine = [gi.summary, ...(gi.strengths||[]).map(x=>"Strength: "+x), ...(gi.concerns||[]).map(x=>"Concern: "+x), ...Object.entries(gi.grades||{}).map(([k,v])=>`${k}: ${v}`)].filter(Boolean);
     return `<h1>${esc(p.name)}</h1><p>${esc(p.pos||"")} · ${esc(p.school||"")} · ${esc(gameLabelOf(clips[0], m))}</p><p><b>${esc(statLines(m, key))}</b></p>
       <h3>Takeaways</h3><ul>${notes.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${table("By play type", ["Pass","Rush","Target"].map(k=>[k, plays.filter(x=>x.kind===k)]))}${table("By down", downs)}
-      ${table("By quarter", [...new Set(plays.map(x=>x.q).filter(Boolean))].sort().map(q=>["Q"+q, plays.filter(x=>x.q===q)]))}${list("Explosive and scoring plays", big)}${list("Negative and turnover plays", bad)}${mine.length ? `<h3>Your scouting notes</h3><ul>${mine.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>` : ""}`;
+      ${table("By quarter", [...new Set(plays.map(x=>x.q).filter(Boolean))].sort().map(q=>["Q"+q, plays.filter(x=>x.q===q)]))}${throwChart(plays)}${list("Explosive and scoring plays", big)}${list("Negative and turnover plays", bad)}${mine.length ? `<h3>Your scouting notes</h3><ul>${mine.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>` : ""}`;
   }
   function openReport(){
     if(!metaNow()){ showToast("Select a player first"); return; }
@@ -4409,6 +4418,76 @@ loadPackagedSharedFilmManifest();
   canvas.addEventListener("contextmenu", e=>{ e.preventDefault(); const m = metaNow(), clip = activeClip(); if(!m || !clip) return;
     const i = cinfo(m, clip.id), [x,y] = point(e), far = d => Math.min(...d.p.map((n,k)=>k % 2 ? Infinity : Math.hypot(n - x, d.p[k+1] - y)));
     const list = i.draw || [], best = list.reduce((a,d)=>!a || far(d) < far(a) ? d : a, null); if(best){ i.draw = list.filter(d=>d !== best); saveState(); paint(); } });
+
+  /* ---------- export with drawings, voice notes, compare, scheme tags ---------- */
+  const PRESETS = { formation:["Trips","Doubles","Empty","Bunch","Pistol","Under center"], coverage:["Cover 0","Cover 1","Cover 2","Cover 3","Cover 4","Cover 6","Man","Zone"], route:["Go","Slant","Out","In","Curl","Post","Corner","Screen","Flat","Cross"] };
+  const studio = document.createElement("div"); studio.className = "o7-studio"; $(".o7-fr-video", root).appendChild(studio);
+  function renderStudio(){
+    const m = metaNow(), c = activeClip(); if(!m || !c){ studio.innerHTML = ""; return; }
+    const i = clipInfoOf(m, c.id);
+    studio.innerHTML = Object.entries(PRESETS).map(([k,v])=>`<select data-scheme="${k}" aria-label="${k}"><option value="">${k}</option>${v.map(x=>`<option${i[k]===x?" selected":""}>${x}</option>`).join("")}</select>`).join("") +
+      `<button class="o7-mini" data-voice>${recorder ? "■ Stop voice note" : "🎙 Voice note"}</button>` + (i.voice||[]).map((k,n)=>`<button class="o7-mini" data-say="${esc(k)}">▶ Note ${n+1}</button>`).join("") +
+      '<button class="o7-mini" data-export>⬇ Export video</button><button class="o7-mini" data-compare>⇆ Compare</button>';
+  }
+  let recorder = null, exporting = false;
+  async function voice(){
+    if(recorder){ recorder.stop(); return; }
+    const m = metaNow(), c = activeClip();
+    const stream = await navigator.mediaDevices.getUserMedia({ audio:true }), parts = [];
+    recorder = new MediaRecorder(stream);
+    recorder.ondataavailable = e=>parts.push(e.data);
+    recorder.onstop = async ()=>{ stream.getTracks().forEach(t=>t.stop()); recorder = null; const key = "voice-" + Date.now(); await idbPutBlob(key, new Blob(parts, { type:"audio/webm" })); const i = cinfo(m, c.id); i.voice = [...(i.voice||[]), key]; saveState(); renderStudio(); };
+    recorder.start(); renderStudio();
+  }
+  // records the angle on screen in real time, with its drawings burned in
+  async function exportClip(){
+    const m = metaNow(), c = activeClip(), shownVideo = videoBox.querySelector("video");
+    if(!shownVideo){ showToast("This clip cannot be exported"); return; }
+    if(exporting) return; exporting = true;
+    const g = segment() || { start:0, end:shownVideo.duration }, v = document.createElement("video");
+    try{
+      v.crossOrigin = "anonymous"; v.muted = true; v.src = shownVideo.currentSrc;
+      await new Promise((ok, no)=>{ v.onloadedmetadata = ok; v.onerror = ()=>no(new Error("Video could not be loaded")); });
+      v.currentTime = g.start; await new Promise(ok=>{ v.onseeked = ok; });
+      const out = document.createElement("canvas"); out.width = v.videoWidth; out.height = v.videoHeight;
+      const ctx = out.getContext("2d"), k = out.width / (canvas.width || out.width), parts = [];
+      const draw = ()=>{ ctx.drawImage(v, 0, 0); (clipInfoOf(m, c.id).draw||[]).forEach(d=>{ ctx.save(); ctx.scale(k,k); shapeOn(ctx, d, out.width/k, out.height/k); ctx.restore(); }); };
+      draw(); const rec = new MediaRecorder(out.captureStream(30), { mimeType:"video/webm" }); rec.ondataavailable = e=>parts.push(e.data);
+      const done = new Promise(ok=>{ rec.onstop = ok; });
+      showToast("Exporting in real time. Keep the app open"); rec.start(); await v.play();
+      await new Promise(ok=>{ const tick = ()=>{ draw(); if(v.currentTime >= g.end || v.ended){ ok(); return; } setTimeout(tick, 33); }; tick(); });
+      v.pause(); rec.stop(); await done;
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(parts, { type:"video/webm" })); a.download = `${player().name} ${String(c.label||"play").split(":")[0]}.webm`; a.click();
+    }catch(e){ showToast("Export failed: " + e.message); }
+    v.removeAttribute("src"); exporting = false;
+  }
+  const cmp = document.createElement("dialog"); cmp.className = "o7-rep o7-cmp"; root.appendChild(cmp);
+  function openCompare(){
+    const all = getWatchFilmPlayers().flatMap(p=>getAllClips(p.id, getMeta(p.id)).filter(c=>c.url && /^(o7drive|https|file)/.test(c.url)).map(c=>({ p, c })));
+    if(!all.length){ showToast("No Drive or direct video clips to compare"); return; }
+    const options = all.map((x,n)=>`<option value="${n}">${esc(x.p.name)} · ${esc(x.c.label||"Clip")}</option>`).join("");
+    cmp.innerHTML = `<div class="o7-rep-bar"><button class="btn primary" data-both>Play / pause both</button><button class="btn" data-x>Close</button></div><div class="o7-two">${[0,1].map(()=>`<div><select>${options}</select><video controls muted playsinline></video></div>`).join("")}</div>`;
+    const panes = [...cmp.querySelectorAll(".o7-two>div")];
+    const load = pane => { const { p, c } = all[pane.querySelector("select").value], v = pane.querySelector("video"), marks = clipInfoOf(getMeta(p.id), c.id).marks || {}, at = marks[ui.angle] ?? c.start ?? 0, later = Object.values(marks).filter(t=>t > at + .1);
+      const end = c.end ? (later.length ? Math.min(...later) : c.end) : Infinity; v.src = c.url; v.onloadedmetadata = ()=>{ v.currentTime = at; }; v.ontimeupdate = ()=>{ if(v.currentTime >= end && !v.paused) v.pause(); }; };
+    panes.forEach((pane,n)=>{ pane.querySelector("select").value = Math.min(n, all.length-1); pane.querySelector("select").onchange = ()=>load(pane); load(pane); });
+    cmp.querySelector("[data-x]").onclick = ()=>{ cmp.querySelectorAll("video").forEach(v=>v.pause()); cmp.close(); };
+    cmp.querySelector("[data-both]").onclick = ()=>{ const vs = [...cmp.querySelectorAll("video")], play = vs.every(v=>v.paused); vs.forEach(v=>play ? v.play() : v.pause()); };
+    cmp.showModal();
+  }
+  studio.addEventListener("click", e=>{
+    e.stopPropagation(); const b = e.target.closest("button"); if(!b) return;
+    if(b.hasAttribute("data-voice")) voice().catch(()=>showToast("Microphone not available. Check Windows microphone settings"));
+    else if(b.dataset.say) idbGetBlob(b.dataset.say).then(x=>{ if(x) new Audio(URL.createObjectURL(x)).play(); else showToast("That voice note is on another computer"); });
+    else if(b.hasAttribute("data-export")) exportClip(); else openCompare();
+  });
+  studio.addEventListener("change", e=>{ e.stopPropagation(); const m = metaNow(), c = activeClip(); if(!m || !c) return; cinfo(m, c.id)[e.target.dataset.scheme] = e.target.value; saveState(); renderTable(); });
+  // where passes went, read from the words short/deep and left/middle/right
+  function throwChart(plays){
+    const cells = ["deep","short"].map(d=>["left","middle","right"].map(s=>{ const a = plays.filter(x=>x.kind !== "Rush" && new RegExp(d+"\\s+(pass\\s+)?"+s, "i").test(x.text||"")); return { n:a.length, done:a.filter(x=>!/incompl|intercept/i.test(x.text)).length }; }));
+    if(!cells.flat().some(c=>c.n)) return "<h3>Throw chart</h3><p>The play descriptions do not say short or deep, left, middle or right.</p>";
+    return `<h3>Throw chart (completed / thrown)</h3><table><tr><th></th><th>Left</th><th>Middle</th><th>Right</th></tr>${cells.map((row,n)=>`<tr><th>${n ? "Short" : "Deep"}</th>${row.map(c=>`<td>${c.done} / ${c.n}</td>`).join("")}</tr>`).join("")}</table>`;
+  }
 
   let allPbp = false;
   const pbpKey = m => { const c = activeClip(); return (c && c.gameKey) || Object.keys(m.pbp||{})[0]; };
@@ -4693,7 +4772,7 @@ loadPackagedSharedFilmManifest();
 
   /* ---------- refresh + events ---------- */
   function refresh(){
-    renderLibrary(); renderFilters(); renderAngles(); renderStripHeader(); decorateStrip(); renderDetails(); renderNotes(); renderTags(); renderCard(); renderLine(); renderTable(); syncBar();
+    renderLibrary(); renderFilters(); renderAngles(); renderStripHeader(); decorateStrip(); renderDetails(); renderNotes(); renderTags(); renderCard(); renderLine(); renderTable(); syncBar(); renderStudio();
   }
   const baseRender = renderVideoPane;
   renderVideoPane = function(meta){ claimNew(); nameClips(meta); baseRender(meta); try{ refresh(); renderWatchFilmPlayers(); }catch(e){ console.error(e); } };
@@ -4729,7 +4808,7 @@ loadPackagedSharedFilmManifest();
     const tr = t.closest("[data-row]"); if(tr){ watch(tr.dataset.row); return; }
     const sh = t.closest("[data-shift]"); if(sh){ shift(m, Number(sh.dataset.shift)); save(); again(); return; }
     if(t.closest("#o7-clearf")){ colFilter = {}; cutName = ""; renderTable(); return; }
-    if(t.closest("#o7-cutsave")){ const name = $("#o7-cutname").value.trim(); if(!name || !shown.length){ showToast("Filter some plays and type a name"); return; } (m.cutups = m.cutups || {})[name] = [...shown]; cutName = name; save(); renderTable(); showToast("Cut-up saved"); return; }
+    if(t.closest("#o7-cutsave")){ const name = $("#o7-cutname").value.trim(); if(!name || !shown.length){ showToast("Filter some plays and type a name"); return; } (m.cutups = m.cutups || {})[name] = [...new Set([...((m.cutups||{})[name]||[]), ...shown])]; cutName = name; save(); renderTable(); showToast("Saved. Use the same name in another game to add its plays"); return; }
     if(t.closest("#o7-gamereport")){ openReport(); return; }
     if(t.closest("#o7-pbp-load")){ loadPlays(); return; }
     if(t.closest("#o7-note-add") && clip){ const inp = $("#o7-note-in"); const text = inp.value.trim(); if(!text) return;
