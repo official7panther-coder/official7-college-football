@@ -1,5 +1,6 @@
 // Newest first. Add an entry for every new version: test/changelog.test.js fails without one.
 window.O7_CHANGELOG = [
+  ["2.6.0", "2026-12-29", ["Click-along player tracking", "Marked field diagrams set from down, distance and ball spot", "Quick routes and 11 v 11 line up", "Spotlights no longer darken the video twice"]],
   ["2.5.0", "2026-12-29", ["Updates tab showing what changed in each version"]],
   ["2.4.0", "2026-12-29", ["Circle or spotlight follows a player", "Diagrams can use a video frame and tracked routes", "Personnel tag"]],
   ["2.3.0", "2026-12-29", ["Find End Zone views", "Field calibration", "Play diagrams", "Draw on and export a comparison"]],

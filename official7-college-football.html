@@ -4295,7 +4295,7 @@ loadPackagedSharedFilmManifest();
     const w = canvas.width = Math.round(vw * fit), h = canvas.height = Math.round(vh * fit);
     Object.assign(canvas.style, { left:(box.left-slot.left+(box.width-w)/2)+"px", top:(box.top-slot.top+(box.height-h)/2)+"px", pointerEvents:drawing ? "auto" : "none" });
     if(!m || !clip || false) return;
-    [...shapesAt(clipInfoOf(m, clip.id).draw, v.currentTime, !v.paused), ...(preview ? [preview] : [])].forEach(d=>shapeOn(ctx, d, w, h));
+    const list = [...shapesAt(clipInfoOf(m, clip.id).draw, v.currentTime, !v.paused), ...(preview ? [preview] : [])]; dimFor(ctx, list, w, h); list.forEach(d=>shapeOn(ctx, d, w, h));
   }
   const point = e => [e.offsetX / canvas.width, e.offsetY / canvas.height];
   canvas.addEventListener("pointerdown", e=>{ if(drawing){ from = point(e); canvas.setPointerCapture(e.pointerId); videoBox.querySelector("video")?.pause(); } });
@@ -4313,6 +4313,7 @@ loadPackagedSharedFilmManifest();
     if(shape === "y" && i.cal){ const f = toField(i.cal.p, i.cal.yd), a = f(...from), b = f(...end); said = `${Math.hypot(a[0]-b[0], a[1]-b[1]).toFixed(1)} yd`; }
     else if(shape === "y"){ if(!ref){ showToast("First use Set yards along a known distance"); from = null; paint(); return; } said = `≈${(span([...from, ...end]) / span(ref.p) * parseFloat(ref.text)).toFixed(1)} yd`; }
     const now = videoBox.querySelector("video")?.currentTime || 0;
+    if(guide && guide.id === clip.id){ from = null; guideClick(m, i, end, videoBox.querySelector("video")); paint(); return; }
     if(shape === "f"){
       const last = (i.draw||[])[(i.draw||[]).length-1], key = [now, ...end];
       if(last && last.s === "f"){ last.keys = [...last.keys.filter(k=>Math.abs(k[0]-now) > .03), key].sort((a,b)=>a[0]-b[0]); last.p = [...end, ...end]; }
@@ -4341,12 +4342,14 @@ loadPackagedSharedFilmManifest();
   let thick = 3, label = "", timed = false;
   function renderTools(){
     tools.innerHTML = `<button data-tool="off"${drawing?"":' class="on"'}>Video</button>` + TOOLS.map(([k,n])=>`<button data-tool="${k}"${drawing && shape===k?' class="on"':""}>${n}</button>`).join("") +
-      ["#ffd34d","#ff4d4d","#4dd2ff","#ffffff"].map(c=>`<button data-color="${c}" aria-label="Colour ${c}" class="dot${c===color?" on":""}" style="background:${c}"></button>`).join("") + `<button data-tool="thick">Line ${thick}px</button><input class="o7-label" placeholder="Text label" maxlength="30" value="${esc(label)}"><button data-tool="timed"${timed?' class="on"':""}>⏱ Timed</button><button data-tool="track">🎯 Track player</button><button data-tool="undo">Undo</button><button data-tool="clear">Clear</button><button data-tool="zin">Zoom +</button><button data-tool="zout">Zoom −</button>`;
+      ["#ffd34d","#ff4d4d","#4dd2ff","#ffffff"].map(c=>`<button data-color="${c}" aria-label="Colour ${c}" class="dot${c===color?" on":""}" style="background:${c}"></button>`).join("") + `<button data-tool="thick">Line ${thick}px</button><input class="o7-label" placeholder="Text label" maxlength="30" value="${esc(label)}"><button data-tool="timed"${timed?' class="on"':""}>⏱ Timed</button><button data-tool="guide">🎯 Click track</button><button data-tool="track">Auto track (rough)</button><button data-tool="undo">Undo</button><button data-tool="clear">Clear</button><button data-tool="zin">Zoom +</button><button data-tool="zout">Zoom −</button>`;
   }
   tools.addEventListener("click", e=>{
     const b = e.target.closest("button"); if(!b) return; e.stopPropagation();
     const m = metaNow(), clip = activeClip(), k = b.dataset.tool;
     if(k === "zin" || k === "zout"){ if(k === "zin") drawing = false; setZoom(zoom + (k === "zin" ? .5 : -.5)); renderTools(); paint(); return; }
+    if(k === "guide"){ startGuide(); return; }
+    if(k === "off") guide = null;
     if(k === "track"){ track(); return; }
     if(k === "timed") timed = !timed;
     else if(k === "thick") thick = thick >= 9 ? 3 : thick + 3;
@@ -4358,6 +4361,12 @@ loadPackagedSharedFilmManifest();
   });
   $("#o7-video-slot").prepend(tools); renderTools();
   tools.addEventListener("input", e=>{ label = e.target.value; });
+  function dimFor(ctx, list, w, h){
+    const lit = list.filter(d=>d.s === "s"); if(!lit.length) return;
+    ctx.save(); ctx.beginPath(); ctx.rect(0,0,w,h);
+    lit.forEach(d=>{ const [x1,y1,x2,y2] = d.p.map((n,k)=>n*(k%2?h:w)), rx = Math.abs(x2-x1)/2, cx = (x1+x2)/2, cy = (y1+y2)/2; ctx.moveTo(cx+rx,cy); ctx.ellipse(cx,cy,rx,Math.abs(y2-y1)/2,0,0,Math.PI*2); });
+    ctx.fillStyle = "rgba(0,0,0,.45)"; ctx.fill("evenodd"); ctx.restore();
+  }
   function shapeOn(ctx, d, w, h){
     const q = d.p.map((n,k)=>n * (k % 2 ? h : w)), [x1,y1] = q, x2 = q[q.length-2], y2 = q[q.length-1];
     const oval = (x,y,rx,ry)=>{ ctx.beginPath(); ctx.ellipse(x,y,Math.abs(rx),Math.abs(ry),0,0,Math.PI*2); };
@@ -4367,7 +4376,7 @@ loadPackagedSharedFilmManifest();
     if(d.s === "k" || d.s === "y"){ ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.font = "bold 15px Arial"; ctx.textAlign = "center"; ctx.fillText(d.text, (x1+x2)/2, (y1+y2)/2 - 10); return; }
     if(d.s === "u"){ const cx = (x1+x2)/2 + (y2-y1)*.3, cy = (y1+y2)/2 - (x2-x1)*.3, a = Math.atan2(y2-cy, x2-cx); ctx.beginPath(); ctx.moveTo(x1,y1); ctx.quadraticCurveTo(cx,cy,x2,y2); [-0.5,0.5].forEach(o=>{ ctx.moveTo(x2,y2); ctx.lineTo(x2-16*Math.cos(a+o), y2-16*Math.sin(a+o)); }); ctx.stroke(); return; }
     if(d.s === "c"){ oval((x1+x2)/2, (y1+y2)/2, (x2-x1)/2, (y2-y1)/2); ctx.stroke(); }
-    else if(d.s === "s"){ const e = [(x1+x2)/2, (y1+y2)/2, (x2-x1)/2, (y2-y1)/2]; ctx.save(); oval(...e); ctx.rect(w,0,-w,h); ctx.fillStyle = "rgba(0,0,0,.55)"; ctx.fill(); ctx.restore(); oval(...e); ctx.stroke(); }
+    else if(d.s === "s"){ const e = [(x1+x2)/2, (y1+y2)/2, (x2-x1)/2, (y2-y1)/2]; oval(...e); ctx.stroke(); }
     else if(d.s === "m"){ oval(x2, y2, w*.028, w*.01); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x2, y2-h*.13); ctx.lineTo(x2-9, y2-h*.13-15); ctx.lineTo(x2+9, y2-h*.13-15); ctx.fill(); }
     else { ctx.beginPath(); ctx.moveTo(x1,y1); if(d.s === "p") for(let k=2;k<q.length;k+=2) ctx.lineTo(q[k],q[k+1]); else ctx.lineTo(x2,y2);
       if(d.s === "a" || d.s === "d"){ const a = Math.atan2(y2-y1, x2-x1); [-0.5,0.5].forEach(o=>{ ctx.moveTo(x2,y2); ctx.lineTo(x2-16*Math.cos(a+o), y2-16*Math.sin(a+o)); }); }
@@ -4593,28 +4602,86 @@ loadPackagedSharedFilmManifest();
   }
   /* ---------- chalkboard ---------- */
   const board = document.createElement("dialog"); board.className = "o7-rep"; root.appendChild(board);
+  /* ---------- click-along tracking: the video steps on and you click the player ---------- */
+  let guide = null;
+  function startGuide(){
+    const c = activeClip(), v = videoBox.querySelector("video"); if(!c || !v) return;
+    v.pause(); drawing = true; shape = "f"; guide = { id:c.id, start:v.currentTime, end:(segment() || { end:v.duration }).end, keys:[] };
+    renderTools(); paint(); showToast("Click the player. The video moves on after each click. Press Video to finish");
+  }
+  function guideClick(m, i, at, v){
+    let d = (i.draw||[]).find(x=>x.guide === guide.start);
+    if(!d){ d = { s:"f", guide:guide.start, look:"c", size:[.022,.05], col:color, w:thick, keys:[] }; i.draw = [...(i.draw||[]), d]; }
+    d.keys.push([v.currentTime, ...at]); d.p = [...at, ...at]; saveState();
+    if(v.currentTime >= guide.end - .05){ v.currentTime = guide.start; guide = null; drawing = false; renderTools(); showToast("Tracking saved. Press play"); }
+    else v.currentTime = Math.min(guide.end, v.currentTime + .5);
+  }
+  /* ---------- play diagram on a marked field, set up from the play-by-play ---------- */
+  const ROUTES = { Go:[[18,0]], Slant:[[2,0],[8,7]], Out:[[8,0],[8,-8]], In:[[9,0],[9,10]], Curl:[[10,0],[8,2]], Post:[[10,0],[20,8]], Corner:[[10,0],[19,-8]], Flat:[[1,0],[3,-9]], Cross:[[5,0],[9,18]] };
+  function spot(text){
+    const t = String(text||"").trim(), n = parseInt((t.match(/\d+/)||[])[0], 10);
+    if(isNaN(n)) return 25;
+    if(/^-/.test(t)) return n;
+    return /^\+?\d+$/.test(t) ? 100 - n : n;
+  }
   function openBoard(){
     const m = metaNow(), c = activeClip(); if(!m || !c) return;
-    const i = cinfo(m, c.id); let items = [...(i.diagram||[])], tool = "O", line = null;
-    board.innerHTML = '<div class="o7-rep-bar"><button class="btn" data-b="O">Offence O</button><button class="btn" data-b="X">Defence X</button><button class="btn" data-b="route">Route</button><button class="btn" data-b="frame">Use this frame</button><button class="btn" data-b="tracks">Add tracked routes</button><button class="btn" data-b="undo">Undo</button><button class="btn" data-b="png">Save image</button><button class="btn primary" data-b="close">Save and close</button></div><canvas width="700" height="420" style="width:100%;touch-action:none"></canvas>';
-    const cv = board.querySelector("canvas"), ctx = cv.getContext("2d");
-    let bg = null;
-    const show = () => { ctx.fillStyle = "#14532d"; ctx.fillRect(0,0,700,420); if(bg) ctx.drawImage(bg,0,0,700,420); ctx.strokeStyle = "#ffffff55"; ctx.lineWidth = 1;
-      for(let y=30;y<420;y+=60){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(700,y); ctx.stroke(); }
-      items.forEach(d=>{ ctx.strokeStyle = ctx.fillStyle = d.k === "X" ? "#ff7b7b" : "#fff"; ctx.lineWidth = 3;
-        if(d.k !== "route"){ ctx.font = "bold 24px Arial"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(d.k, d.p[0], d.p[1]); return; }
-        ctx.beginPath(); d.p.forEach((n,k)=>{ if(k % 2) return; ctx[k ? "lineTo" : "moveTo"](n, d.p[k+1]); }); ctx.stroke(); const [x,y] = d.p.slice(-2); ctx.beginPath(); ctx.arc(x,y,5,0,7); ctx.fill(); }); };
+    const i = cinfo(m, c.id); let items = [...(i.board||[])], tool = "move", held = null;
+    const los = spot(i.yard), dist = parseInt(i.dist, 10) || 10, left = Math.max(-10, Math.min(60, los - 15));
+    const X = yd => (yd - left) * 14, Y = w => 10 + w * 7.5, mid = 26.67;
+    board.innerHTML = `<div class="o7-rep-bar" style="flex-wrap:wrap;justify-content:flex-start"><b style="flex:1 1 100%">${esc(i.down ? `Down ${i.down} & ${dist}` : "No down in the play-by-play")} · ball ${esc(i.yard || "not given, shown at own 25")}</b>
+      <button class="btn" data-b="move">Move</button><button class="btn" data-b="O">O</button><button class="btn" data-b="X">X</button><button class="btn" data-b="set">Line up 11 v 11</button><button class="btn" data-b="draw">Draw route</button>
+      <select data-route><option value="">Quick route, then click a player</option>${Object.keys(ROUTES).map(r=>`<option>${r}</option>`).join("")}</select>
+      <button class="btn" data-b="undo">Undo</button><button class="btn" data-b="clear">Clear</button><button class="btn" data-b="png">Save image</button><button class="btn primary" data-b="close">Save and close</button></div>
+      <p style="margin:6px 0;font-size:12px">${esc(i.pbpText||"")}</p><canvas width="700" height="420" style="width:100%;touch-action:none"></canvas>`;
+    const cv = board.querySelector("canvas"), ctx = cv.getContext("2d"), pickRoute = board.querySelector("[data-route]");
+    const line = (pts, col, w) => { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); pts.forEach((p,k)=>ctx[k ? "lineTo" : "moveTo"](...p)); ctx.stroke(); };
+    const text = (t,x,y,col,size) => { ctx.fillStyle = col; ctx.font = `bold ${size}px Arial`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(t,x,y); };
+    function show(){
+      for(let yd=-10; yd<110; yd+=5){ ctx.fillStyle = yd < 0 || yd >= 100 ? "#7a1f2b" : (yd/5) % 2 ? "#1d6b35" : "#21763b"; ctx.fillRect(X(yd),0,70,420); }
+      for(let yd=0; yd<=100; yd++){
+        if(yd % 5 === 0) line([[X(yd),Y(0)],[X(yd),Y(53.33)]], "#ffffffcc", yd % 100 ? 1.5 : 4);
+        [Y(.6), Y(20), Y(33.33), Y(52.7)].forEach(y=>line([[X(yd),y-4],[X(yd),y+4]], "#ffffffaa", 1));
+        if(yd % 10 === 0 && yd > 0 && yd < 100) [Y(9), Y(44.3)].forEach(y=>text(String(yd > 50 ? 100-yd : yd), X(yd), y, "#ffffffcc", 24));
+      }
+      [0,53.33].forEach(w=>line([[0,Y(w)],[700,Y(w)]], "#fff", 3));
+      line([[X(los),Y(0)],[X(los),Y(53.33)]], "#3da5ff", 3);
+      if(los + dist < 100) line([[X(los+dist),Y(0)],[X(los+dist),Y(53.33)]], "#ffd34d", 3);
+      items.forEach(d=>{
+        if(d.k === "route"){ const p = d.p, [bx,by] = p[p.length-1], [ax,ay] = p[Math.max(0,p.length-2)], a = Math.atan2(by-ay, bx-ax);
+          line(p, "#ffe066", 3); line([[bx-12*Math.cos(a-.5), by-12*Math.sin(a-.5)], [bx,by], [bx-12*Math.cos(a+.5), by-12*Math.sin(a+.5)]], "#ffe066", 3); return; }
+        ctx.beginPath(); ctx.arc(d.p[0][0], d.p[0][1], 9, 0, 7); ctx.fillStyle = d.k === "O" ? "#fff" : "#d62f3f"; ctx.fill(); text(d.k, d.p[0][0], d.p[0][1], d.k === "O" ? "#000" : "#fff", 12);
+      });
+    }
     const at = e => [e.offsetX * 700 / cv.clientWidth, e.offsetY * 420 / cv.clientHeight];
-    cv.onpointerdown = e => { if(tool === "route"){ line = { k:"route", p:at(e) }; items.push(line); } else items.push({ k:tool, p:at(e) }); show(); };
-    cv.onpointermove = e => { if(line){ line.p.push(...at(e)); show(); } };
-    cv.onpointerup = () => { line = null; };
-    board.onclick = e => { const k = e.target.dataset.b; if(!k) return;
-      if(k === "frame"){ const v = videoBox.querySelector("video"); if(v) loadCopy(v.currentSrc).then(async x=>{ await seekTo(x, v.currentTime); bg = x; show(); }).catch(err=>showToast(err.message)); return; }
-      if(k === "tracks"){ const paths = (i.draw||[]).filter(d=>d.s === "f").map(d=>({ k:"route", p:d.keys.flatMap(x=>[x[1]*700, x[2]*420]) })); if(!paths.length) showToast("Track a player first"); items.push(...paths); show(); return; }
-      if(k === "undo") items.pop(); else if(k === "png"){ const a = document.createElement("a"); a.href = cv.toDataURL(); a.download = "play diagram.png"; a.click(); }
-      else if(k === "close"){ i.diagram = items; saveState(); board.close(); return; } else tool = k; show(); };
+    cv.onpointerdown = e => {
+      const p = at(e), near = items.find(d=>d.k !== "route" && Math.hypot(d.p[0][0]-p[0], d.p[0][1]-p[1]) < 14);
+      if(pickRoute.value){ const s = near ? near.p[0] : p, inward = s[1] < Y(mid) ? 1 : -1;
+        items.push({ k:"route", p:[s, ...ROUTES[pickRoute.value].map(([f,i2])=>[s[0]+f*14, s[1]+i2*7.5*inward])] }); pickRoute.value = ""; }
+      else if(tool === "draw"){ held = { k:"route", p:[near ? near.p[0] : p] }; items.push(held); }
+      else if(tool === "move") held = near || null;
+      else items.push({ k:tool, p:[p] });
+      show();
+    };
+    cv.onpointermove = e => { if(!held) return; const p = at(e);
+      if(held.k !== "route") held.p = [p]; else if(Math.hypot(p[0]-held.p[held.p.length-1][0], p[1]-held.p[held.p.length-1][1]) > 18) held.p.push(p); show(); };
+    cv.onpointerup = () => { held = null; };
+    board.onclick = e => {
+      const k = e.target.dataset.b; if(!k) return;
+      if(k === "undo") items.pop(); else if(k === "clear") items = [];
+      else if(k === "set"){
+        const put = (side, list) => list.map(([back,w])=>({ k:side, p:[[X(los + back), Y(w)]] }));
+        items = [...put("O", [[-1,mid],[-1,24.7],[-1,28.7],[-1,22.7],[-1,30.7],[-5,mid],[-5,30],[-1,5],[-2,11],[-2,42],[-1,48]]),
+          ...put("X", [[1,24],[1,28],[1,21],[1,31],[5,mid],[5,19],[5,35],[6,6],[6,47],[12,17],[12,37]])];
+      }
+      else if(k === "png"){ const a = document.createElement("a"); a.href = cv.toDataURL(); a.download = "play diagram.png"; a.click(); }
+      else if(k === "close"){ i.board = items; saveState(); board.close(); return; }
+      else tool = k;
+      show();
+    };
     show(); board.showModal();
   }
+
   /* ---------- field calibration: four points turn screen positions into yards ---------- */
   function toField(pts, yd){
     const want = [[0,0],[yd,0],[yd,13.33],[0,13.33]];
