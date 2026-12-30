@@ -1,5 +1,7 @@
 // Newest first. Add an entry for every new version: test/changelog.test.js fails without one.
 window.O7_CHANGELOG = [
+  ["3.1.0", "2026-12-30", ["Loop a play from 2 seconds before the snap to the whistle", "Set snap and whistle yourself, go to snap, 2 seconds before snap", "Arrows step frames, S goes to the snap, [ ] change play, M slow motion", "Playlists", "Slow motion at the snap", "Player clip reel with notes", "Tracker and Focus ignore yard lines and allow for the camera panning", "All-22 view renamed SB", "Update pop-up removed"]],
+  ["3.0.0", "2026-12-30", ["Tracker asks for a click when unsure", "Focus box follows the players inside it", "Snap marker on the timeline", "Defensive zones and routes on video", "Route filter", "Build 11 v 11 from players marked on the video"]],
   ["2.9.0", "2026-12-30", ["Guide and shortcuts", "Player-only tracker", "Focus window", "Filter builder", "Draw tab, 3D rings and 360 spin", "Snap for the clip on screen", "SB view is All-22"]],
   ["2.8.0", "2026-12-30", ["Snap finder", "Better route tracker and tracked routes on diagrams", "Update notification", "Table shows only the player’s plays", "Meeting mode, matchup history and tendencies"]],
   ["2.7.0", "2026-12-30", ["Big board updated to the Tankathon 2027 ranking", "Box light, beam, brackets, ground ring and name tag", "Matchup focus window", "Pocket play list", "Yardage filter", "MP4 export"]],
@@ -43,16 +45,17 @@ window.O7_CHANGELOG = [
     ["Add film", "Use + Add film. For a full game choose the Drive video, XChange file and CSV."],
     ["Table and Filter", "Press a row to watch. Pick a column, =, above or below, and a value, then Add filter."],
     ["Plays pocket", "The button at the bottom right. Same columns and filters as the table."],
-    ["Angles", "All-22, Sideline and End Zone jump within the play."],
-    ["Find snap", "Under the video. Checks only the clip on screen."],
+    ["Angles", "SB, Sideline and End Zone jump within the play."],
+    ["Snap", "Find snap guesses it. If wrong, pause on the snap and press Set snap here."],
+    ["Loop, slow-mo, playlists, reel", "Buttons under the video."],
     ["Focus", "Under the video. Drag a box on the left to enlarge it on the right."],
     ["Draw", "Open the Draw tab, pick a tool and colour, drag on the video. 360 spin turns the rings."],
     ["Track route", "Draw a tight circle on one player, then Track route."],
     ["Compare", "Under the video. Set the snap on each side, then play together."],
     ["Diagram", "Field set from down and distance. Add players, routes or tracked routes."],
     ["Study", "Meeting notes, matchup history and tendencies."],
-    ["Updates", "A notice appears when a new release is published."]
-  ].map(row).join("") + "<h3>Shortcuts</h3><p>Space play or pause<br>← → previous or next play<br>, . one frame<br>S slow motion<br>D Draw tab<br>F Focus<br>G find snap<br>T track route<br>U undo drawing<br>H this guide</p>";
+    ["Updates", "Press Updates to see what changed in each version."]
+  ].map(row).join("") + "<h3>Shortcuts</h3><p>Space play or pause<br>← → or , . one frame<br>[ ] previous or next play<br>S go to snap<br>M slow motion<br>D Draw tab<br>F Focus<br>G find snap<br>T track route<br>U undo drawing<br>H this guide</p>";
   document.body.appendChild(help);
   const guideButton = document.createElement("button");
   guideButton.className = "btn";
@@ -66,24 +69,4 @@ window.O7_CHANGELOG = [
     if (key === "h") help.showModal();
     else if (keys[key]) { const target = document.querySelector(keys[key]); if (target && target.closest("#o7-video-slot")?.offsetParent) target.click(); }
   });
-  // tell the person when a new release is out, without them having to look
-  const app = window.official7;
-  if (!app?.onAppUpdateStatus) return;
-  let told = false;
-  const banner = document.createElement("button");
-  banner.className = "btn primary";
-  banner.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:60";
-  banner.hidden = true;
-  banner.textContent = "New update out now. Click to update";
-  banner.addEventListener("click", () => action.click());
-  document.body.appendChild(banner);
-  app.onAppUpdateStatus((state) => {
-    if (!["available", "downloading", "downloaded"].includes(state.status)) return;
-    banner.hidden = false;
-    if (!told) new Notification("Official 7", { body: "A new update is out now" });
-    told = true;
-  });
-  const check = () => app.checkForAppUpdates().catch(() => {});
-  setTimeout(check, 5000);
-  setInterval(check, 30 * 60 * 1000);
 })();

@@ -1124,6 +1124,11 @@ input:focus,select:focus,textarea:focus{ outline:none; border-color:var(--chrome
 .o7-tools[hidden]{display:none}.o7-tools{background:linear-gradient(135deg,#111f47,#1b1240);border:1px solid #5a6dff66;border-radius:14px;padding:10px}
 .o7-pocket.open{max-width:min(720px,94vw)}.o7-pocket .o7-bdwrap{max-height:40vh}
 .o7-sel{position:absolute;border:2px solid #ffd34d;pointer-events:none}.o7-two video{touch-action:none}#app-update-action{display:none!important}
+.o7-track{position:relative;flex:1;display:flex}.o7-track input{flex:1;width:100%}.o7-snapmark{position:absolute;top:-6px;width:8px;height:24px;margin-left:-4px;background:#ff3b4d;border:1px solid #fff;border-radius:3px;cursor:pointer;padding:0}.o7-snapmark[hidden]{display:none}
+.o7-tools select{width:auto;padding:4px 8px}
+#app-update-status,#app-update-progress{display:none!important}
+.o7-seek{flex-wrap:wrap}.o7-track{flex:1 1 260px}.o7-more{display:flex;flex-wrap:wrap;gap:6px;width:100%}.o7-more button.on{background:#1d4a9e;border-color:#7fc4ff}
+.o7-list{width:min(620px,92vw);max-height:80vh;background:#0a1530;color:#e8f0ff;border:1px solid #2b6fd6;border-radius:14px;padding:16px}.o7-list .o7-rep-bar{margin-bottom:8px}.o7-reelrow{padding:8px;border-bottom:1px solid #1c3561;cursor:pointer}.o7-reelrow small{display:block;opacity:.75;margin-top:3px}
 </style>
 </head>
 <body>
@@ -4059,6 +4064,7 @@ loadPackagedSharedFilmManifest();
     LB:["Run Stop","Coverage","Blitz","Tackle"], CB:["Coverage","Ball Skills","Tackle","Press","Interception"], S:["Coverage","Run Support","Ball Skills","Tackle"]
   };
   const ANGLES = ["All-22","Sideline","End Zone"];
+  const angleName = a => a === "All-22" ? "SB" : a;
   const posKey = p => { const x = String((p && p.pos) || "").toUpperCase().split("/")[0]; return TRAITS[x] ? x : (x==="OG"||x==="C" ? "IOL" : (x==="DT"?"DL":"WR")); };
 
   const ui = { cat:"All Plays", angle:"All-22", tab:"overview", opp:"all", q:"all", down:"all", dist:"all" };
@@ -4301,7 +4307,7 @@ loadPackagedSharedFilmManifest();
     return `<div class="o7-x"><div><b>This game:</b> ${esc(statLines(m, key))}</div><div><b>All games:</b> ${esc(statLines(m))}</div>
       <select id="o7-cut"><option value="">Saved cut-ups</option>${Object.keys(m.cutups||{}).map(k=>`<option${k===cutName?" selected":""}>${esc(k)}</option>`).join("")}</select>
       <input id="o7-cutname" placeholder="Name this cut-up" maxlength="60"><button class="o7-mini" id="o7-cutsave">Save cut-up</button>
-      <div class="o7-keys">Keys: Space play/pause · ← → previous/next play · , . one frame · S slow motion</div></div>`;
+      <div class="o7-keys">Keys: Space play/pause · ← → one frame · [ ] previous/next play · S go to snap · M slow motion</div></div>`;
   }
   let drawing = false, shape = "a", from = null, rate = 1;
   const canvas = document.createElement("canvas"); canvas.className = "o7-draw";
@@ -4338,7 +4344,8 @@ loadPackagedSharedFilmManifest();
       if(last && last.s === "f"){ last.keys = [...last.keys.filter(k=>Math.abs(k[0]-now) > .03), key].sort((a,b)=>a[0]-b[0]); last.p = [...end, ...end]; }
       else i.draw = [...(i.draw||[]), { s:"f", col:color, w:thick, keys:[key], p:[...end, ...end] }];
       showToast("Point saved. Move the video on and click the player again");
-    } else i.draw = [...(i.draw||[]), { s:shape, col:color, w:thick, text:said, p:[...from, ...end], ...(timed ? { t0:now } : {}) }]; from = null; saveState(); paint(); });
+    } else i.draw = [...(i.draw||[]), { s:shape, col:color, w:thick, text:said, p:[...from, ...end], ...(timed ? { t0:now } : {}), ...(shape[0] === "o" && i.snap && i.snap[ui.angle] !== undefined ? { from:i.snap[ui.angle] - 1 } : {}) }];
+    if(shape.startsWith("r:")){ i.route = shape.slice(2); saveState(); renderStudio(); renderTable(); } from = null; saveState(); paint(); });
   ["pause","play","loadedmetadata","seeked"].forEach(n=>videoBox.addEventListener(n, ()=>paint(), true));
   videoBox.addEventListener("loadedmetadata", e=>{ e.target.playbackRate = rate; }, true);
   window.addEventListener("resize", ()=>paint());
@@ -4347,9 +4354,11 @@ loadPackagedSharedFilmManifest();
     if(!v || !videoBox.offsetParent || dlg.open || e.ctrlKey || e.metaKey || e.altKey || e.target.closest("input,textarea,select,button")) return;
     const k = e.key.toLowerCase();
     if(k === " "){ v.paused ? v.play() : v.pause(); }
-    else if(k === "arrowleft" || k === "arrowright"){ const id = shown[shown.indexOf(activeClipId) + (k === "arrowright" ? 1 : -1)]; if(id) watch(id); }
+    else if(k === "arrowleft" || k === "arrowright"){ v.pause(); v.currentTime += (k === "arrowright" ? 1 : -1) / 30; }
+    else if(k === "[" || k === "]"){ const id = shown[shown.indexOf(activeClipId) + (k === "]" ? 1 : -1)]; if(id) watch(id); }
     else if(k === "," || k === "."){ v.pause(); v.currentTime += (k === "." ? 1 : -1) / 30; }
-    else if(k === "s"){ rate = rate === 1 ? 0.35 : 1; v.playbackRate = rate; showToast(rate === 1 ? "Normal speed" : "Slow motion"); }
+    else if(k === "s") goSnap(false);
+    else if(k === "m"){ rate = rate === 1 ? 0.35 : 1; v.playbackRate = rate; showToast(rate === 1 ? "Normal speed" : "Slow motion"); }
     else return;
     e.preventDefault(); e.stopPropagation();
   }, true);
@@ -4357,10 +4366,10 @@ loadPackagedSharedFilmManifest();
   /* ---------- drawing menu (inside the video, so it stays in full screen) ---------- */
   let color = "#ffd34d";
   const tools = document.createElement("div"); tools.className = "o7-tools";
-  const TOOLS = [["p","✏ Pen"],["a","➚ Arrow"],["l","／ Line"],["c","◯ Circle"],["m","▼ Locator"],["s","◉ Spotlight"],["d","⇢ Dashed"],["u","↷ Curve"],["z","▭ Zone"],["t","T Text"],["n","① Number"],["k","📏 Set yards"],["y","↔ Distance"],["f","◎ Follow"],["b","◼ Box light"],["e","🔦 Beam"],["v","⌜⌟ Brackets"],["h","⊚ Ground ring"],["q","🏷 Name tag"],["h2","◔ Arc ring"],["h3","⌖ Target"],["h4","⬡ Hex"],["h5","★ Star"],["h6","➤ Arrow ring"],["h7","◎ Ripple"]];
+  const TOOLS = [["p","✏ Pen"],["a","➚ Arrow"],["l","／ Line"],["c","◯ Circle"],["m","▼ Locator"],["s","◉ Spotlight"],["d","⇢ Dashed"],["u","↷ Curve"],["z","▭ Zone"],["t","T Text"],["n","① Number"],["k","📏 Set yards"],["y","↔ Distance"],["f","◎ Follow"],["b","◼ Box light"],["e","🔦 Beam"],["v","⌜⌟ Brackets"],["h","⊚ Ground ring"],["q","🏷 Name tag"],["h2","◔ Arc ring"],["h3","⌖ Target"],["h4","⬡ Hex"],["h5","★ Star"],["h6","➤ Arrow ring"],["h7","◎ Ripple"],["o1","🔵 Deep zone"],["o2","🟢 Flat zone"],["o3","🟡 Hook zone"],["o4","🟠 Curl zone"],["o5","🔴 Man"]];
   let thick = 3, label = "", timed = false, spin = false;
   function renderTools(){
-    tools.innerHTML = `<button data-tool="off"${drawing?"":' class="on"'}>Video</button>` + TOOLS.map(([k,n])=>`<button data-tool="${k}"${drawing && shape===k?' class="on"':""}>${n}</button>`).join("") +
+    tools.innerHTML = `<select data-route aria-label="Route"><option value="">➜ Routes</option>${["Go","Slant","Out","In","Curl","Post","Corner","Flat","Cross"].map(r=>`<option${drawing && shape==="r:"+r?" selected":""}>${r}</option>`).join("")}</select><button data-tool="off"${drawing?"":' class="on"'}>Video</button>` + TOOLS.map(([k,n])=>`<button data-tool="${k}"${drawing && shape===k?' class="on"':""}>${n}</button>`).join("") +
       ["#ffd34d","#ff4d4d","#4dd2ff","#ffffff","#39ff6a","#ff8a1f","#c77dff","#ff4fc3","#1e6bff","#000000"].map(c=>`<button data-color="${c}" aria-label="Colour ${c}" class="dot${c===color?" on":""}" style="background:${c}"></button>`).join("") + `<button data-tool="thick">Line ${thick}px</button><input class="o7-label" placeholder="Text label" maxlength="30" value="${esc(label)}"><button data-tool="spin"${spin?' class="on"':""}>⟳ 360 spin</button><button data-tool="timed"${timed?' class="on"':""}>⏱ Timed</button><button data-tool="guide">🎯 Click track</button><button data-tool="track">🛰 Track route</button><button data-tool="undo">Undo</button><button data-tool="clear">Clear</button><button data-tool="zin">Zoom +</button><button data-tool="zout">Zoom −</button>`;
   }
   tools.addEventListener("click", e=>{
@@ -4380,6 +4389,7 @@ loadPackagedSharedFilmManifest();
     renderTools(); paint();
   });
   $("#o7-video-slot").prepend(tools); renderTools();
+  tools.addEventListener("change", e=>{ if(!e.target.hasAttribute("data-route") || !e.target.value) return; setZoom(1); drawing = true; shape = "r:" + e.target.value; videoBox.querySelector("video")?.pause(); paint(); showToast("Press on the player and drag downfield"); });
   tools.hidden = true; const tab = document.createElement("button"); tab.className = "o7-tab"; tab.textContent = "✏ Draw ▾";
   tab.addEventListener("click", ()=>{ tools.hidden = !tools.hidden; tab.textContent = tools.hidden ? "✏ Draw ▾" : "✏ Draw ▴"; if(tools.hidden){ drawing = false; renderTools(); paint(); } });
   tools.before(tab);
@@ -4403,6 +4413,11 @@ loadPackagedSharedFilmManifest();
     if(d.s === "b"){ ctx.fillStyle = d.col; ctx.globalAlpha = .14; ctx.fillRect(x1,y1,x2-x1,y2-y1); ctx.globalAlpha = 1; return; }
     if(d.s === "e"){ oval((x1+x2)/2, Math.max(y1,y2), (x2-x1)/2, Math.abs(x2-x1)*.15); ctx.stroke(); return; }
     if(d.s === "v"){ const L = Math.min(Math.abs(x2-x1), Math.abs(y2-y1))*.28, sx = Math.sign(x2-x1)||1, sy = Math.sign(y2-y1)||1; ctx.beginPath(); [[x1,y1,sx,sy],[x2,y1,-sx,sy],[x1,y2,sx,-sy],[x2,y2,-sx,-sy]].forEach(([x,y,a,b])=>{ ctx.moveTo(x+a*L,y); ctx.lineTo(x,y); ctx.lineTo(x,y+b*L); }); ctx.stroke(); return; }
+    if(d.s[0] === "o"){ const cx = (x1+x2)/2, cy = (y1+y2)/2, rx = Math.max(24, Math.abs(x2-x1)/2), [name, tone] = { o1:["DEEP","#2f7bff"], o2:["FLAT","#22c55e"], o3:["HOOK","#eab308"], o4:["CURL","#f97316"], o5:["MAN","#ef4444"] }[d.s];
+      ctx.save(); ctx.beginPath(); ctx.ellipse(cx, cy, rx, rx*.45, 0, 0, 7); ctx.fillStyle = tone; ctx.globalAlpha = .35; ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = tone; ctx.lineWidth = 3; ctx.stroke(); ctx.fillStyle = "#fff"; ctx.font = "bold 13px Arial"; ctx.textAlign = "center"; ctx.fillText(name, cx, cy+4); ctx.restore(); return; }
+    if(d.s.startsWith("r:")){ const len = Math.hypot(x2-x1, y2-y1) || 1, ux = (x2-x1)/len, uy = (y2-y1)/len; let px = -uy, py = ux; if(py * (h/2 - y1) < 0){ px = -px; py = -py; }
+      const pts = [[0,0], ...ROUTES[d.s.slice(2)]].map(([f,n])=>[x1 + (ux*f + px*n)*len/20, y1 + (uy*f + py*n)*len/20]), [ex,ey] = pts[pts.length-1], [bx,by] = pts[pts.length-2], a = Math.atan2(ey-by, ex-bx);
+      ctx.beginPath(); pts.forEach((q,k)=>ctx[k ? "lineTo" : "moveTo"](...q)); [-0.5,0.5].forEach(o=>{ ctx.moveTo(ex,ey); ctx.lineTo(ex-14*Math.cos(a+o), ey-14*Math.sin(a+o)); }); ctx.stroke(); return; }
     if(d.s[0] === "h"){ ringShape(ctx, d, x1, y1, x2, y2); return; }
     if(d.s === "q"){ ctx.font = "bold 14px Arial"; const tw = ctx.measureText(d.text).width + 14; ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.fillRect(x2-tw/2, y2-22, tw, 22); ctx.fillStyle = "#000"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(d.text, x2, y2-11); return; }
     if(d.s === "u"){ const cx = (x1+x2)/2 + (y2-y1)*.3, cy = (y1+y2)/2 - (x2-x1)*.3, a = Math.atan2(y2-cy, x2-cx); ctx.beginPath(); ctx.moveTo(x1,y1); ctx.quadraticCurveTo(cx,cy,x2,y2); [-0.5,0.5].forEach(o=>{ ctx.moveTo(x2,y2); ctx.lineTo(x2-16*Math.cos(a+o), y2-16*Math.sin(a+o)); }); ctx.stroke(); return; }
@@ -4482,7 +4497,7 @@ loadPackagedSharedFilmManifest();
     const i = clipInfoOf(m, c.id);
     studio.innerHTML = Object.entries(PRESETS).map(([k,v])=>`<select data-scheme="${k}" aria-label="${k}"><option value="">${k}</option>${v.map(x=>`<option${i[k]===x?" selected":""}>${x}</option>`).join("")}</select>`).join("") +
       `<button class="o7-mini" data-voice>${recorder ? "■ Stop voice note" : "🎙 Voice note"}</button>` + (i.voice||[]).map((k,n)=>`<button class="o7-mini" data-say="${esc(k)}">▶ Note ${n+1}</button>`).join("") +
-      '<button class="o7-mini" data-cuts>🔎 Find End Zone views</button><button class="o7-mini" data-board>▦ Diagram</button><button class="o7-mini" data-study>📚 Study</button>' + (i.snap && i.snap[ui.angle] !== undefined ? `<button class="o7-mini" data-gosnap="${i.snap[ui.angle]}">Snap at ${fmtT(i.snap[ui.angle])}</button>` : "") + '<button class="o7-mini" data-export>⬇ Export video</button><button class="o7-mini" data-compare>⇆ Compare</button>';
+      '<button class="o7-mini" data-cuts>🔎 Find End Zone views</button><button class="o7-mini" data-board>▦ Diagram</button><button class="o7-mini" data-study>📚 Study</button>' + (i.snap && i.snap[ui.angle] !== undefined ? `<button class="o7-mini" data-gosnap="${i.snap[ui.angle]}">Snap at ${fmtT(Math.max(0, i.snap[ui.angle] - (segment()||{start:0}).start))}</button>` : "") + '<button class="o7-mini" data-export>⬇ Export video</button><button class="o7-mini" data-compare>⇆ Compare</button>';
   }
   let recorder = null, exporting = false;
   async function voice(){
@@ -4576,6 +4591,7 @@ loadPackagedSharedFilmManifest();
         const b = k.find(x=>x[0] >= now) || k[k.length-1], a = k[Math.max(0, k.indexOf(b) - 1)], f = b[0] > a[0] ? Math.min(1, Math.max(0, (now - a[0]) / (b[0] - a[0]))) : 1;
         const x = a[1] + (b[1]-a[1])*f, y = a[2] + (b[2]-a[2])*f; const [rx,ry] = d.size || [.03,.015]; return [{ ...d, s:d.look || "c", p:[x-rx, y-ry, x+rx, y+ry] }];
       }
+      if(d.from !== undefined) return now >= d.from - .05 ? [d] : [];
       if(d.t0 === undefined) return playing ? [] : [d];
       if(now < d.t0 - .05 || now > d.t0 + 3) return [];
       const f = playing ? Math.min(1, now - d.t0) : 1, p = d.p;
@@ -4592,7 +4608,7 @@ loadPackagedSharedFilmManifest();
     e.stopPropagation(); const b = e.target.closest("button"); if(!b) return;
     if(b.hasAttribute("data-voice")) voice().catch(()=>showToast("Microphone not available. Check Windows microphone settings"));
     else if(b.dataset.say) idbGetBlob(b.dataset.say).then(x=>{ if(x) new Audio(URL.createObjectURL(x)).play(); else showToast("That voice note is on another computer"); });
-    else if(b.hasAttribute("data-study")) openStudy(); else if(b.dataset.gosnap) seek(Number(b.dataset.gosnap)); else if(b.hasAttribute("data-export")) exportClip(); else if(b.hasAttribute("data-cuts")) findCuts(); else if(b.hasAttribute("data-board")) openBoard(); else openCompare();
+    else if(b.hasAttribute("data-study")) openStudy(); else if(b.dataset.gosnap) goSnap(false); else if(b.hasAttribute("data-export")) exportClip(); else if(b.hasAttribute("data-cuts")) findCuts(); else if(b.hasAttribute("data-board")) openBoard(); else openCompare();
   });
   studio.addEventListener("change", e=>{ e.stopPropagation(); const m = metaNow(), c = activeClip(); if(!m || !c) return; cinfo(m, c.id)[e.target.dataset.scheme] = e.target.value; saveState(); renderTable(); });
   // where passes went, read from the words short/deep and left/middle/right
@@ -4661,14 +4677,17 @@ loadPackagedSharedFilmManifest();
     const los = spot(i.yard), dist = parseInt(i.dist, 10) || 10, left = Math.max(-10, Math.min(60, los - 15));
     const X = yd => (yd - left) * 14, Y = w => 10 + w * 7.5, mid = 26.67;
     board.innerHTML = `<div class="o7-rep-bar" style="flex-wrap:wrap;justify-content:flex-start"><b style="flex:1 1 100%">${esc(i.down ? `Down ${i.down} & ${dist}` : "No down in the play-by-play")} · ball ${esc(i.yard || "not given, shown at own 25")} · formation ${esc(i.formation || "not tagged")}</b>
-      <button class="btn" data-b="move">Move</button><button class="btn" data-b="O">O</button><button class="btn" data-b="X">X</button><button class="btn" data-b="set">Line up 11 v 11</button><button class="btn" data-b="draw">Draw route</button><button class="btn" data-b="tracks">Add tracked routes</button>
+      <button class="btn" data-b="move">Move</button><button class="btn" data-b="O">O</button><button class="btn" data-b="X">X</button><button class="btn" data-b="vO">Mark offence on video</button><button class="btn" data-b="vX">Mark defence on video</button><button class="btn" data-b="build">Build from marks</button><b data-count></b><button class="btn" data-b="set">Standard 11 v 11</button><button class="btn" data-b="draw">Draw route</button><button class="btn" data-b="tracks">Add tracked routes</button>
       <select data-route><option value="">Quick route, then click a player</option>${Object.keys(ROUTES).map(r=>`<option>${r}</option>`).join("")}</select>
       <button class="btn" data-b="undo">Undo</button><button class="btn" data-b="clear">Clear</button><button class="btn" data-b="png">Save image</button><button class="btn primary" data-b="close">Save and close</button></div>
       <p style="margin:6px 0;font-size:12px">${esc(i.pbpText||"")}</p><canvas width="700" height="420" style="width:100%;touch-action:none"></canvas>`;
     const cv = board.querySelector("canvas"), ctx = cv.getContext("2d"), pickRoute = board.querySelector("[data-route]");
+    let bg = null; const marks = [];
     const line = (pts, col, w) => { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); pts.forEach((p,k)=>ctx[k ? "lineTo" : "moveTo"](...p)); ctx.stroke(); };
     const text = (t,x,y,col,size) => { ctx.fillStyle = col; ctx.font = `bold ${size}px Arial`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(t,x,y); };
     function show(){
+      board.querySelector("[data-count]").textContent = `Offence ${marks.filter(d=>d.k==="O").length} · Defence ${marks.filter(d=>d.k==="X").length}`;
+      if(bg){ ctx.drawImage(bg,0,0,700,420); marks.forEach(d=>{ ctx.beginPath(); ctx.arc(d.f[0]*700, d.f[1]*420, 7, 0, 7); ctx.fillStyle = d.k === "O" ? "#fff" : "#ff3b4d"; ctx.fill(); }); return; }
       for(let yd=-10; yd<110; yd+=5){ ctx.fillStyle = yd < 0 || yd >= 100 ? "#7a1f2b" : (yd/5) % 2 ? "#1d6b35" : "#21763b"; ctx.fillRect(X(yd),0,70,420); }
       for(let yd=0; yd<=100; yd++){
         if(yd % 5 === 0) line([[X(yd),Y(0)],[X(yd),Y(53.33)]], "#ffffffcc", yd % 100 ? 1.5 : 4);
@@ -4686,7 +4705,8 @@ loadPackagedSharedFilmManifest();
     }
     const at = e => [e.offsetX * 700 / cv.clientWidth, e.offsetY * 420 / cv.clientHeight];
     cv.onpointerdown = e => {
-      const p = at(e), near = items.find(d=>d.k !== "route" && Math.hypot(d.p[0][0]-p[0], d.p[0][1]-p[1]) < 14);
+      const p = at(e); if(bg){ const hit = marks.findIndex(d=>Math.hypot(d.f[0]*700-p[0], d.f[1]*420-p[1]) < 9); if(hit >= 0) marks.splice(hit,1); else marks.push({ k:tool[1], f:[p[0]/700, p[1]/420] }); show(); return; }
+      const near = items.find(d=>d.k !== "route" && Math.hypot(d.p[0][0]-p[0], d.p[0][1]-p[1]) < 14);
       if(pickRoute.value){ const s = near ? near.p[0] : p, inward = s[1] < Y(mid) ? 1 : -1;
         items.push({ k:"route", p:[s, ...ROUTES[pickRoute.value].map(([f,i2])=>[s[0]+f*14, s[1]+i2*7.5*inward])] }); pickRoute.value = ""; }
       else if(tool === "draw"){ held = { k:"route", p:[near ? near.p[0] : p] }; items.push(held); }
@@ -4700,6 +4720,8 @@ loadPackagedSharedFilmManifest();
     board.onclick = e => {
       const k = e.target.dataset.b; if(!k) return;
       if(k === "undo") items.pop(); else if(k === "clear") items = [];
+      else if(k === "vO" || k === "vX"){ tool = k; const v = videoBox.querySelector("video"); if(v && !bg) loadCopy(v.currentSrc).then(async x=>{ await seekTo(x, v.currentTime); bg = x; show(); }).catch(err=>showToast(err.message)); }
+      else if(k === "build"){ if(!marks.some(d=>d.k==="O") || !marks.some(d=>d.k==="X")){ showToast("Mark offence and defence players first"); return; } items = fieldFromMarks(marks, los).map(d=>({ k:d.k, p:[[X(d.yd), Y(d.w)]] })); bg = null; tool = "move"; }
       else if(k === "set"){
         const put = (side, list) => list.map(([back,w])=>({ k:side, p:[[X(los + back), Y(w)]] }));
         items = [...put("O", formationSpots(i)),
@@ -4785,7 +4807,7 @@ loadPackagedSharedFilmManifest();
       return c.op === ">" ? a > b : c.op === "<" ? a < b : c.op === "≥" ? a >= b : a <= b; });
   }
   function condHtml(cols){
-    return `<div class="o7-yards"><b>Filter</b><select data-fc>${[...new Set(["kind","yards",...cols])].map(h=>`<option>${esc(h)}</option>`).join("")}</select>
+    return `<div class="o7-yards"><b>Filter</b><select data-rf><option value="">Route: all</option>${["Go","Slant","Out","In","Curl","Post","Corner","Flat","Cross"].map(r=>`<option${conds.some(c=>c.col==="route" && c.val===r)?" selected":""}>${r}</option>`).join("")}</select><select data-fc>${[...new Set(["kind","yards",...cols])].map(h=>`<option>${esc(h)}</option>`).join("")}</select>
       <select data-fo>${["=","≠",">","<","≥","≤","has"].map(o=>`<option>${o}</option>`).join("")}</select><input data-fv placeholder="value, e.g. rush or 10"><button class="o7-mini" data-fadd>+ Add filter</button>
       ${conds.map((c,n)=>`<button class="o7-mini on" data-fdel="${n}">${esc(c.col)} ${c.op} ${esc(c.val)} ✕</button>`).join("")}</div>`;
   }
@@ -4798,6 +4820,7 @@ loadPackagedSharedFilmManifest();
     pocket.classList.toggle("open", pocketOpen);
     pocket.innerHTML = `<button class="o7-mini" data-open>${pocketOpen ? "✕ Hide" : "📋 Plays ("+shown.length+")"}</button>` + (pocketOpen ? `<button class="o7-mini" data-move="-1">◀</button><button class="o7-mini" data-pp>Play / pause</button><button class="o7-mini" data-move="1">▶</button>${condHtml([...table.querySelectorAll("th select,th input")].map(x=>x.dataset.col))}<div class="o7-bdwrap">${table.outerHTML}</div>` : "");
   }
+  function routeCond(value){ const k = conds.findIndex(c=>c.col === "route"); if(k >= 0) conds.splice(k,1); if(value) conds.push({ col:"route", op:"=", val:value }); renderTable(); }
   function addCond(root){ const val = root.querySelector("[data-fv]").value.trim(); if(!val) return; conds.push({ col:root.querySelector("[data-fc]").value, op:root.querySelector("[data-fo]").value, val }); renderTable(); }
   pocket.addEventListener("click", e=>{
     const tr = e.target.closest("[data-row]"), mv = e.target.closest("[data-move]"), del = e.target.closest("[data-fdel]");
@@ -4808,7 +4831,7 @@ loadPackagedSharedFilmManifest();
     else if(e.target.closest("[data-fadd]")) addCond(pocket);
     else if(del){ conds.splice(Number(del.dataset.fdel), 1); renderTable(); }
   });
-  pocket.addEventListener("change", e=>{ const t = e.target; if(!t.dataset.col) return; colFilter[t.dataset.col] = t.value ? { v:t.value, exact:t.tagName === "SELECT" } : null; renderTable(); });
+  pocket.addEventListener("change", e=>{ const t = e.target; if(t.hasAttribute("data-rf")){ routeCond(t.value); return; } if(!t.dataset.col) return; colFilter[t.dataset.col] = t.value ? { v:t.value, exact:t.tagName === "SELECT" } : null; renderTable(); });
   setInterval(()=>{ if(!videoBox.offsetParent) pocket.hidden = true; else if(pocket.hidden) renderPocket(); }, 800);
   /* ---------- focus: full play beside a close-up of the matchup ---------- */
   const zoomer = document.createElement("dialog"); zoomer.className = "o7-rep o7-cmp"; root.appendChild(zoomer);
@@ -4818,15 +4841,24 @@ loadPackagedSharedFilmManifest();
     zoomer.innerHTML = `<div class="o7-rep-bar"><span style="margin-right:auto">Drag a box around the matchup on the left</span><button class="btn" data-x>Close</button></div><div class="o7-two"><div style="position:relative"><video muted playsinline></video><i class="o7-sel"></i></div><div><canvas width="640" height="360" style="width:100%"></canvas></div></div>
       <div class="o7-rep-bar"><button class="btn primary" data-pp>Play / pause</button><button class="btn" data-step="-1">−1 frame</button><button class="btn" data-step="1">+1 frame</button><select data-rate><option value="1">1x</option><option value="0.5">0.5x</option><option value="0.25">0.25x</option></select><input type="range" data-time min="${g.start}" max="${g.end}" step="0.03" style="flex:1"></div>`;
     const v = zoomer.querySelector("video"), cv = zoomer.querySelector("canvas"), sel = zoomer.querySelector(".o7-sel"), slider = zoomer.querySelector("[data-time]");
-    let area = [.3,.3,.4,.4], from = null;
+    let area = [.3,.3,.4,.4], from = null, path = null, job = 0; const note = zoomer.querySelector(".o7-rep-bar span");
     v.src = src.currentSrc; v.onloadedmetadata = ()=>{ v.currentTime = src.currentTime; };
     const at = e => { const r = v.getBoundingClientRect(); return [(e.clientX-r.left)/r.width, (e.clientY-r.top)/r.height]; };
-    v.onpointerdown = e => { from = at(e); v.setPointerCapture(e.pointerId); };
+    v.onpointerdown = e => { v.pause(); path = null; job++; from = at(e); v.setPointerCapture(e.pointerId); };
     v.onpointermove = e => { if(!from) return; const p = at(e), w = Math.max(.08, Math.abs(p[0]-from[0])); area = [Math.min(p[0],from[0]), Math.min(p[1],from[1]), w, w]; };
-    v.onpointerup = () => { from = null; };
+    v.onpointerup = async () => { if(!from) return; from = null; const mine = ++job, box = [...area], t0 = v.currentTime;
+      try{ const copy = await loadCopy(src.currentSrc), players = await playersIn(copy, t0, box);
+        if(!players.length){ note.textContent = "No players inside the box. Draw it around them"; return; }
+        const all = await follow(copy, t0, g.end, players, null, n=>{ if(mine === job) note.textContent = `Locking on ${players.length}: ${n}%`; });
+        if(mine !== job) return;
+        const cx = box[0]+box[2]/2, cy = box[1]+box[3]/2, longest = all.reduce((a,k)=>k.length > a.length ? k : a);
+        const mid = a => a.sort((p,q)=>p-q)[a.length>>1];
+        path = longest.map(([t],n)=>{ const on = all.filter(k=>k[n]); return [t, cx + mid(on.map(k=>k[n][1]-k[0][1])), cy + mid(on.map(k=>k[n][2]-k[0][2]))]; });
+        note.textContent = `Box locked on ${players.length} players. Press play`; }catch(e){ note.textContent = "The box cannot follow this video"; } };
     const draw = () => { if(!zoomer.open) return;
       const f = shapesAt((clipInfoOf(m, c.id).draw||[]).filter(d=>d.s === "f"), v.currentTime, true)[0], [x,y,w,h] = area;
-      const cx = f ? (f.p[0]+f.p[2])/2 : x + w/2, cy = f ? (f.p[1]+f.p[3])/2 : y + h/2;
+      const g2 = path && shapesAt([{ s:"f", keys:path, size:[w/2,h/2] }], Math.min(v.currentTime, path[path.length-1][0]), true)[0], on = g2 || (!from && f);
+      const cx = on ? (on.p[0]+on.p[2])/2 : x + w/2, cy = on ? (on.p[1]+on.p[3])/2 : y + h/2;
       Object.assign(sel.style, { left:(cx-w/2)*100+"%", top:(cy-h/2)*100+"%", width:w*100+"%", height:h*100+"%" });
       if(v.videoWidth) cv.getContext("2d").drawImage(v, (cx-w/2)*v.videoWidth, (cy-h/2)*v.videoHeight, w*v.videoWidth, h*v.videoHeight, 0, 0, 640, 360);
       if(v.currentTime >= g.end && !v.paused) v.pause(); slider.value = v.currentTime; requestAnimationFrame(draw); };
@@ -4840,54 +4872,126 @@ loadPackagedSharedFilmManifest();
   async function findSnaps(){
     const m = metaNow(), c = activeClip(), g = segment(); if(snapping || !m || !c || !g) return;
     snapping = true; showToast("Finding the snap…");
-    const cv = document.createElement("canvas"); cv.width = 96; cv.height = 54; const ctx = cv.getContext("2d", { willReadFrequently:true });
+    const cv = document.createElement("canvas"); cv.width = 480; cv.height = 270; const ctx = cv.getContext("2d", { willReadFrequently:true });
     try{
       const v = await loadCopy(c.url), moved = []; let prev = null;
-      for(let t = g.start + .2; t < Math.min(g.end, g.start + 20); t += .1){ await seekTo(v, t); ctx.drawImage(v, 0, 0, 96, 54); const d = ctx.getImageData(0,0,96,54).data;
-        if(prev){ let n = 0; for(let k=1;k<d.length;k+=4) if(Math.abs(d[k] - prev[k]) > 22) n++; moved.push({ t, n }); } prev = d; }
+      for(let t = g.start + .2; t < Math.min(g.end, g.start + 20); t += .1){ await seekTo(v, t); ctx.drawImage(v, 0, 0, 480, 270); const d = ctx.getImageData(0,0,480,270).data;
+        if(prev){ const [dx,dy] = cameraShift(prev, d, 480, 270); let n = 0; for(let y=48;y<222;y+=2) for(let x=48;x<432;x+=2) if(Math.abs(d[((y+dy)*480+x+dx)*4+1] - prev[(y*480+x)*4+1]) > 28) n++; moved.push({ t, n }); } prev = d; }
       let at = null;
-      for(let k=5;k<moved.length-4 && at === null;k++){ const calm = moved.slice(Math.max(0,k-10), k).map(x=>x.n).sort((a,b)=>a-b), base = calm[calm.length>>1]; if(moved.slice(k,k+4).every(x=>x.n > base*1.7 + 12)) at = moved[k].t - .1; }
+      for(let k=5;k<moved.length-4 && at === null;k++){ const calm = moved.slice(Math.max(0,k-10), k).map(x=>x.n).sort((a,b)=>a-b), base = calm[calm.length>>1]; if(moved.slice(k,k+4).every(x=>x.n > base*1.7 + 25)) at = moved[k].t - .1; }
       if(at === null) showToast("No clear snap on this clip");
-      else { const i = cinfo(m, c.id); i.snap = { ...(i.snap||{}), [ui.angle]:at }; saveState(); renderStudio(); renderTable(); syncBar(); seek(at); videoBox.querySelector("video")?.pause(); showToast(`Snap at ${(at-g.start).toFixed(1)}s into the play`); }
+      else { const i = cinfo(m, c.id); i.snap = { ...(i.snap||{}), [ui.angle]:at }; i.draw = (i.draw||[]).map(d=>d.s[0] === "o" ? { ...d, from:at-1 } : d); saveState(); renderStudio(); renderTable(); syncBar(); const vid = videoBox.querySelector("video"); if(vid){ vid.pause(); vid.currentTime = at; } showToast(`Snap at ${(at-g.start).toFixed(1)}s into the play. Wrong? Pause on the snap and press Set snap here`); }
     }catch(e){ showToast("Could not read the video: " + e.message); }
     snapping = false;
   }
-  /* ---------- tracker: follows the picked player by his own colours and shape ---------- */
+  /* ---------- tracker: camera movement removed, yard lines ignored, players matched by jersey colour ---------- */
+  const isGrass = (d,k) => d[k+1] > d[k] + 8 && d[k+1] > d[k+2] + 8;
+  const isWhite = (d,k) => d[k] > 140 && d[k+1] > 140 && d[k+2] > 130 && Math.max(d[k],d[k+1],d[k+2]) - Math.min(d[k],d[k+1],d[k+2]) < 60;
+  // a thin white mark has grass close by on two opposite sides; a jersey does not
+  function isPlayerPixel(d, W, H, x, y){
+    const k = (y*W+x)*4; if(isGrass(d,k)) return false; if(!isWhite(d,k)) return true;
+    const grassAt = (dx,dy) => { for(let n=1;n<=5;n++){ const a = x+dx*n, b = y+dy*n; if(a<0||b<0||a>=W||b>=H) return false; if(isGrass(d,(b*W+a)*4)) return true; } return false; };
+    return ![[1,0],[0,1],[1,1],[1,-1]].some(([a,b])=>grassAt(a,b) && grassAt(-a,-b));
+  }
+  // how far the picture moved between two frames (the camera panning)
+  function cameraShift(a, b, W, H){
+    const cost = (dx,dy,step) => { let s = 0; for(let y=48;y<H-48;y+=step) for(let x=48;x<W-48;x+=step){ const p = (y*W+x)*4+1, q = ((y+dy)*W+x+dx)*4+1; s += Math.min(40, Math.abs(a[p]-b[q])); } return s; };
+    let best = [0,0], low = cost(0,0,11);
+    for(let dy=-24;dy<=24;dy+=3) for(let dx=-45;dx<=45;dx+=3){ const s = cost(dx,dy,11); if(s < low){ low = s; best = [dx,dy]; } }
+    const [cx,cy] = best; low = cost(cx,cy,7);
+    for(let dy=cy-2;dy<=cy+2;dy++) for(let dx=cx-2;dx<=cx+2;dx++){ const s = cost(dx,dy,7); if(s < low){ low = s; best = [dx,dy]; } }
+    return best;
+  }
+  const binOf = (d,k) => (d[k]>>6)*16 + (d[k+1]>>6)*4 + (d[k+2]>>6);
+  function colourModel(d, W, H, x, y, rx, ry){
+    const inside = new Float32Array(64), around = new Float32Array(64); let ni = 0, na = 0;
+    for(let b=Math.max(0,y-ry*3);b<Math.min(H,y+ry*3);b++) for(let a=Math.max(0,x-rx*3);a<Math.min(W,x+rx*3);a++){
+      if(!isPlayerPixel(d,W,H,a,b)) continue; const bin = binOf(d,(b*W+a)*4);
+      if(Math.abs(a-x) <= rx && Math.abs(b-y) <= ry){ inside[bin]++; ni++; } else { around[bin]++; na++; } }
+    return Array.from(inside, (n,k)=>{ const p = n/(ni||1), q = around[k]/(na||1); return p ? p*p/(p+q*.5) : 0; }).map((n,_,all)=>n/(Math.max(...all)||1));
+  }
+  // slide towards the matching pixels nearest the expected spot
+  function locate(d, W, H, T, px, py){
+    let x = px, y = py, mass = 0;
+    for(let turn=0;turn<6;turn++){ let sx = 0, sy = 0; mass = 0;
+      for(let b=Math.max(0,Math.round(y)-T.ry-4);b<=Math.min(H-1,Math.round(y)+T.ry+4);b++) for(let a=Math.max(0,Math.round(x)-T.rx-4);a<=Math.min(W-1,Math.round(x)+T.rx+4);a++){
+        const colour = T.model[binOf(d,(b*W+a)*4)]; if(colour < .05 || !isPlayerPixel(d,W,H,a,b)) continue;
+        const w = colour * Math.exp(-(((a-px)/(T.rx*2))**2 + ((b-py)/(T.ry*2))**2)); sx += a*w; sy += b*w; mass += w; }
+      if(!mass) break; const nx = sx/mass, ny = sy/mass, still = Math.hypot(nx-x, ny-y) < .5; x = nx; y = ny; if(still) break; }
+    return { x, y, mass };
+  }
+  async function follow(v, start, end, boxes, onLost, progress){
+    const W = 960, H = Math.round(W * v.videoHeight / v.videoWidth), cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    const ctx = cv.getContext("2d", { willReadFrequently:true });
+    const read = async t => { await seekTo(v, t); ctx.drawImage(v, 0, 0, W, H); return ctx.getImageData(0,0,W,H).data; };
+    let prev = await read(start);
+    const list = boxes.map(([x1,y1,x2,y2])=>{ const T = { rx:Math.max(5, Math.min(24, Math.round(Math.abs(x2-x1)*W*.4))), ry:Math.max(8, Math.min(36, Math.round(Math.abs(y2-y1)*H*.45))), x:(x1+x2)/2*W, y:(y1+y2)/2*H, vx:0, vy:0, lost:0, live:true };
+      T.model = colourModel(prev, W, H, Math.round(T.x), Math.round(T.y), T.rx, T.ry); T.mass = locate(prev, W, H, T, T.x, T.y).mass || 1; T.keys = [[start, T.x/W, T.y/H]]; return T; });
+    for(let t = start + .066; t <= end && list.some(T=>T.live); t += .066){
+      progress(Math.round((t-start)/(end-start)*100));
+      const d = await read(t), [cx,cy] = cameraShift(prev, d, W, H); prev = d;
+      for(const T of list){ if(!T.live) continue;
+        const px = T.x + cx + T.vx, py = T.y + cy + T.vy, found = locate(d, W, H, T, px, py);
+        // two players in the same colours crossing: keep each one running until they separate
+        const crossing = list.some(o => o !== T && o.live && Math.abs(o.x - T.x) < T.rx*3 && Math.abs(o.y - T.y) < T.ry*2 && o.model.reduce((n,v,k)=>n + v*T.model[k], 0) > .5);
+        if(crossing){ T.x = px; T.y = py; }
+        else if(found.mass > T.mass*.2 && Math.hypot(found.x-px, found.y-py) < 24){
+          T.vx = (found.x - T.x - cx)*.4 + T.vx*.6; T.vy = (found.y - T.y - cy)*.4 + T.vy*.6; T.x = found.x; T.y = found.y; T.lost = 0; T.mass = T.mass*.9 + found.mass*.1;
+        } else { T.x = px; T.y = py; T.vx *= .8; T.vy *= .8; T.lost++; }
+        if(T.lost > 12 || T.x < 0 || T.y < 0 || T.x > W || T.y > H){
+          const point = onLost && await onLost(t); if(!point){ T.live = false; continue; }
+          T.x = point[0]*W; T.y = point[1]*H; T.vx = T.vy = T.lost = 0; prev = await read(t); T.model = colourModel(prev, W, H, Math.round(T.x), Math.round(T.y), T.rx, T.ry); T.mass = locate(prev, W, H, T, T.x, T.y).mass || 1;
+        }
+        T.keys.push([t, T.x/W, T.y/H]);
+      }
+    }
+    return list.map(T=>T.keys);
+  }
+  // player-sized shapes that are not grass or yard lines, inside a box on the current frame
+  async function playersIn(v, at, [x,y,w,h]){
+    const W = 960, H = Math.round(W * v.videoHeight / v.videoWidth), cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    const ctx = cv.getContext("2d", { willReadFrequently:true }); await seekTo(v, at); ctx.drawImage(v, 0, 0, W, H);
+    const d = ctx.getImageData(0,0,W,H).data, bx = Math.max(0, Math.round(x*W)), by = Math.max(0, Math.round(y*H)), bw = Math.min(W-bx, Math.round(w*W)), bh = Math.min(H-by, Math.round(h*H));
+    const solid = new Uint8Array(bw*bh); for(let n=0;n<solid.length;n++) solid[n] = isPlayerPixel(d, W, H, bx + n%bw, by + Math.floor(n/bw)) ? 1 : 0;
+    const found = [];
+    for(let n=0;n<solid.length;n++){ if(!solid[n]) continue; const stack = [n]; solid[n] = 0; let size = 0, l = bw, r = 0, top = bh, bot = 0;
+      while(stack.length){ const p = stack.pop(), px = p % bw, py = (p-px)/bw; size++;
+        l = Math.min(l,px); r = Math.max(r,px); top = Math.min(top,py); bot = Math.max(bot,py);
+        [px && p-1, px < bw-1 && p+1, py && p-bw, py < bh-1 && p+bw].forEach(q=>{ if(q !== false && solid[q]){ solid[q] = 0; stack.push(q); } }); }
+      const sw = r-l+1, sh = bot-top+1;
+      if(size >= 40 && sw >= 5 && sw <= 60 && sh >= 10 && sh <= 80) found.push({ size, box:[(bx+l)/W, (by+top)/H, (bx+r+1)/W, (by+bot+1)/H] });
+    }
+    return found.sort((a,b)=>b.size-a.size).slice(0,5).map(f=>f.box);
+  }
   let tracking = false;
   async function track(){
     const m = metaNow(), c = activeClip(), live = videoBox.querySelector("video"); if(tracking || !m || !c || !live) return;
     const i = cinfo(m, c.id), ring = [...(i.draw||[])].reverse().find(d=>/^(c|s|h\d?)$/.test(d.s));
     if(!ring){ showToast("Draw a tight circle around the player first"); return; }
     tracking = true; live.pause(); const start = live.currentTime, end = (segment() || { end:live.duration }).end;
+    const ask = t => new Promise(done=>{
+      live.currentTime = t; showToast("Not sure. Click your player, or press Video to stop"); drawing = false; canvas.style.pointerEvents = "auto";
+      const finish = value => { canvas.removeEventListener("pointerdown", pickIt, true); tools.removeEventListener("click", stop, true); canvas.style.pointerEvents = "none"; done(value); };
+      const pickIt = e => { e.stopImmediatePropagation(); finish(point(e)); }, stop = e => { if(e.target.dataset.tool === "off") finish(null); };
+      canvas.addEventListener("pointerdown", pickIt, true); tools.addEventListener("click", stop, true);
+    });
     try{
-      const v = await loadCopy(live.currentSrc), W = 960, H = Math.round(W * v.videoHeight / v.videoWidth), cv = document.createElement("canvas"); cv.width = W; cv.height = H;
-      const ctx = cv.getContext("2d", { willReadFrequently:true });
-      const read = async t => { await seekTo(v, t); ctx.drawImage(v, 0, 0, W, H); return ctx.getImageData(0,0,W,H).data; };
-      const [x1,y1,x2,y2] = ring.p, rx = Math.max(6, Math.min(24, Math.round(Math.abs(x2-x1)*W*.3))), ry = Math.max(9, Math.min(36, Math.round(Math.abs(y2-y1)*H*.35)));
-      let x = Math.round((x1+x2)/2*W), y = Math.round((y1+y2)/2*H), vx = 0, vy = 0, lost = false;
-      const cut = (d, cx, cy) => { const out = []; for(let b=-ry;b<=ry;b+=3) for(let a=-rx;a<=rx;a+=3){ const k = (Math.min(H-1,Math.max(0,cy+b))*W + Math.min(W-1,Math.max(0,cx+a)))*4; out.push(d[k], d[k+1], d[k+2]); } return out; };
-      const grass = (p,k) => p[k+1] > p[k] + 8 && p[k+1] > p[k+2] + 8;
-      const first = cut(await read(start), x, y); let recent = first;
-      const score = (p) => { let sum = 0, w = 0; for(let k=0;k<p.length;k+=3){ const q = grass(first,k) ? .05 : 1; for(let j=0;j<3;j++) sum += q*(Math.abs(p[k+j]-first[k+j])*.4 + Math.abs(p[k+j]-recent[k+j])*.6); w += q*3; } return sum/w; };
-      const keys = [[start, x/W, y/H]];
-      for(let t = start + .066; t <= end; t += .066){
-        showToast(`Following the player: ${Math.round((t-start)/(end-start)*100)}%`);
-        const d = await read(t); let best = { s:Infinity };
-        const look = (cx, cy, far) => { const p = cut(d, cx, cy), s = score(p) + far*.12; if(s < best.s) best = { s, p, x:cx, y:cy }; };
-        for(let dy=-42;dy<=42;dy+=4) for(let dx=-42;dx<=42;dx+=4) look(x+vx+dx, y+vy+dy, Math.hypot(dx,dy));
-        const coarse = { ...best }; for(let dy=-3;dy<=3;dy++) for(let dx=-3;dx<=3;dx++) look(coarse.x+dx, coarse.y+dy, Math.hypot(coarse.x+dx-x-vx, coarse.y+dy-y-vy));
-        if(best.s > 62 || best.x < 0 || best.y < 0 || best.x >= W || best.y >= H){ lost = true; break; }
-        vx = Math.round((best.x-x)*.6 + vx*.4); vy = Math.round((best.y-y)*.6 + vy*.4); x = best.x; y = best.y;
-        if(best.s < 34) recent = recent.map((n,k)=>n*.7 + best.p[k]*.3);
-        keys.push([t, x/W, y/H]);
-      }
-      const at = keys[keys.length-1].slice(1);
+      const [keys] = await follow(await loadCopy(live.currentSrc), start, end, [ring.p], ask, n=>showToast(`Following the player: ${n}%`));
+      const at = keys[keys.length-1].slice(1), [x1,y1,x2,y2] = ring.p;
       i.draw = [...i.draw.filter(d=>d !== ring), { s:"f", look:ring.s, size:[Math.abs(x2-x1)/2, Math.abs(y2-y1)/2], col:ring.col, w:ring.w, keys, p:[...at, ...at] }];
-      saveState(); drawing = false; renderTools(); live.currentTime = start;
-      showToast(lost ? "Lost him part way. Pause there, circle him again and Track" : "Tracking done. Press play");
+      saveState(); drawing = false; renderTools(); live.currentTime = start; showToast("Tracking saved. Press play");
     }catch(e){ showToast("Could not track: " + e.message); }
     tracking = false;
   }
+  /* ---------- 11 v 11 from players marked on the frame (sideline view) ---------- */
+  function fieldFromMarks(marks, los){
+    const off = marks.filter(d=>d.k === "O"), def = marks.filter(d=>d.k === "X"), mean = a => a.reduce((s,d)=>s+d.f[0],0)/a.length;
+    const dir = mean(def) >= mean(off) ? 1 : -1;
+    const front = (a, sign) => { const xs = a.map(d=>d.f[0]*sign).sort((p,q)=>q-p).slice(0,5); return xs[xs.length>>1]*sign; };
+    const line = (front(off, dir) + front(def, -dir)) / 2;
+    return marks.map(d=>({ k:d.k, yd:los + dir*(d.f[0]-line)*40, w:Math.min(52, Math.max(1, (d.f[1]-.15)/.7*53.33)) }));
+  }
+
   /* ---------- 3D rings that can spin ---------- */
 
   function ringShape(ctx, d, x1, y1, x2, y2){
@@ -4936,7 +5040,7 @@ loadPackagedSharedFilmManifest();
 
   /* ---------- center: angle tabs, strip, details, notes, tags ---------- */
   function renderAngles(){
-    $("#o7-angles").innerHTML = ANGLES.map(a=>`<button class="o7-tabbtn${ui.angle===a?" on":""}" data-angle="${a}">${a}</button>`).join("") + '<button class="btn primary o7-addfilm" id="o7-addfilm">+ Add film</button>';
+    $("#o7-angles").innerHTML = ANGLES.map(a=>`<button class="o7-tabbtn${ui.angle===a?" on":""}" data-angle="${a}">${angleName(a)}</button>`).join("") + '<button class="btn primary o7-addfilm" id="o7-addfilm">+ Add film</button>';
   }
   function visibleClips(){ const m = metaNow(); return m ? filterVideoClips(clipsAll(), activeVideoGameFilter, watchFilmStatFilter) : []; }
   function renderStripHeader(){
@@ -4966,7 +5070,7 @@ loadPackagedSharedFilmManifest();
       <label class="o7-dl"><span>Down</span><input data-detail="down" value="${esc(i.down||"")}" placeholder="1st"></label>
       <label class="o7-dl"><span>Distance</span><input data-detail="dist" value="${esc(i.dist||"")}" placeholder="10"></label>
       ${fld("yard","Yard Line","OSU 40")}${fld("result","Result","36 Yd Reception")}
-      <label class="o7-dl"><span>Angle</span><select data-detail="angle">${ANGLES.map(a=>`<option${angleOf(i)===a?" selected":""}>${a}</option>`).join("")}</select></label>
+      <label class="o7-dl"><span>Angle</span><select data-detail="angle">${ANGLES.map(a=>`<option value="${a}"${angleOf(i)===a?" selected":""}>${angleName(a)}</option>`).join("")}</select></label>
       <label class="o7-dl"><span>Stat type</span><select id="o7-stat">${statOptions(clip.statKey)}</select></label>
       ${fld("air","Air yards","from film")}
       ${yac(i) === null ? "" : `<div class="o7-dl"><span>YAC</span><b>${yac(i)}</b></div>`}
@@ -5008,7 +5112,7 @@ loadPackagedSharedFilmManifest();
   closeBtn.addEventListener("click", ()=>dlg.close());
   function openAdd(){
     if(!metaNow()){ showToast("Select a player first"); return; }
-    $("#o7-add-angle").innerHTML = ANGLES.map(a=>`<option${a===ui.angle?" selected":""}>${a}</option>`).join("");
+    $("#o7-add-angle").innerHTML = ANGLES.map(a=>`<option value="${a}"${a===ui.angle?" selected":""}>${angleName(a)}</option>`).join("");
     $("#o7-add-stat").innerHTML = statOptions("");
     dlg.showModal();
   }
@@ -5032,8 +5136,8 @@ loadPackagedSharedFilmManifest();
     if(!m || !clip){ line.innerHTML = ""; return; }
     const marks = clipInfoOf(m, clip.id).marks || {}, length = v && isFinite(v.duration) ? v.duration : 0;
     const dots = [...ANGLES,"End Zone 2"].filter(a=>marks[a] !== undefined);
-    line.innerHTML = `<div class="o7-bar">${length ? dots.map(a=>`<button data-jump="${a}" data-t="${marks[a]}" style="left:${clip.end ? (marks[a]-clip.start)/(clip.end-clip.start)*100 : Math.min(100, marks[a]/length*100)}%" title="${a} ${fmtT(marks[a])}"></button>`).join("") : ""}</div>
-      <div>${ANGLES.map(a=>`<button class="o7-mini" data-mark="${a}">Mark ${a} start${marks[a] === undefined ? "" : " (" + fmtT(marks[a]) + ")"}</button>`).join(" ")}${dots.length ? ' <button class="o7-mini" id="o7-mark-clear">Clear marks</button>' : ""}</div>`;
+    line.innerHTML = `<div class="o7-bar">${length ? dots.map(a=>`<button data-jump="${a}" data-t="${marks[a]}" style="left:${clip.end ? (marks[a]-clip.start)/(clip.end-clip.start)*100 : Math.min(100, marks[a]/length*100)}%" title="${angleName(a)} ${fmtT(marks[a])}"></button>`).join("") : ""}</div>
+      <div>${ANGLES.map(a=>`<button class="o7-mini" data-mark="${a}">Mark ${angleName(a)} start${marks[a] === undefined ? "" : " (" + fmtT(marks[a]) + ")"}</button>`).join(" ")}${dots.length ? ' <button class="o7-mini" id="o7-mark-clear">Clear marks</button>' : ""}</div>`;
   }
   videoBox.addEventListener("loadedmetadata", renderLine, true);
 
@@ -5103,7 +5207,7 @@ loadPackagedSharedFilmManifest();
     return { start, end: later.length ? Math.min(...later) : c.end };
   }
   const bar = document.createElement("div"); bar.className = "o7-seek"; bar.hidden = true;
-  bar.innerHTML = '<button class="o7-mini" data-pp>Play</button><input type="range" min="0" step="0.01" value="0" aria-label="Position in this play"><span></span><button class="o7-mini" data-snap>⏱ Find snap</button><button class="o7-mini" data-focus>🔍 Focus</button><button class="o7-mini" data-full>Full screen</button>';
+  bar.innerHTML = '<button class="o7-mini" data-pp>Play</button><div class="o7-track"><input type="range" min="0" step="0.01" value="0" aria-label="Position in this play"><button class="o7-snapmark" title="Go to the snap" hidden></button></div><span></span><button class="o7-mini" data-snap>⏱ Find snap</button><button class="o7-mini" data-focus>🔍 Focus</button><button class="o7-mini" data-full>Full screen</button>';
   videoBox.after(bar);
   const slider = bar.querySelector("input");
   const clock = t => `${Math.floor(t/60)}:${(t%60).toFixed(1).padStart(4,"0")}`;
@@ -5114,6 +5218,8 @@ loadPackagedSharedFilmManifest();
     const at = Math.min(Math.max(v.currentTime - g.start, 0), g.end - g.start);
     slider.max = g.end - g.start; slider.value = at;
     bar.querySelector("span").textContent = `${clock(at)} / ${clock(g.end - g.start)}`;
+    const info = metaNow() && clipInfoOf(metaNow(), activeClipId), snapAt = info && (info.snap||{})[ui.angle], mark = bar.querySelector(".o7-snapmark");
+    mark.hidden = snapAt === undefined || snapAt < g.start || snapAt > g.end; if(!mark.hidden){ mark.style.left = `calc(8px + (100% - 16px) * ${(snapAt-g.start)/(g.end-g.start)})`; mark.dataset.at = snapAt; }
     bar.querySelector("[data-pp]").textContent = v.paused ? "Play" : "Pause";
   }
   function toggle(){ const v = videoBox.querySelector("video"); if(v) v.paused ? v.play().catch(()=>{}) : v.pause(); }
@@ -5121,6 +5227,7 @@ loadPackagedSharedFilmManifest();
   bar.querySelector("[data-pp]").addEventListener("click", toggle);
   bar.querySelector("[data-snap]").addEventListener("click", ()=>findSnaps());
   bar.querySelector("[data-focus]").addEventListener("click", ()=>openFocus());
+  bar.querySelector(".o7-snapmark").addEventListener("click", e=>{ e.stopPropagation(); const v = videoBox.querySelector("video"); if(v){ v.pause(); v.currentTime = Number(e.target.dataset.at); } });
   bar.querySelector("[data-full]").addEventListener("click", ()=>{ document.fullscreenElement ? document.exitFullscreen() : $("#o7-video-slot").requestFullscreen(); });
   videoBox.addEventListener("click", e=>{ if(e.target.tagName === "VIDEO" && segment()) toggle(); });
   videoBox.addEventListener("loadedmetadata", e=>{ const g = segment(); if(g) e.target.currentTime = g.start; syncBar(); }, true);
@@ -5128,6 +5235,76 @@ loadPackagedSharedFilmManifest();
   videoBox.addEventListener("play", e=>{ const g = segment(), t = e.target.currentTime; if(g && (t >= g.end - 0.05 || t < g.start - 0.05)) e.target.currentTime = g.start; syncBar(); }, true);
   ["pause","seeked"].forEach(n=>videoBox.addEventListener(n, syncBar, true));
   document.addEventListener("fullscreenchange", ()=>setTimeout(()=>paint(), 100));
+
+  /* ---------- snap buttons, loop, slow motion, playlists, player reel ---------- */
+  let loopOn = false, slowOn = false, queue = [], slowed = false;
+  const snapOf = () => { const m = metaNow(); return m && activeClipId ? (clipInfoOf(m, activeClipId).snap||{})[ui.angle] : undefined; };
+  const preSnap = () => { const g = segment(), s = snapOf(); return g ? (s === undefined ? g.start : Math.max(g.start, s - 2)) : 0; };
+  const whistleOf = () => { const g = segment(), m = metaNow(), w = g && (clipInfoOf(m, activeClipId).whistle||{})[ui.angle]; return !g ? 0 : w > preSnap() && w <= g.end ? w : g.end; };
+  function goSnap(before){
+    const v = videoBox.querySelector("video"), s = snapOf(); if(!v) return;
+    if(s === undefined){ showToast("No snap marked yet. Pause on the snap and press Set snap here"); return; }
+    v.pause(); v.currentTime = before ? preSnap() : s; if(before) v.play().catch(()=>{});
+  }
+  function setPoint(field, label){
+    const v = videoBox.querySelector("video"), m = metaNow(), g = segment(); if(!v || !m || !g) return;
+    const i = cinfo(m, activeClipId); i[field] = { ...(i[field]||{}), [ui.angle]:v.currentTime };
+    saveState(); renderStudio(); renderTable(); syncBar(); showToast(`${label} set at ${clock(v.currentTime - g.start)}`);
+  }
+  const more = document.createElement("div"); more.className = "o7-more";
+  more.innerHTML = [["snap","⏭ Go to snap"],["pre","⏪ 2s before snap"],["set","📍 Set snap here"],["whistle","🏁 Set whistle here"],["loop","🔁 Loop play"],["slow","🐢 Slow-mo at snap"],["lists","📋 Playlists"],["reel","🎞 Player reel"]].map(([k,l])=>`<button class="o7-mini" data-x="${k}">${l}</button>`).join("");
+  bar.appendChild(more);
+  const panel = document.createElement("dialog"); panel.className = "o7-list"; root.appendChild(panel);
+  function play(ids){ queue = ids.slice(1); panel.close(); loopOn = false; syncMore(); watch(ids[0]); setTimeout(startClip, 120); }
+  function startClip(){ const v = videoBox.querySelector("video"), g = segment(); if(v && g){ v.currentTime = g.start; v.play().catch(()=>{}); } }
+  const playName = (m,c) => clipInfoOf(m, c.id).pbpText || c.label || c.id;
+  function openLists(){
+    const m = metaNow(); if(!m) return; const lists = m.cutups || {}, have = new Set(clipsAll().map(c=>c.id));
+    panel.innerHTML = `<div class="o7-rep-bar"><b style="margin-right:auto">Playlists</b><button class="btn" data-close>Close</button></div>
+      <div class="o7-rep-bar"><input data-name placeholder="Name, e.g. 3rd downs" maxlength="60"><button class="btn primary" data-save>Save the ${shown.length} plays in the table</button></div>
+      <p>To make one, filter the table first (for example Dn = 3), then save.</p>` +
+      (Object.entries(lists).map(([k,ids])=>`<div class="o7-rep-bar" data-list="${esc(k)}"><span style="margin-right:auto">${esc(k)} (${ids.filter(id=>have.has(id)).length})</span><button class="btn" data-play>▶ Play all</button><button class="btn" data-del>Delete</button></div>`).join("") || "<p>No playlists yet.</p>");
+    if(!panel.open) panel.showModal();
+  }
+  function openReel(){
+    const m = metaNow(), p = player(); if(!m || !p) return;
+    const name = lastName(), reel = clipsAll().filter(c=>{ const i = clipInfoOf(m, c.id); return (i.tags||[]).length || (i.notes||[]).length || c.statKey || (name && String(i.pbpText||"").toLowerCase().includes(name)); });
+    panel.innerHTML = `<div class="o7-rep-bar"><b style="margin-right:auto">${esc(p.name)}: ${reel.length} plays</b><button class="btn primary" data-all>▶ Play all</button><button class="btn" data-close>Close</button></div>` +
+      (reel.map(c=>{ const i = clipInfoOf(m, c.id); return `<div class="o7-reelrow" data-id="${esc(c.id)}"><b>▶ ${esc(playName(m,c))}</b>${(i.tags||[]).length ? `<small>${i.tags.map(esc).join(" · ")}</small>` : ""}${(i.notes||[]).map(n=>`<small>📝 ${esc(n.text)}</small>`).join("")}</div>`; }).join("") || "<p>No plays are tagged for this player yet.</p>");
+    panel.dataset.ids = JSON.stringify(reel.map(c=>c.id));
+    if(!panel.open) panel.showModal();
+  }
+  panel.addEventListener("click", e=>{
+    e.stopPropagation(); const m = metaNow(), t = e.target, row = t.closest("[data-list]"), one = t.closest("[data-id]"), have = new Set(clipsAll().map(c=>c.id));
+    if(t.closest("[data-close]")) panel.close();
+    else if(t.closest("[data-save]")){ const name = panel.querySelector("[data-name]").value.trim(); if(!name || !shown.length){ showToast("Type a name and make sure the table has plays"); return; } (m.cutups = m.cutups || {})[name] = [...shown]; saveState(); renderTable(); openLists(); }
+    else if(row && t.closest("[data-play]")){ const ids = m.cutups[row.dataset.list].filter(id=>have.has(id)); if(ids.length) play(ids); }
+    else if(row && t.closest("[data-del]")){ delete m.cutups[row.dataset.list]; saveState(); renderTable(); openLists(); }
+    else if(t.closest("[data-all]")){ const ids = JSON.parse(panel.dataset.ids); if(ids.length) play(ids); }
+    else if(one) play([one.dataset.id]);
+  });
+  function syncMore(){ more.querySelector('[data-x="loop"]').classList.toggle("on", loopOn); more.querySelector('[data-x="slow"]').classList.toggle("on", slowOn); }
+  more.addEventListener("click", e=>{
+    const b = e.target.closest("button"); if(!b) return; e.stopPropagation(); b.blur(); const k = b.dataset.x, v = videoBox.querySelector("video");
+    if(k === "snap") goSnap(false); else if(k === "pre") goSnap(true); else if(k === "set") setPoint("snap","Snap"); else if(k === "whistle") setPoint("whistle","Whistle");
+    else if(k === "loop"){ loopOn = !loopOn; queue = []; if(loopOn && v){ v.currentTime = preSnap(); v.play().catch(()=>{}); } }
+    else if(k === "slow"){ slowOn = !slowOn; if(slowOn && snapOf() === undefined) showToast("Mark the snap on a play for slow motion to start there"); }
+    else if(k === "lists") openLists(); else openReel();
+    syncMore();
+  });
+  // checked every frame so the loop and slow motion start on time
+  let moving = false;
+  (function tick(){
+    const v = videoBox.querySelector("video"), g = v && segment();
+    if(g){
+      const s = snapOf(), slow = slowOn && s !== undefined && v.currentTime >= s && v.currentTime < s + 3;
+      if(slow){ v.playbackRate = .5; slowed = true; } else if(slowed){ v.playbackRate = rate; slowed = false; }
+      if(!v.paused) moving = true;
+      if(loopOn && moving && v.currentTime >= whistleOf() - .12){ v.currentTime = preSnap(); v.play().catch(()=>{}); }
+      else if(queue.length && moving && v.currentTime >= g.end - .12){ moving = false; watch(queue.shift()); setTimeout(startClip, 120); }
+    }
+    requestAnimationFrame(tick);
+  })();
 
   function currentTime(){ const v = videoBox.querySelector("video"); return v ? v.currentTime : 0; }
   function renderNotes(){
@@ -5252,6 +5429,7 @@ loadPackagedSharedFilmManifest();
     if(t.id === "o7-f-down"){ ui.down = t.value; again(); return; }
     if(t.id === "o7-f-dist"){ ui.dist = t.value; again(); return; }
     if(!m) return;
+    if(t.hasAttribute("data-rf")){ routeCond(t.value); return; }
     if(t.dataset.col){ colFilter[t.dataset.col] = t.value ? { v:t.value, exact:t.tagName === "SELECT" } : null; renderTable(); return; }
     if(t.id === "o7-cut"){ cutName = t.value; ui.cat = "All Plays"; colFilter = {}; renderTable(); if(shown.length) watch(shown[0]); return; }
     if(t.id === "o7-mine"){ onlyMine = t.checked; renderTable(); return; }
