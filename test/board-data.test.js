@@ -58,13 +58,13 @@ globalThis.testHelpers = {
   return { ...context.testHelpers, context };
 }
 
-test("workbook data contains exactly 168 ranked players and preserves source stat values", () => {
+test("workbook data contains exactly 175 ranked players and preserves source stat values", () => {
   const context = { window: {} };
   vm.runInNewContext(fs.readFileSync(path.join(root, "data", "official7-board-2027.js"), "utf8"), context);
   const { players, legacyPlayers } = context.window.OFFICIAL7_BOARD_DATA;
-  assert.equal(players.length, 168);
-  assert.deepEqual(Array.from(players, (player) => player.consensusRank), Array.from({ length: 168 }, (_, index) => index + 1));
-  assert.equal(new Set(players.map((player) => player.id)).size, 168);
+  assert.equal(players.length, 175);
+  assert.deepEqual(Array.from(players, (player) => player.consensusRank), Array.from({ length: 175 }, (_, index) => index + 1));
+  assert.equal(new Set(players.map((player) => player.id)).size, 175);
   assert.ok(players.every((player) => player.name && player.school && player.pos && Number.isSafeInteger(player.positionRank)));
   assert.deepEqual(JSON.parse(JSON.stringify(players[0].stats)), {
     Games: 10,

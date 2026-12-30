@@ -1,5 +1,8 @@
 // Newest first. Add an entry for every new version: test/changelog.test.js fails without one.
 window.O7_CHANGELOG = [
+  ["2.9.0", "2026-12-30", ["Guide and shortcuts", "Player-only tracker", "Focus window", "Filter builder", "Draw tab, 3D rings and 360 spin", "Snap for the clip on screen", "SB view is All-22"]],
+  ["2.8.0", "2026-12-30", ["Snap finder", "Better route tracker and tracked routes on diagrams", "Update notification", "Table shows only the player’s plays", "Meeting mode, matchup history and tendencies"]],
+  ["2.7.0", "2026-12-30", ["Big board updated to the Tankathon 2027 ranking", "Box light, beam, brackets, ground ring and name tag", "Matchup focus window", "Pocket play list", "Yardage filter", "MP4 export"]],
   ["2.6.0", "2026-12-29", ["Click-along player tracking", "Marked field diagrams set from down, distance and ball spot", "Quick routes and 11 v 11 line up", "Spotlights no longer darken the video twice"]],
   ["2.5.0", "2026-12-29", ["Updates tab showing what changed in each version"]],
   ["2.4.0", "2026-12-29", ["Circle or spotlight follows a player", "Diagrams can use a video frame and tracked routes", "Personnel tag"]],
@@ -32,4 +35,55 @@ window.O7_CHANGELOG = [
   document.body.appendChild(dialog);
   button.addEventListener("click", () => dialog.showModal());
   action.before(button);
+  // how to use each feature, plus keyboard shortcuts
+  const help = document.createElement("dialog");
+  help.style.cssText = dialog.style.cssText;
+  const row = ([name, text]) => `<p><b>${name}</b><br>${text}</p>`;
+  help.innerHTML = '<form method="dialog" style="float:right"><button class="btn">Close</button></form><h2>Guide</h2>' + [
+    ["Add film", "Use + Add film. For a full game choose the Drive video, XChange file and CSV."],
+    ["Table and Filter", "Press a row to watch. Pick a column, =, above or below, and a value, then Add filter."],
+    ["Plays pocket", "The button at the bottom right. Same columns and filters as the table."],
+    ["Angles", "All-22, Sideline and End Zone jump within the play."],
+    ["Find snap", "Under the video. Checks only the clip on screen."],
+    ["Focus", "Under the video. Drag a box on the left to enlarge it on the right."],
+    ["Draw", "Open the Draw tab, pick a tool and colour, drag on the video. 360 spin turns the rings."],
+    ["Track route", "Draw a tight circle on one player, then Track route."],
+    ["Compare", "Under the video. Set the snap on each side, then play together."],
+    ["Diagram", "Field set from down and distance. Add players, routes or tracked routes."],
+    ["Study", "Meeting notes, matchup history and tendencies."],
+    ["Updates", "A notice appears when a new release is published."]
+  ].map(row).join("") + "<h3>Shortcuts</h3><p>Space play or pause<br>← → previous or next play<br>, . one frame<br>S slow motion<br>D Draw tab<br>F Focus<br>G find snap<br>T track route<br>U undo drawing<br>H this guide</p>";
+  document.body.appendChild(help);
+  const guideButton = document.createElement("button");
+  guideButton.className = "btn";
+  guideButton.textContent = "Guide";
+  guideButton.addEventListener("click", () => help.showModal());
+  action.before(guideButton);
+  const keys = { d: ".o7-tab", f: ".o7-seek [data-focus]", g: ".o7-seek [data-snap]", t: '[data-tool="track"]', u: '[data-tool="undo"]' };
+  document.addEventListener("keydown", (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey || event.target.closest("input,textarea,select") || document.querySelector("dialog[open]")) return;
+    const key = event.key.toLowerCase();
+    if (key === "h") help.showModal();
+    else if (keys[key]) { const target = document.querySelector(keys[key]); if (target && target.closest("#o7-video-slot")?.offsetParent) target.click(); }
+  });
+  // tell the person when a new release is out, without them having to look
+  const app = window.official7;
+  if (!app?.onAppUpdateStatus) return;
+  let told = false;
+  const banner = document.createElement("button");
+  banner.className = "btn primary";
+  banner.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:60";
+  banner.hidden = true;
+  banner.textContent = "New update out now. Click to update";
+  banner.addEventListener("click", () => action.click());
+  document.body.appendChild(banner);
+  app.onAppUpdateStatus((state) => {
+    if (!["available", "downloading", "downloaded"].includes(state.status)) return;
+    banner.hidden = false;
+    if (!told) new Notification("Official 7", { body: "A new update is out now" });
+    told = true;
+  });
+  const check = () => app.checkForAppUpdates().catch(() => {});
+  setTimeout(check, 5000);
+  setInterval(check, 30 * 60 * 1000);
 })();
