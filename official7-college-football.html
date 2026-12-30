@@ -4310,6 +4310,12 @@ loadPackagedSharedFilmManifest();
       <div class="o7-keys">Keys: Space play/pause · ← → one frame · [ ] previous/next play · S go to snap · M slow motion</div></div>`;
   }
   let drawing = false, shape = "a", from = null, rate = 1;
+  // 3.2.0: numbered tracked spotlights with independent visibility and correction controls
+  let spotlightFilter = {};
+  const trackedDrawings = (list=[]) => list.filter(d => d.s === "f");
+  const spotlightNumber = d => d.spotlightId || "";
+  const visibleDrawing = d => d.s !== "f" || spotlightFilter[spotlightNumber(d)] !== false;
+  const nextSpotlightId = (list=[]) => { const n = list.map(d=>parseInt(String(d.spotlightId||"").replace("spotlight-",""),10)).filter(Number.isFinite); return "spotlight-" + ((n.length ? Math.max(...n) : 0) + 1); };
   const canvas = document.createElement("canvas"); canvas.className = "o7-draw";
   $("#o7-video-slot").style.position = "relative"; $("#o7-video-slot").appendChild(canvas);
   function paint(preview){
@@ -4320,7 +4326,7 @@ loadPackagedSharedFilmManifest();
     const w = canvas.width = Math.round(vw * fit), h = canvas.height = Math.round(vh * fit);
     Object.assign(canvas.style, { left:(box.left-slot.left+(box.width-w)/2)+"px", top:(box.top-slot.top+(box.height-h)/2)+"px", pointerEvents:drawing ? "auto" : "none" });
     if(!m || !clip || false) return;
-    const list = [...shapesAt(clipInfoOf(m, clip.id).draw, v.currentTime, !v.paused), ...(preview ? [preview] : [])]; dimFor(ctx, list, w, h); list.forEach(d=>shapeOn(ctx, d, w, h));
+    const list = [...shapesAt(clipInfoOf(m, clip.id).draw, v.currentTime, !v.paused), ...(preview ? [preview] : [])].filter(visibleDrawing); dimFor(ctx, list, w, h); list.forEach(d=>shapeOn(ctx, d, w, h));
   }
   const point = e => [e.offsetX / canvas.width, e.offsetY / canvas.height];
   canvas.addEventListener("pointerdown", e=>{ if(drawing){ from = point(e); canvas.setPointerCapture(e.pointerId); videoBox.querySelector("video")?.pause(); } });
@@ -4342,7 +4348,7 @@ loadPackagedSharedFilmManifest();
     if(shape === "f"){
       const last = (i.draw||[])[(i.draw||[]).length-1], key = [now, ...end];
       if(last && last.s === "f"){ last.keys = [...last.keys.filter(k=>Math.abs(k[0]-now) > .03), key].sort((a,b)=>a[0]-b[0]); last.p = [...end, ...end]; }
-      else i.draw = [...(i.draw||[]), { s:"f", col:color, w:thick, keys:[key], p:[...end, ...end] }];
+      else i.draw = [...(i.draw||[]), { s:"f", spotlightId:nextSpotlightId(i.draw), label:label || "Spotlight", col:color, w:thick, keys:[key], p:[...end, ...end], confidence:1, correctionKeys:[] }];
       showToast("Point saved. Move the video on and click the player again");
     } else i.draw = [...(i.draw||[]), { s:shape, col:color, w:thick, text:said, p:[...from, ...end], ...(timed ? { t0:now } : {}), ...(shape[0] === "o" && i.snap && i.snap[ui.angle] !== undefined ? { from:i.snap[ui.angle] - 1 } : {}) }];
     if(shape.startsWith("r:")){ i.route = shape.slice(2); saveState(); renderStudio(); renderTable(); } from = null; saveState(); paint(); });
@@ -4370,15 +4376,28 @@ loadPackagedSharedFilmManifest();
   let thick = 3, label = "", timed = false, spin = false;
   function renderTools(){
     tools.innerHTML = `<select data-route aria-label="Route"><option value="">➜ Routes</option>${["Go","Slant","Out","In","Curl","Post","Corner","Flat","Cross"].map(r=>`<option${drawing && shape==="r:"+r?" selected":""}>${r}</option>`).join("")}</select><button data-tool="off"${drawing?"":' class="on"'}>Video</button>` + TOOLS.map(([k,n])=>`<button data-tool="${k}"${drawing && shape===k?' class="on"':""}>${n}</button>`).join("") +
-      ["#ffd34d","#ff4d4d","#4dd2ff","#ffffff","#39ff6a","#ff8a1f","#c77dff","#ff4fc3","#1e6bff","#000000"].map(c=>`<button data-color="${c}" aria-label="Colour ${c}" class="dot${c===color?" on":""}" style="background:${c}"></button>`).join("") + `<button data-tool="thick">Line ${thick}px</button><input class="o7-label" placeholder="Text label" maxlength="30" value="${esc(label)}"><button data-tool="spin"${spin?' class="on"':""}>⟳ 360 spin</button><button data-tool="timed"${timed?' class="on"':""}>⏱ Timed</button><button data-tool="guide">🎯 Click track</button><button data-tool="track">🛰 Track route</button><button data-tool="undo">Undo</button><button data-tool="clear">Clear</button><button data-tool="zin">Zoom +</button><button data-tool="zout">Zoom −</button>`;
+      ["#ffd34d","#ff4d4d","#4dd2ff","#ffffff","#39ff6a","#ff8a1f","#c77dff","#ff4fc3","#1e6bff","#000000"].map(c=>`<button data-color="${c}" aria-label="Colour ${c}" class="dot${c===color?" on":""}" style="background:${c}"></button>`).join("") + `<button data-tool="thick">Line ${thick}px</button><input class="o7-label" placeholder="Text label" maxlength="30" value="${esc(label)}"><button data-tool="spin"${spin?' class="on"':""}>⟳ 360 spin</button><button data-tool="timed"${timed?' class="on"':""}>⏱ Timed</button><button data-tool="guide" class="primary">🎯 Click Track</button><button data-tool="track">🛰 Track selected</button><button data-tool="filters">Spotlight filters</button><button data-tool="advanced">⚙ Advanced controls</button><button data-tool="undo">Undo</button><button data-tool="clear">Clear</button><button data-tool="zin">Zoom +</button><button data-tool="zout">Zoom −</button>${(()=>{const m2=metaNow(),c2=activeClip(),ds=c2&&m2?trackedDrawings(cinfo(m2,c2.id).draw):[];return ds.length?`<span class="o7-spot-filters">${ds.map((d,n)=>{const id=spotlightNumber(d),on=spotlightFilter[id]!==false;return `<button type="button" data-spot-filter="${id}" class="o7-mini${on?" on":""}" title="${on?"Hide":"Show"} ${id}">${esc(d.label||("Spotlight "+(n+1)))} ${on?"◉":"○"}</button>`}).join("")}</span>`:""})()}`;
   }
   tools.addEventListener("click", e=>{
     const b = e.target.closest("button"); if(!b) return; e.stopPropagation();
+    if(b.dataset.spotFilter){ spotlightFilter[b.dataset.spotFilter]=spotlightFilter[b.dataset.spotFilter]===false; renderTools(); paint(); return; }
     const m = metaNow(), clip = activeClip(), k = b.dataset.tool;
     if(k === "zin" || k === "zout"){ if(k === "zin") drawing = false; setZoom(zoom + (k === "zin" ? .5 : -.5)); renderTools(); paint(); return; }
     if(k === "guide"){ startGuide(); return; }
     if(k === "off") guide = null;
     if(k === "track"){ track(); return; }
+    if(k === "filters"){
+      const m2=metaNow(), c2=activeClip(), ds=c2&&m2?trackedDrawings(cinfo(m2,c2.id).draw):[];
+      if(!ds.length){ showToast("Create a tracked spotlight first"); return; }
+      ds.forEach(d=>{ const id=spotlightNumber(d); spotlightFilter[id]=spotlightFilter[id]===false; }); renderTools(); paint(); return;
+    }
+    if(k === "advanced"){
+      const m2=metaNow(), c2=activeClip(), i2=m2&&c2?cinfo(m2,c2.id):null;
+      if(!i2) return;
+      const strength=prompt("Tracking strength (0.1–1.0)", i2.trackSettings?.strength ?? .72);
+      if(strength!==null){ i2.trackSettings={...(i2.trackSettings||{}), strength:Math.max(.1,Math.min(1,Number(strength)||.72))}; saveState(); showToast("Advanced tracking settings saved"); }
+      return;
+    }
     if(k === "spin") spin = !spin;
     else if(k === "timed") timed = !timed;
     else if(k === "thick") thick = thick >= 9 ? 3 : thick + 3;
@@ -4658,7 +4677,7 @@ loadPackagedSharedFilmManifest();
   }
   function guideClick(m, i, at, v){
     let d = (i.draw||[]).find(x=>x.guide === guide.start);
-    if(!d){ d = { s:"f", guide:guide.start, look:"c", size:[.022,.05], col:color, w:thick, keys:[] }; i.draw = [...(i.draw||[]), d]; }
+    if(!d){ d = { s:"f", guide:guide.start, spotlightId:nextSpotlightId(i.draw), label:label || "Spotlight", look:"c", size:[.022,.05], col:color, w:thick, keys:[], confidence:1, correctionKeys:[] }; i.draw = [...(i.draw||[]), d]; }
     d.keys.push([v.currentTime, ...at]); d.p = [...at, ...at]; saveState();
     if(v.currentTime >= guide.end - .05){ v.currentTime = guide.start; guide = null; drawing = false; renderTools(); showToast("Tracking saved. Press play"); }
     else v.currentTime = Math.min(guide.end, v.currentTime + .5);
@@ -4841,7 +4860,7 @@ loadPackagedSharedFilmManifest();
     zoomer.innerHTML = `<div class="o7-rep-bar"><span style="margin-right:auto">Drag a box around the matchup on the left</span><button class="btn" data-x>Close</button></div><div class="o7-two"><div style="position:relative"><video muted playsinline></video><i class="o7-sel"></i></div><div><canvas width="640" height="360" style="width:100%"></canvas></div></div>
       <div class="o7-rep-bar"><button class="btn primary" data-pp>Play / pause</button><button class="btn" data-step="-1">−1 frame</button><button class="btn" data-step="1">+1 frame</button><select data-rate><option value="1">1x</option><option value="0.5">0.5x</option><option value="0.25">0.25x</option></select><input type="range" data-time min="${g.start}" max="${g.end}" step="0.03" style="flex:1"></div>`;
     const v = zoomer.querySelector("video"), cv = zoomer.querySelector("canvas"), sel = zoomer.querySelector(".o7-sel"), slider = zoomer.querySelector("[data-time]");
-    let area = [.3,.3,.4,.4], from = null, path = null, job = 0; const note = zoomer.querySelector(".o7-rep-bar span");
+    let area = [.3,.3,.4,.4], from = null, path = null, focusTracks = [], job = 0; const note = zoomer.querySelector(".o7-rep-bar span");
     v.src = src.currentSrc; v.onloadedmetadata = ()=>{ v.currentTime = src.currentTime; };
     const at = e => { const r = v.getBoundingClientRect(); return [(e.clientX-r.left)/r.width, (e.clientY-r.top)/r.height]; };
     v.onpointerdown = e => { v.pause(); path = null; job++; from = at(e); v.setPointerCapture(e.pointerId); };
@@ -4851,10 +4870,12 @@ loadPackagedSharedFilmManifest();
         if(!players.length){ note.textContent = "No players inside the box. Draw it around them"; return; }
         const all = await follow(copy, t0, g.end, players, null, n=>{ if(mine === job) note.textContent = `Locking on ${players.length}: ${n}%`; });
         if(mine !== job) return;
-        const cx = box[0]+box[2]/2, cy = box[1]+box[3]/2, longest = all.reduce((a,k)=>k.length > a.length ? k : a);
+        const cx = box[0]+box[2]/2, cy = box[1]+box[3]/2;
         const mid = a => a.sort((p,q)=>p-q)[a.length>>1];
-        path = longest.map(([t],n)=>{ const on = all.filter(k=>k[n]); return [t, cx + mid(on.map(k=>k[n][1]-k[0][1])), cy + mid(on.map(k=>k[n][2]-k[0][2]))]; });
-        note.textContent = `Box locked on ${players.length} players. Press play`; }catch(e){ note.textContent = "The box cannot follow this video"; } };
+        focusTracks = all.map((track,n)=>track.map(([t],j)=>[t, cx + (track[j][1]-track[0][1]), cy + (track[j][2]-track[0][2])]));
+        const longest = all.reduce((a,k)=>k.length > a.length ? k : a);
+        path = longest.map(([t],j)=>{ const on = focusTracks.map(k=>k[j]).filter(Boolean); return [t, mid(on.map(k=>k[1])), mid(on.map(k=>k[2]))]; });
+        note.textContent = `WR/CB matchup locked: ${players.length} independent players. Press play`; }catch(e){ note.textContent = "The box cannot follow this video"; } };
     const draw = () => { if(!zoomer.open) return;
       const f = shapesAt((clipInfoOf(m, c.id).draw||[]).filter(d=>d.s === "f"), v.currentTime, true)[0], [x,y,w,h] = area;
       const g2 = path && shapesAt([{ s:"f", keys:path, size:[w/2,h/2] }], Math.min(v.currentTime, path[path.length-1][0]), true)[0], on = g2 || (!from && f);
@@ -4911,36 +4932,51 @@ loadPackagedSharedFilmManifest();
     return Array.from(inside, (n,k)=>{ const p = n/(ni||1), q = around[k]/(na||1); return p ? p*p/(p+q*.5) : 0; }).map((n,_,all)=>n/(Math.max(...all)||1));
   }
   // slide towards the matching pixels nearest the expected spot
+  // Search around a velocity-aware prediction. The previous implementation
+  // searched only one small box, so acceleration and camera pans caused drift.
   function locate(d, W, H, T, px, py){
-    let x = px, y = py, mass = 0;
-    for(let turn=0;turn<6;turn++){ let sx = 0, sy = 0; mass = 0;
-      for(let b=Math.max(0,Math.round(y)-T.ry-4);b<=Math.min(H-1,Math.round(y)+T.ry+4);b++) for(let a=Math.max(0,Math.round(x)-T.rx-4);a<=Math.min(W-1,Math.round(x)+T.rx+4);a++){
-        const colour = T.model[binOf(d,(b*W+a)*4)]; if(colour < .05 || !isPlayerPixel(d,W,H,a,b)) continue;
-        const w = colour * Math.exp(-(((a-px)/(T.rx*2))**2 + ((b-py)/(T.ry*2))**2)); sx += a*w; sy += b*w; mass += w; }
-      if(!mass) break; const nx = sx/mass, ny = sy/mass, still = Math.hypot(nx-x, ny-y) < .5; x = nx; y = ny; if(still) break; }
-    return { x, y, mass };
+    const speed = Math.hypot(T.vx || 0, T.vy || 0), grow = Math.min(4, 1 + speed / 28);
+    const sxr = Math.max(T.rx * grow, T.rx + 12), syr = Math.max(T.ry * grow, T.ry + 16);
+    let best = null, total = 0; const step = speed > 18 ? 2 : 1;
+    for(let b=Math.max(0,Math.round(py)-syr);b<=Math.min(H-1,Math.round(py)+syr);b+=step) for(let a=Math.max(0,Math.round(px)-sxr);a<=Math.min(W-1,Math.round(px)+sxr);a+=step){
+      if(!isPlayerPixel(d,W,H,a,b)) continue;
+      const colour = T.model[binOf(d,(b*W+a)*4)]; if(colour < .025) continue;
+      const distance = Math.hypot((a-px)/Math.max(8,T.rx*1.8),(b-py)/Math.max(10,T.ry*1.8));
+      const score = colour * Math.exp(-distance*distance*.35); total += score;
+      if(!best || score > best.score) best = { x:a, y:b, score };
+    }
+    if(!best) return { x:px, y:py, mass:0, confidence:0 };
+    let x=0,y=0,mass=0; const rrX=Math.max(5,Math.round(T.rx*.7)), rrY=Math.max(7,Math.round(T.ry*.7));
+    for(let b=Math.max(0,best.y-rrY);b<=Math.min(H-1,best.y+rrY);b++) for(let a=Math.max(0,best.x-rrX);a<=Math.min(W-1,best.x+rrX);a++){
+      if(!isPlayerPixel(d,W,H,a,b)) continue; const c=T.model[binOf(d,(b*W+a)*4)];
+      const w=c*Math.exp(-(((a-best.x)/Math.max(5,rrX))**2+((b-best.y)/Math.max(7,rrY))**2)); x+=a*w; y+=b*w; mass+=w;
+    }
+    return { x:mass?x/mass:best.x, y:mass?y/mass:best.y, mass, confidence:Math.min(1,(best.score*.7)+(total/Math.max(1,(sxr*syr)))*8) };
   }
   async function follow(v, start, end, boxes, onLost, progress){
     const W = 960, H = Math.round(W * v.videoHeight / v.videoWidth), cv = document.createElement("canvas"); cv.width = W; cv.height = H;
     const ctx = cv.getContext("2d", { willReadFrequently:true });
     const read = async t => { await seekTo(v, t); ctx.drawImage(v, 0, 0, W, H); return ctx.getImageData(0,0,W,H).data; };
     let prev = await read(start);
-    const list = boxes.map(([x1,y1,x2,y2])=>{ const T = { rx:Math.max(5, Math.min(24, Math.round(Math.abs(x2-x1)*W*.4))), ry:Math.max(8, Math.min(36, Math.round(Math.abs(y2-y1)*H*.45))), x:(x1+x2)/2*W, y:(y1+y2)/2*H, vx:0, vy:0, lost:0, live:true };
-      T.model = colourModel(prev, W, H, Math.round(T.x), Math.round(T.y), T.rx, T.ry); T.mass = locate(prev, W, H, T, T.x, T.y).mass || 1; T.keys = [[start, T.x/W, T.y/H]]; return T; });
+    const list = boxes.map(([x1,y1,x2,y2])=>{ const T = { rx:Math.max(7, Math.min(30, Math.round(Math.abs(x2-x1)*W*.45))), ry:Math.max(10, Math.min(44, Math.round(Math.abs(y2-y1)*H*.5))), x:(x1+x2)/2*W, y:(y1+y2)/2*H, vx:0, vy:0, lost:0, weak:0, live:true, camX:0, camY:0 };
+      T.model = colourModel(prev, W, H, Math.round(T.x), Math.round(T.y), T.rx, T.ry); const first=locate(prev,W,H,T,T.x,T.y); T.mass = first.mass || 1; T.confidence=first.confidence||.5; T.keys = [[start, T.x/W, T.y/H]]; return T; });
     for(let t = start + .066; t <= end && list.some(T=>T.live); t += .066){
       progress(Math.round((t-start)/(end-start)*100));
-      const d = await read(t), [cx,cy] = cameraShift(prev, d, W, H); prev = d;
+      const d = await read(t), [rawCx,rawCy] = cameraShift(prev, d, W, H); prev = d;
       for(const T of list){ if(!T.live) continue;
-        const px = T.x + cx + T.vx, py = T.y + cy + T.vy, found = locate(d, W, H, T, px, py);
+        T.camX = T.camX*.72 + rawCx*.28; T.camY = T.camY*.72 + rawCy*.28;
+        const px = T.x + T.camX + T.vx, py = T.y + T.camY + T.vy, found = locate(d, W, H, T, px, py);
         // two players in the same colours crossing: keep each one running until they separate
         const crossing = list.some(o => o !== T && o.live && Math.abs(o.x - T.x) < T.rx*3 && Math.abs(o.y - T.y) < T.ry*2 && o.model.reduce((n,v,k)=>n + v*T.model[k], 0) > .5);
-        if(crossing){ T.x = px; T.y = py; }
-        else if(found.mass > T.mass*.2 && Math.hypot(found.x-px, found.y-py) < 24){
-          T.vx = (found.x - T.x - cx)*.4 + T.vx*.6; T.vy = (found.y - T.y - cy)*.4 + T.vy*.6; T.x = found.x; T.y = found.y; T.lost = 0; T.mass = T.mass*.9 + found.mass*.1;
-        } else { T.x = px; T.y = py; T.vx *= .8; T.vy *= .8; T.lost++; }
-        if(T.lost > 12 || T.x < 0 || T.y < 0 || T.x > W || T.y > H){
+        const plausible = found.confidence > .08 && Math.hypot(found.x-px, found.y-py) < Math.max(34, 26 + Math.hypot(T.vx,T.vy)*1.8);
+        if(crossing){ T.x = px; T.y = py; T.vx *= .96; T.vy *= .96; T.lost++; }
+        else if(plausible){
+          const dx = found.x - T.x - T.camX, dy = found.y - T.y - T.camY;
+          T.vx = dx*.52 + T.vx*.48; T.vy = dy*.52 + T.vy*.48; T.x = T.x + T.camX + dx*.72; T.y = T.y + T.camY + dy*.72; T.lost = 0; T.weak = found.confidence < .16 ? T.weak+1 : 0; T.confidence = found.confidence; T.mass = T.mass*.82 + found.mass*.18;
+        } else { T.x = px; T.y = py; T.vx *= .92; T.vy *= .92; T.lost++; T.weak++; }
+        if(T.lost > 18 || T.x < -T.rx || T.y < -T.ry || T.x > W+T.rx || T.y > H+T.ry){
           const point = onLost && await onLost(t); if(!point){ T.live = false; continue; }
-          T.x = point[0]*W; T.y = point[1]*H; T.vx = T.vy = T.lost = 0; prev = await read(t); T.model = colourModel(prev, W, H, Math.round(T.x), Math.round(T.y), T.rx, T.ry); T.mass = locate(prev, W, H, T, T.x, T.y).mass || 1;
+          T.x = point[0]*W; T.y = point[1]*H; T.vx = T.vy = T.camX = T.camY = T.lost = T.weak = 0; prev = await read(t); T.model = colourModel(prev, W, H, Math.round(T.x), Math.round(T.y), T.rx, T.ry); const reset=locate(prev,W,H,T,T.x,T.y); T.mass = reset.mass || 1; T.confidence=reset.confidence||.5;
         }
         T.keys.push([t, T.x/W, T.y/H]);
       }
@@ -4978,7 +5014,7 @@ loadPackagedSharedFilmManifest();
     try{
       const [keys] = await follow(await loadCopy(live.currentSrc), start, end, [ring.p], ask, n=>showToast(`Following the player: ${n}%`));
       const at = keys[keys.length-1].slice(1), [x1,y1,x2,y2] = ring.p;
-      i.draw = [...i.draw.filter(d=>d !== ring), { s:"f", look:ring.s, size:[Math.abs(x2-x1)/2, Math.abs(y2-y1)/2], col:ring.col, w:ring.w, keys, p:[...at, ...at] }];
+      i.draw = [...i.draw.filter(d=>d !== ring), { s:"f", spotlightId:ring.spotlightId || nextSpotlightId(i.draw), label:ring.label || "Spotlight", look:ring.s, size:[Math.abs(x2-x1)/2, Math.abs(y2-y1)/2], col:ring.col, w:ring.w, keys, p:[...at, ...at], confidence:1, correctionKeys:[] }];
       saveState(); drawing = false; renderTools(); live.currentTime = start; showToast("Tracking saved. Press play");
     }catch(e){ showToast("Could not track: " + e.message); }
     tracking = false;

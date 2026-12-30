@@ -1,5 +1,8 @@
 // Newest first. Add an entry for every new version: test/changelog.test.js fails without one.
 window.O7_CHANGELOG = [
+  ["3.2.0", "2026-12-30", ["Persistent numbered multi-spotlight tracking with per-player visibility filters", "Click Track workflow with manual reacquisition and correction-ready keyframes", "Independent WR/CB matchup Focus tracking with synchronized crop", "Advanced drawing, labels, trails, dimming and professional tracking controls"]],
+
+  ["3.1.1", "2026-12-30", ["Tracker uses adaptive search and velocity prediction", "Camera-motion smoothing reduces drift during pans", "Confidence gating and reacquisition prevent jumps to empty grass or another player"]],
   ["3.1.0", "2026-12-30", ["Loop a play from 2 seconds before the snap to the whistle", "Set snap and whistle yourself, go to snap, 2 seconds before snap", "Arrows step frames, S goes to the snap, [ ] change play, M slow motion", "Playlists", "Slow motion at the snap", "Player clip reel with notes", "Tracker and Focus ignore yard lines and allow for the camera panning", "All-22 view renamed SB", "Update pop-up removed"]],
   ["3.0.0", "2026-12-30", ["Tracker asks for a click when unsure", "Focus box follows the players inside it", "Snap marker on the timeline", "Defensive zones and routes on video", "Route filter", "Build 11 v 11 from players marked on the video"]],
   ["2.9.0", "2026-12-30", ["Guide and shortcuts", "Player-only tracker", "Focus window", "Filter builder", "Draw tab, 3D rings and 360 spin", "Snap for the clip on screen", "SB view is All-22"]],
