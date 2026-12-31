@@ -15,6 +15,8 @@ contextBridge.exposeInMainWorld("official7", {
   isGoogleDriveConnected: () => ipcRenderer.invoke("official7:drive-connected"),
   listDriveVideos: (search) => ipcRenderer.invoke("official7:drive-list", search),
   backupToDrive: (json) => ipcRenderer.invoke("official7:drive-backup", json),
+  cutout: (data) => ipcRenderer.invoke("official7:cutout", data),
+  detectPlayers: (frame) => ipcRenderer.invoke("official7:detect-players", frame),
   connectGoogleDrive: () => ipcRenderer.invoke("official7:drive-connect"),
   uploadToGoogleDrive: (file) => ipcRenderer.invoke("official7:drive-upload", webUtils.getPathForFile(file), file.name),
   savePdfReport: (html, name) => ipcRenderer.invoke("official7:save-pdf-report", html, name),

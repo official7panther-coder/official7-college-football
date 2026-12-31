@@ -1,5 +1,17 @@
 // Newest first. Add an entry for every new version: test/changelog.test.js fails without one.
 window.O7_CHANGELOG = [
+  ["3.8.0", "2026-12-31", ["Body scan draw tool", "Body outline now shows", "Ten animated spotlights", "Focus: spotlight, outline and smoother follow", "Focus export fix"]],
+  ["3.7.0", "2026-12-31", ["Body outline around tracked players", "Restyled inputs, pop-ups, cards and rankings"]],
+  ["3.6.0", "2026-12-30", ["Hold on a player to scan and track him", "Tracking progress bar in full screen", "Cut the end off a play", "Game selector in the film room", "Export Focus side by side", "New button style"]],
+  ["3.5.0", "2026-12-30", ["Z key: drag a box to zoom", "Position tabs in rankings", "Remove a play from a player", "Calmer focus camera", "Lighter video export"]],
+  ["3.4.0", "2026-12-30", ["Body scanner: player detector drives Focus and spotlights", "Spotlights track as soon as you draw them", "Spotlight processor replaces Click Track"]],
+  ["3.3.0", "2026-12-30", ["Focus: mark, follow and fix each player", "Close-up widens so players stay in view", "Name, hide and delete tracked players", "Advanced tracker settings now open and work"]],
+  ["3.2.3", "2026-12-30", ["Fixed Google Drive video loading through the Electron o7drive protocol", "Added robust Drive ID parsing and packaged-Electron stream compatibility"]],
+
+  ["3.2.2", "2026-12-30", ["Spotlight tracking now applies to every player highlight and drawing shape", "Added Halo, Pulse, Spotlight Box and Spotlight Trail styles", "Click Track follows the selected drawing instead of only circles"]],
+
+  ["3.2.1", "2026-12-30", ["Drive video playback downloads each file once into a local cache", "Seeking and repeated playback use local byte ranges instead of repeated Drive requests", "Incomplete cache files are isolated and concurrent downloads are coalesced"]],
+
   ["3.2.0", "2026-12-30", ["Persistent numbered multi-spotlight tracking with per-player visibility filters", "Click Track workflow with manual reacquisition and correction-ready keyframes", "Independent WR/CB matchup Focus tracking with synchronized crop", "Advanced drawing, labels, trails, dimming and professional tracking controls"]],
 
   ["3.1.1", "2026-12-30", ["Tracker uses adaptive search and velocity prediction", "Camera-motion smoothing reduces drift during pans", "Confidence gating and reacquisition prevent jumps to empty grass or another player"]],

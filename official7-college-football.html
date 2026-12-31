@@ -1129,6 +1129,23 @@ input:focus,select:focus,textarea:focus{ outline:none; border-color:var(--chrome
 #app-update-status,#app-update-progress{display:none!important}
 .o7-seek{flex-wrap:wrap}.o7-track{flex:1 1 260px}.o7-more{display:flex;flex-wrap:wrap;gap:6px;width:100%}.o7-more button.on{background:#1d4a9e;border-color:#7fc4ff}
 .o7-list{width:min(620px,92vw);max-height:80vh;background:#0a1530;color:#e8f0ff;border:1px solid #2b6fd6;border-radius:14px;padding:16px}.o7-list .o7-rep-bar{margin-bottom:8px}.o7-reelrow{padding:8px;border-bottom:1px solid #1c3561;cursor:pointer}.o7-reelrow small{display:block;opacity:.75;margin-top:3px}
+.o7-panel{background:#111f47;border:1px solid #5a6dff66;border-radius:12px;padding:10px;margin:6px 0;font-size:12px}.o7-panel[hidden]{display:none}.o7-panel div{display:flex;gap:6px;align-items:center;margin-top:6px}.o7-panel label{display:flex;gap:8px;margin-top:8px}.o7-panel i{width:12px;height:12px;border-radius:50%}
+.o7-dots{position:absolute;inset:0;pointer-events:none}.o7-dots b{position:absolute;width:20px;height:20px;margin:-10px;border:2px solid #ffd34d;border-radius:50%;color:#fff;text-align:center;font-size:11px;line-height:16px;text-shadow:0 0 3px #000}
+.btn,.o7-mini,.o7-tabbtn,.chip{border-radius:10px!important;transition:transform .12s,box-shadow .12s,filter .12s;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 2px 6px rgba(0,0,0,.25)}
+.btn:hover,.o7-mini:hover,.o7-tabbtn:hover,.chip:hover{transform:translateY(-1px);filter:brightness(1.12);box-shadow:0 6px 16px rgba(47,123,255,.35)}
+.btn:active,.o7-mini:active{transform:translateY(1px)}
+.o7-games{margin-bottom:8px;max-width:100%}
+.o7-meter{position:absolute;left:12px;right:12px;bottom:12px;height:22px;background:#000a;border-radius:11px;overflow:hidden;z-index:75;color:#fff;font:600 12px/22px Arial;text-align:center}.o7-meter i{position:absolute;inset:0 auto 0 0;background:#2f7bff}.o7-meter b{position:relative}.o7-meter[hidden]{display:none}
+.o7-ring{position:absolute;width:56px;height:56px;margin:-28px;border-radius:50%;animation:o7fill .9s linear forwards;-webkit-mask:radial-gradient(circle,transparent 20px,#000 21px);pointer-events:none}.o7-ring[hidden]{display:none}
+@property --o7a{syntax:"<angle>";inherits:false;initial-value:0deg}@keyframes o7fill{from{--o7a:0deg;background:conic-gradient(#ffd23f var(--o7a),#fff4 0)}to{--o7a:360deg;background:conic-gradient(#ffd23f var(--o7a),#fff4 0)}}
+#o7-video-slot{position:relative}
+input,select,textarea{border-radius:10px!important;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(47,123,255,.35);outline:none}
+dialog{border-radius:18px!important;box-shadow:0 24px 70px rgba(0,0,0,.55)}dialog::backdrop{background:rgba(3,8,20,.7);backdrop-filter:blur(5px)}
+.pos-group,#o7-card,#o7-notes,#o7-tags{border-radius:16px!important;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+.pos-rank-row{border-radius:10px;transition:background .15s,transform .15s}.pos-rank-row:hover{background:rgba(47,123,255,.14);transform:translateX(3px)}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:rgba(120,150,200,.45);border-radius:8px}
+.o7-dots b{width:44px!important;height:44px!important;margin:-22px!important;border-radius:50%!important;border:3px solid #ffd23f!important;background:radial-gradient(circle,transparent 45%,rgba(255,210,63,.35))!important;box-shadow:0 0 14px #ffd23f!important;font-size:11px}
 </style>
 </head>
 <body>
@@ -2556,7 +2573,9 @@ function renderPositionRanks(){
     byPos[p.pos].push(p);
   });
   const positions = Object.keys(byPos).sort();
-  wrap.innerHTML = positions.map(pos=>{
+  const tabs = ['QB','RB','WR','TE','OT','IOL','DL','EDGE','LB','CB','S'], picked = window.o7pos;
+  const tabBar = `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">${tabs.map(t=>`<button class="btn${picked===t?' primary':''}" data-postab="${t}" style="min-width:70px">${t}</button>`).join('')}</div>`;
+  wrap.innerHTML = tabBar + (positions.filter(p=>!picked || p===picked).map(pos=>{
     const list = byPos[pos].slice().sort((a,b)=>{
       const aHasImportedRank = Number.isSafeInteger(a.positionRank);
       const bHasImportedRank = Number.isSafeInteger(b.positionRank);
@@ -2581,7 +2600,8 @@ function renderPositionRanks(){
         </div>
       `).join("")}
     </div>`;
-  }).join("");
+  }).join("") || '<p>No players at this position.</p>');
+  wrap.querySelectorAll('[data-postab]').forEach(b=>b.onclick=()=>{ window.o7pos = window.o7pos===b.dataset.postab ? null : b.dataset.postab; renderPositionRanks(); });
   wrap.querySelectorAll('[data-posrow]').forEach(el=>{
     el.addEventListener('click', ()=> openModal(el.dataset.posrow, 'overview'));
   });
@@ -3046,7 +3066,8 @@ function getAllClips(playerId, meta){
   const local = meta.videoClips || [];
   const shared = getSharedFilmClips(playerId);
   const ids = new Set(local.map(clip=>clip.id));
-  return local.concat(shared.filter(clip=>!ids.has(clip.id)));
+  const hidden = new Set(meta.hiddenClips || []);
+  return local.concat(shared.filter(clip=>!ids.has(clip.id))).filter(clip=>!hidden.has(clip.id));
 }
 
 /* ---------- VIDEO — multi-clip support ---------- */
@@ -4080,7 +4101,9 @@ loadPackagedSharedFilmManifest();
   /* ---------- context helpers ---------- */
   const player = () => currentFilmPlayerId ? PLAYER_MAP[currentFilmPlayerId] : null;
   const metaNow = () => currentFilmPlayerId ? getMeta(currentFilmPlayerId) : null;
-  const clipsAll = () => { const m = metaNow(); return m ? getAllClips(currentFilmPlayerId, m) : []; };
+  const gameOf = c => c.gameLabel || c.gameKey || "Other clips";
+  const clipsEvery = () => { const m = metaNow(); return m ? getAllClips(currentFilmPlayerId, m) : []; };
+  const clipsAll = () => { const all = clipsEvery(), mine = all.filter(c=>gameOf(c) === window.o7game); return mine.length ? mine : all; };
   const activeClip = () => clipsAll().find(c=>c.id===activeClipId) || null;
   function gameLabelOf(clip, meta){
     if(!clip || !clip.gameKey) return "";
@@ -4327,6 +4350,7 @@ loadPackagedSharedFilmManifest();
     Object.assign(canvas.style, { left:(box.left-slot.left+(box.width-w)/2)+"px", top:(box.top-slot.top+(box.height-h)/2)+"px", pointerEvents:drawing ? "auto" : "none" });
     if(!m || !clip || false) return;
     const list = [...shapesAt(clipInfoOf(m, clip.id).draw, v.currentTime, !v.paused), ...(preview ? [preview] : [])].filter(visibleDrawing); dimFor(ctx, list, w, h); list.forEach(d=>shapeOn(ctx, d, w, h));
+    list.filter(d=>d.named && d.label).forEach(d=>{ ctx.font = "bold 13px Arial"; ctx.textAlign = "center"; ctx.lineWidth = 3; ctx.strokeStyle = "#000"; ctx.fillStyle = d.col || "#ffd34d"; const x = (d.p[0]+d.p[2])/2*w, y = Math.min(d.p[1],d.p[3])*h - 6; ctx.strokeText(d.label, x, y); ctx.fillText(d.label, x, y); });
   }
   const point = e => [e.offsetX / canvas.width, e.offsetY / canvas.height];
   canvas.addEventListener("pointerdown", e=>{ if(drawing){ from = point(e); canvas.setPointerCapture(e.pointerId); videoBox.querySelector("video")?.pause(); } });
@@ -4351,6 +4375,7 @@ loadPackagedSharedFilmManifest();
       else i.draw = [...(i.draw||[]), { s:"f", spotlightId:nextSpotlightId(i.draw), label:label || "Spotlight", col:color, w:thick, keys:[key], p:[...end, ...end], confidence:1, correctionKeys:[] }];
       showToast("Point saved. Move the video on and click the player again");
     } else i.draw = [...(i.draw||[]), { s:shape, col:color, w:thick, text:said, p:[...from, ...end], ...(timed ? { t0:now } : {}), ...(shape[0] === "o" && i.snap && i.snap[ui.angle] !== undefined ? { from:i.snap[ui.angle] - 1 } : {}) }];
+    if(autoScan && /^(c|s|b|v|e|h\d?)$/.test(shape)){ saveState(); paint(); setTimeout(async ()=>{ await track(); renderPanel(); }, 0); return; }
     if(shape.startsWith("r:")){ i.route = shape.slice(2); saveState(); renderStudio(); renderTable(); } from = null; saveState(); paint(); });
   ["pause","play","loadedmetadata","seeked"].forEach(n=>videoBox.addEventListener(n, ()=>paint(), true));
   videoBox.addEventListener("loadedmetadata", e=>{ e.target.playbackRate = rate; }, true);
@@ -4372,11 +4397,11 @@ loadPackagedSharedFilmManifest();
   /* ---------- drawing menu (inside the video, so it stays in full screen) ---------- */
   let color = "#ffd34d";
   const tools = document.createElement("div"); tools.className = "o7-tools";
-  const TOOLS = [["p","✏ Pen"],["a","➚ Arrow"],["l","／ Line"],["c","◯ Circle"],["m","▼ Locator"],["s","◉ Spotlight"],["d","⇢ Dashed"],["u","↷ Curve"],["z","▭ Zone"],["t","T Text"],["n","① Number"],["k","📏 Set yards"],["y","↔ Distance"],["f","◎ Follow"],["b","◼ Box light"],["e","🔦 Beam"],["v","⌜⌟ Brackets"],["h","⊚ Ground ring"],["q","🏷 Name tag"],["h2","◔ Arc ring"],["h3","⌖ Target"],["h4","⬡ Hex"],["h5","★ Star"],["h6","➤ Arrow ring"],["h7","◎ Ripple"],["o1","🔵 Deep zone"],["o2","🟢 Flat zone"],["o3","🟡 Hook zone"],["o4","🟠 Curl zone"],["o5","🔴 Man"]];
-  let thick = 3, label = "", timed = false, spin = false;
+  const TOOLS = [["p","✏ Pen"],["a","➚ Arrow"],["l","／ Line"],["c","◯ Circle"],["m","▼ Locator"],["s","◉ Spotlight"],["sp1","◎ Halo spotlight"],["sp2","◉ Pulse spotlight"],["sp3","▣ Spotlight box"],["sp4","➤ Spotlight trail"],["d","⇢ Dashed"],["u","↷ Curve"],["z","▭ Zone"],["t","T Text"],["n","① Number"],["k","📏 Set yards"],["y","↔ Distance"],["body","🧍 Body scan"],["x0","📡 Radar"],["x1","💥 Shockwave"],["x2","🪐 Orbit"],["x3","⏫ Lift rings"],["x4","🔆 Sky beam"],["x5","🔻 Bounce arrow"],["x6","🎯 Target lock"],["x7","🔥 Flame crown"],["x8","♻ Twin dash"],["x9","⬢ Hex pad"],["f","◎ Follow"],["b","◼ Box light"],["e","🔦 Beam"],["v","⌜⌟ Brackets"],["h","⊚ Ground ring"],["q","🏷 Name tag"],["h2","◔ Arc ring"],["h3","⌖ Target"],["h4","⬡ Hex"],["h5","★ Star"],["h6","➤ Arrow ring"],["h7","◎ Ripple"],["o1","🔵 Deep zone"],["o2","🟢 Flat zone"],["o3","🟡 Hook zone"],["o4","🟠 Curl zone"],["o5","🔴 Man"]];
+  let thick = 3, label = "", timed = false, spin = false, autoScan = true;
   function renderTools(){
     tools.innerHTML = `<select data-route aria-label="Route"><option value="">➜ Routes</option>${["Go","Slant","Out","In","Curl","Post","Corner","Flat","Cross"].map(r=>`<option${drawing && shape==="r:"+r?" selected":""}>${r}</option>`).join("")}</select><button data-tool="off"${drawing?"":' class="on"'}>Video</button>` + TOOLS.map(([k,n])=>`<button data-tool="${k}"${drawing && shape===k?' class="on"':""}>${n}</button>`).join("") +
-      ["#ffd34d","#ff4d4d","#4dd2ff","#ffffff","#39ff6a","#ff8a1f","#c77dff","#ff4fc3","#1e6bff","#000000"].map(c=>`<button data-color="${c}" aria-label="Colour ${c}" class="dot${c===color?" on":""}" style="background:${c}"></button>`).join("") + `<button data-tool="thick">Line ${thick}px</button><input class="o7-label" placeholder="Text label" maxlength="30" value="${esc(label)}"><button data-tool="spin"${spin?' class="on"':""}>⟳ 360 spin</button><button data-tool="timed"${timed?' class="on"':""}>⏱ Timed</button><button data-tool="guide" class="primary">🎯 Click Track</button><button data-tool="track">🛰 Track selected</button><button data-tool="filters">Spotlight filters</button><button data-tool="advanced">⚙ Advanced controls</button><button data-tool="undo">Undo</button><button data-tool="clear">Clear</button><button data-tool="zin">Zoom +</button><button data-tool="zout">Zoom −</button>${(()=>{const m2=metaNow(),c2=activeClip(),ds=c2&&m2?trackedDrawings(cinfo(m2,c2.id).draw):[];return ds.length?`<span class="o7-spot-filters">${ds.map((d,n)=>{const id=spotlightNumber(d),on=spotlightFilter[id]!==false;return `<button type="button" data-spot-filter="${id}" class="o7-mini${on?" on":""}" title="${on?"Hide":"Show"} ${id}">${esc(d.label||("Spotlight "+(n+1)))} ${on?"◉":"○"}</button>`}).join("")}</span>`:""})()}`;
+      ["#ffd34d","#ff4d4d","#4dd2ff","#ffffff","#39ff6a","#ff8a1f","#c77dff","#ff4fc3","#1e6bff","#000000"].map(c=>`<button data-color="${c}" aria-label="Colour ${c}" class="dot${c===color?" on":""}" style="background:${c}"></button>`).join("") + `<button data-tool="thick">Line ${thick}px</button><input class="o7-label" placeholder="Text label" maxlength="30" value="${esc(label)}"><button data-tool="spin"${spin?' class="on"':""}>⟳ 360 spin</button><button data-tool="timed"${timed?' class="on"':""}>⏱ Timed</button><button data-tool="auto"${autoScan?' class="on"':""}>🧠 Auto scan ${autoScan?"on":"off"}</button><button data-tool="track">⟳ Scan again</button><button data-tool="filters">Spotlight processor</button><button data-tool="advanced">⚙ Advanced controls</button><button data-tool="undo">Undo</button><button data-tool="clear">Clear</button><button data-tool="zin">Zoom +</button><button data-tool="zout">Zoom −</button>`;
   }
   tools.addEventListener("click", e=>{
     const b = e.target.closest("button"); if(!b) return; e.stopPropagation();
@@ -4386,19 +4411,9 @@ loadPackagedSharedFilmManifest();
     if(k === "guide"){ startGuide(); return; }
     if(k === "off") guide = null;
     if(k === "track"){ track(); return; }
-    if(k === "filters"){
-      const m2=metaNow(), c2=activeClip(), ds=c2&&m2?trackedDrawings(cinfo(m2,c2.id).draw):[];
-      if(!ds.length){ showToast("Create a tracked spotlight first"); return; }
-      ds.forEach(d=>{ const id=spotlightNumber(d); spotlightFilter[id]=spotlightFilter[id]===false; }); renderTools(); paint(); return;
-    }
-    if(k === "advanced"){
-      const m2=metaNow(), c2=activeClip(), i2=m2&&c2?cinfo(m2,c2.id):null;
-      if(!i2) return;
-      const strength=prompt("Tracking strength (0.1–1.0)", i2.trackSettings?.strength ?? .72);
-      if(strength!==null){ i2.trackSettings={...(i2.trackSettings||{}), strength:Math.max(.1,Math.min(1,Number(strength)||.72))}; saveState(); showToast("Advanced tracking settings saved"); }
-      return;
-    }
-    if(k === "spin") spin = !spin;
+    if(k === "filters" || k === "advanced"){ openPanel = openPanel === k ? "" : k; renderPanel(); return; }
+    if(k === "auto") autoScan = !autoScan;
+    else if(k === "spin") spin = !spin;
     else if(k === "timed") timed = !timed;
     else if(k === "thick") thick = thick >= 9 ? 3 : thick + 3;
     else if(b.dataset.color) color = b.dataset.color;
@@ -4408,6 +4423,22 @@ loadPackagedSharedFilmManifest();
     renderTools(); paint();
   });
   $("#o7-video-slot").prepend(tools); renderTools();
+  let openPanel = "";
+  const side = document.createElement("div"); side.className = "o7-panel"; side.hidden = true; tools.after(side);
+  function renderPanel(){
+    const m = metaNow(), c = activeClip(); side.hidden = !openPanel || tools.hidden || !m || !c; if(side.hidden) return;
+    const list = (clipInfoOf(m, c.id).draw||[]).filter(d=>d.s === "f");
+    side.innerHTML = openPanel === "advanced"
+      ? `<b>Tracker settings</b><label>Search area <input type="range" data-tune="search" min="0.6" max="2" step="0.1" value="${tune.search}"></label><label>Ask for help sooner or later <input type="range" data-tune="unsure" min="4" max="36" step="2" value="${tune.unsure}"></label><small>Left asks sooner. Settings apply to the next track.</small>`
+      : `<b>Tracked players</b>${list.map((d,n)=>`<div><input type="checkbox" data-show="${n}"${d.hide?"":" checked"} aria-label="Show"><i style="background:${d.col||"#ffd34d"}"></i><input data-name="${n}" value="${esc(d.label||"")}" placeholder="Name or number, e.g. WR 11"><button data-drop="${n}">Delete</button></div>`).join("") || "<small>Track a player first, then name him here.</small>"}`;
+  }
+  side.addEventListener("click", e=>e.stopPropagation());
+  side.addEventListener("input", e=>{ e.stopPropagation(); const t = e.target; if(t.dataset.tune){ tune[t.dataset.tune] = Number(t.value); return; } });
+  function editTracked(n, change){ const m = metaNow(), c = activeClip(); if(!m || !c) return; const i = cinfo(m, c.id), d = (i.draw||[]).filter(x=>x.s === "f")[n]; if(!d) return; change(d, i); saveState(); paint(); }
+  side.addEventListener("change", e=>{ e.stopPropagation(); const t = e.target;
+    if(t.dataset.show) editTracked(+t.dataset.show, d=>{ d.hide = !t.checked; });
+    if(t.dataset.name) editTracked(+t.dataset.name, d=>{ d.label = t.value.trim(); d.named = !!d.label; }); });
+  side.addEventListener("click", e=>{ const n = e.target.dataset.drop; if(n !== undefined){ editTracked(+n, (d,i)=>{ i.draw = i.draw.filter(x=>x !== d); }); renderPanel(); } });
   tools.addEventListener("change", e=>{ if(!e.target.hasAttribute("data-route") || !e.target.value) return; setZoom(1); drawing = true; shape = "r:" + e.target.value; videoBox.querySelector("video")?.pause(); paint(); showToast("Press on the player and drag downfield"); });
   tools.hidden = true; const tab = document.createElement("button"); tab.className = "o7-tab"; tab.textContent = "✏ Draw ▾";
   tab.addEventListener("click", ()=>{ tools.hidden = !tools.hidden; tab.textContent = tools.hidden ? "✏ Draw ▾" : "✏ Draw ▴"; if(tools.hidden){ drawing = false; renderTools(); paint(); } });
@@ -4422,10 +4453,89 @@ loadPackagedSharedFilmManifest();
       else { ctx.moveTo(cx+rx,cy); ctx.ellipse(cx,cy,rx,Math.abs(y2-y1)/2,0,0,Math.PI*2); } });
     ctx.fillStyle = "rgba(0,0,0,.45)"; ctx.fill("evenodd"); ctx.restore();
   }
+  /* ---------- ten animated spotlights ---------- */
+  function spotFx(ctx, n, x1, y1, x2, y2, col){
+    const cx = (x1+x2)/2, fy = y2, r = Math.max(14, (x2-x1)/2*1.3), t = performance.now()/1000, TAU = Math.PI*2;
+    const ring = (rr, a=0, b=TAU, y=fy)=>{ ctx.beginPath(); ctx.ellipse(cx, y, rr, rr*.4, 0, a, b); ctx.stroke(); };
+    const dot = (x, y, rr)=>{ ctx.beginPath(); ctx.arc(x, y, rr, 0, TAU); ctx.fill(); };
+    ctx.save(); ctx.strokeStyle = ctx.fillStyle = col; ctx.lineWidth = 3; ctx.shadowColor = col; ctx.shadowBlur = 10;
+    if(n === 0) for(let k=0;k<3;k++) ring(r, t*3+k*TAU/3, t*3+k*TAU/3+1.2);                       // radar
+    else if(n === 1) for(let k=0;k<3;k++){ const f = (t*.8+k/3)%1; ctx.globalAlpha = 1-f; ring(r*(.4+f)); }   // shockwave
+    else if(n === 2){ ring(r); for(let k=0;k<6;k++){ const a = t*2+k*TAU/6; dot(cx+Math.cos(a)*r, fy+Math.sin(a)*r*.4, 4); } }  // orbit
+    else if(n === 3){ for(let k=0;k<4;k++) ring(r*(1-k*.08), 0, TAU, fy-((t*40+k*(y2-y1)/4)%(y2-y1||1))); } // lift rings
+    else if(n === 4){ const g = ctx.createLinearGradient(0,y1-60,0,fy); g.addColorStop(0,"transparent"); g.addColorStop(1,col); ctx.globalAlpha = .45; ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(cx-r*.3,y1-60); ctx.lineTo(cx+r*.3,y1-60); ctx.lineTo(cx+r,fy); ctx.lineTo(cx-r,fy); ctx.fill(); ctx.globalAlpha = 1; ring(r); } // sky beam
+    else if(n === 5){ const y = y1-18-Math.abs(Math.sin(t*4))*10; ctx.beginPath(); ctx.moveTo(cx-12,y-14); ctx.lineTo(cx+12,y-14); ctx.lineTo(cx,y); ctx.fill(); ring(r); } // bouncing arrow
+    else if(n === 6){ const g = r*(1+.15*Math.sin(t*5)); [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>{ const x = cx+a*g, y = (y1+y2)/2+b*(y2-y1)*.65; ctx.beginPath(); ctx.moveTo(x-a*10,y); ctx.lineTo(x,y); ctx.lineTo(x,y-b*10); ctx.stroke(); }); } // target lock
+    else if(n === 7){ for(let k=0;k<14;k++){ const a = k*TAU/14+t, h = 6+10*Math.abs(Math.sin(t*7+k*1.7)), x = cx+Math.cos(a)*r, y = fy+Math.sin(a)*r*.4; ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x,y-h); ctx.stroke(); } } // flame crown
+    else if(n === 8){ ctx.setLineDash([10,8]); ctx.lineDashOffset = -t*40; ring(r); ctx.lineDashOffset = t*40; ring(r*1.4); } // twin dash
+    else { ctx.beginPath(); for(let k=0;k<7;k++){ const a = t+k*TAU/6; ctx[k ? "lineTo" : "moveTo"](cx+Math.cos(a)*r*1.2, fy+Math.sin(a)*r*.5); } ctx.globalAlpha = .3; ctx.fill(); ctx.globalAlpha = 1; ctx.stroke(); } // hex pad
+    ctx.restore();
+  }
+  /* body mask from the frame now showing in a video that allows pixel reads */
+  async function bodyMask(video, box){
+    const vw = video.videoWidth, vh = video.videoHeight, side = Math.max((box[2]-box[0])*vw, (box[3]-box[1])*vh)*1.4, sx = (box[0]+box[2])/2*vw-side/2, sy = (box[1]+box[3])/2*vh-side/2;
+    const c = document.createElement("canvas"); c.width = c.height = 320; const x = c.getContext("2d", { willReadFrequently:true }); x.drawImage(video, sx, sy, side, side, 0, 0, 320, 320);
+    const a = await window.official7.cutout(x.getImageData(0,0,320,320).data);
+    // keep only the shape nearest the middle
+    const seen = new Uint8Array(a.length); let best = null;
+    for(let i=0;i<a.length;i++){ if(!a[i] || seen[i]) continue; const stack = [i], px = []; seen[i] = 1; let near = 1e9;
+      while(stack.length){ const p = stack.pop(), qx = p%320, qy = p/320|0; px.push(p); near = Math.min(near, Math.hypot(qx-160, qy-160));
+        for(const q of [qx && p-1, qx<319 && p+1, qy && p-320, qy<319 && p+320]) if(q !== false && a[q] && !seen[q]){ seen[q] = 1; stack.push(q); } }
+      if(px.length > 300 && (!best || near < best.near)) best = { px, near }; }
+    if(!best) return null;
+    const img = x.createImageData(320,320); let l = 320, r = 0, t = 320, b = 0;
+    for(const p of best.px){ img.data.set([255,255,255,255], p*4); l = Math.min(l,p%320); r = Math.max(r,p%320); t = Math.min(t,p/320|0); b = Math.max(b,p/320|0); }
+    x.putImageData(img,0,0); const k = side/320;
+    return { shape:c, sx, sy, side, box:[(sx+l*k)/vw, (sy+t*k)/vh, (sx+r*k)/vw, (sy+b*k)/vh] };
+  }
+  function edge(ctx, shape, x, y, w, h, col){
+    const t = document.createElement("canvas"); t.width = Math.ceil(w)+8; t.height = Math.ceil(h)+8; const g = t.getContext("2d");
+    for(let a=0;a<8;a++) g.drawImage(shape, 4+Math.cos(a*Math.PI/4)*3, 4+Math.sin(a*Math.PI/4)*3, w, h);
+    g.globalCompositeOperation = "source-in"; g.fillStyle = col; g.fillRect(0,0,t.width,t.height);
+    g.globalCompositeOperation = "destination-out"; g.drawImage(shape, 4, 4, w, h); ctx.drawImage(t, x-4, y-4);
+  }
+  /* ---------- body outline around tracked players ---------- */
+  const bodies = new Map(); let cutting = false, cutCopy = null, cutSrc = "";
+  async function cutBody(key, box, live){
+    cutting = true; const at = live.currentTime;
+    try{
+      if(cutSrc !== live.currentSrc){ cutCopy = await loadCopy(live.currentSrc); cutSrc = live.currentSrc; }
+      await seekTo(cutCopy, at);
+      const vw = cutCopy.videoWidth, vh = cutCopy.videoHeight, cx = (box[0]+box[2])/2*vw, cy = (box[1]+box[3])/2*vh, side = Math.max((box[2]-box[0])*vw, (box[3]-box[1])*vh)*1.4;
+      const c = document.createElement("canvas"); c.width = c.height = 320; const x = c.getContext("2d", { willReadFrequently:true });
+      x.drawImage(cutCopy, cx-side/2, cy-side/2, side, side, 0, 0, 320, 320);
+      const alpha = await window.official7.cutout(x.getImageData(0,0,320,320).data), img = x.createImageData(320,320);
+      alpha.forEach((a,n)=>{ img.data.set([255,255,255,a], n*4); }); x.putImageData(img,0,0);
+      bodies.set(key, { at, shape:c, w:side/vw, h:side/vh });
+    }catch(e){ console.error(e); bodies.set(key, { at }); }
+    cutting = false; paint();
+  }
+  function outline(ctx, d, w, h){
+    const live = videoBox.querySelector("video"); if(!window.official7?.cutout || !live || ctx.canvas !== canvas) return;
+    const key = activeClipId + (d.spotlightId || ""), have = bodies.get(key);
+    if(!cutting && (!have || Math.abs(have.at - live.currentTime) > .03)) cutBody(key, d.p, live);
+    if(!have || !have.shape || Math.abs(have.at - live.currentTime) > .6) return;
+    const bw = have.w*w, bh = have.h*h, x = (d.p[0]+d.p[2])/2*w - bw/2, y = (d.p[1]+d.p[3])/2*h - bh/2;
+    const t = document.createElement("canvas"); t.width = Math.ceil(bw)+8; t.height = Math.ceil(bh)+8; const g = t.getContext("2d");
+    for(let a=0;a<8;a++) g.drawImage(have.shape, 4+Math.cos(a*Math.PI/4)*3, 4+Math.sin(a*Math.PI/4)*3, bw, bh);
+    g.globalCompositeOperation = "source-in"; g.fillStyle = d.col || "#ffd23f"; g.fillRect(0,0,t.width,t.height);
+    g.globalCompositeOperation = "destination-out"; g.drawImage(have.shape, 4, 4, bw, bh);
+    ctx.drawImage(t, x-4, y-4);
+  }
   function shapeOn(ctx, d, w, h){
+    if(d.tracked) outline(ctx, d, w, h);
+    if(d.s === "body") return;
+    if(d.s[0] === "x"){ spotFx(ctx, +d.s.slice(1), Math.min(d.p[0],d.p[2])*w, Math.min(d.p[1],d.p[3])*h, Math.max(d.p[0],d.p[2])*w, Math.max(d.p[1],d.p[3])*h, d.col || "#ffd34d"); return; }
     const q = d.p.map((n,k)=>n * (k % 2 ? h : w)), [x1,y1] = q, x2 = q[q.length-2], y2 = q[q.length-1];
     const oval = (x,y,rx,ry)=>{ ctx.beginPath(); ctx.ellipse(x,y,Math.abs(rx),Math.abs(ry),0,0,Math.PI*2); };
     ctx.strokeStyle = ctx.fillStyle = d.col || "#ffd34d"; ctx.lineWidth = d.w || 3; ctx.lineCap = ctx.lineJoin = "round"; ctx.setLineDash(d.s === "d" ? [10,8] : []);
+    if(d.s === "sp1" || d.s === "sp2" || d.s === "sp3" || d.s === "sp4"){
+      const cx=(x1+x2)/2, cy=(y1+y2)/2, rx=Math.abs(x2-x1)/2, ry=Math.abs(y2-y1)/2, pulse=d.s==="sp2"?(1+Math.sin(performance.now()/180)*.12):1;
+      ctx.save(); ctx.globalAlpha=.22; ctx.fillStyle=d.col||"#ffd34d"; ctx.shadowColor=ctx.fillStyle; ctx.shadowBlur=18;
+      if(d.s==="sp3"){ ctx.fillRect(x1,y1,x2-x1,y2-y1); ctx.globalAlpha=.95; ctx.strokeRect(x1,y1,x2-x1,y2-y1); }
+      else { oval(cx,cy,rx*pulse,ry*pulse); ctx.fill(); ctx.globalAlpha=.95; ctx.stroke(); if(d.s==="sp1"){ ctx.globalAlpha=.45; oval(cx,cy,rx*1.35,ry*1.35); ctx.stroke(); } if(d.s==="sp4"){ ctx.globalAlpha=.5; ctx.setLineDash([8,7]); oval(cx,cy,rx*1.55,ry*1.55); ctx.stroke(); } }
+      ctx.restore(); return;
+    }
     if(d.s === "z"){ ctx.globalAlpha = .25; ctx.fillRect(x1,y1,x2-x1,y2-y1); ctx.globalAlpha = 1; ctx.strokeRect(x1,y1,x2-x1,y2-y1); return; }
     if(d.s === "t" || d.s === "n"){ ctx.font = "bold 18px Arial"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; if(d.s === "n"){ oval(x2,y2,14,14); ctx.fill(); ctx.fillStyle = "#000"; } else { ctx.strokeStyle = "#000"; ctx.lineWidth = 4; ctx.strokeText(d.text,x2,y2); } ctx.fillText(d.text,x2,y2); return; }
     if(d.s === "k" || d.s === "y"){ ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.font = "bold 15px Arial"; ctx.textAlign = "center"; ctx.fillText(d.text, (x1+x2)/2, (y1+y2)/2 - 10); return; }
@@ -4508,6 +4618,27 @@ loadPackagedSharedFilmManifest();
     const i = cinfo(m, clip.id), [x,y] = point(e), far = d => Math.min(...d.p.map((n,k)=>k % 2 ? Infinity : Math.hypot(n - x, d.p[k+1] - y)));
     const list = i.draw || [], best = list.reduce((a,d)=>!a || far(d) < far(a) ? d : a, null); if(best){ i.draw = list.filter(d=>d !== best); saveState(); paint(); } });
 
+  /* ---------- Z: drag a box to zoom; Z again resets ---------- */
+  document.addEventListener("keydown", e=>{
+    if(e.key.toLowerCase() !== "z" || e.ctrlKey || e.metaKey || e.altKey || e.target.closest("input,textarea,select") || document.querySelector("dialog[open]")) return;
+    const v = videoBox.querySelector("video"); if(!v || !v.offsetParent) return;
+    const reset = ()=>[v,canvas].forEach(el=>{ el.style.transform = ""; el.style.transformOrigin = ""; });
+    const old = document.querySelector(".o7-zpick"); if(old){ old.remove(); return; }
+    if(v.style.transform && v.style.transform !== "scale(1)"){ reset(); return; }
+    const r = v.getBoundingClientRect(), pick = document.createElement("div"), box = document.createElement("div"); let a = null;
+    pick.className = "o7-zpick"; pick.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;cursor:crosshair;z-index:80`;
+    box.style.cssText = "position:absolute;border:2px solid #ffd23f"; pick.appendChild(box); document.body.appendChild(pick);
+    const at = ev=>[Math.min(r.width, Math.max(0, ev.clientX-r.left)), Math.min(r.height, Math.max(0, ev.clientY-r.top))];
+    const rect = b=>[Math.min(a[0],b[0]), Math.min(a[1],b[1]), Math.abs(a[0]-b[0]), Math.abs(a[1]-b[1])];
+    pick.onpointerdown = ev=>{ a = at(ev); pick.setPointerCapture(ev.pointerId); };
+    pick.onpointermove = ev=>{ if(!a) return; const [x,y,w,h] = rect(at(ev)); Object.assign(box.style, { left:x+"px", top:y+"px", width:w+"px", height:h+"px" }); };
+    pick.onpointerup = ev=>{ if(!a) return; const [x,y,w,h] = rect(at(ev)); pick.remove(); if(w < 20 || h < 20) return;
+      const z = Math.min(6, r.width/w, r.height/h), pc = (c, full)=>Math.min(100, Math.max(0, (c*z - full/2) / (full*(z-1) || 1) * 100));
+      videoBox.style.overflow = "hidden";
+      [v,canvas].forEach(el=>{ el.style.transformOrigin = `${pc(x+w/2, r.width)}% ${pc(y+h/2, r.height)}%`; el.style.transform = `scale(${z})`; }); };
+  });
+  videoBox.addEventListener("loadedmetadata", ()=>{ canvas.style.transform = ""; }, true);
+
   /* ---------- export with drawings, voice notes, compare, scheme tags ---------- */
   const PRESETS = { personnel:["10","11","12","13","20","21","22"], formation:["Trips","Doubles","Empty","Bunch","Pistol","Under center"], coverage:["Cover 0","Cover 1","Cover 2","Cover 3","Cover 4","Cover 6","Man","Zone"], route:["Go","Slant","Out","In","Curl","Post","Corner","Screen","Flat","Cross"] };
   const studio = document.createElement("div"); studio.className = "o7-studio"; $(".o7-fr-video", root).appendChild(studio);
@@ -4516,8 +4647,12 @@ loadPackagedSharedFilmManifest();
     const i = clipInfoOf(m, c.id);
     studio.innerHTML = Object.entries(PRESETS).map(([k,v])=>`<select data-scheme="${k}" aria-label="${k}"><option value="">${k}</option>${v.map(x=>`<option${i[k]===x?" selected":""}>${x}</option>`).join("")}</select>`).join("") +
       `<button class="o7-mini" data-voice>${recorder ? "■ Stop voice note" : "🎙 Voice note"}</button>` + (i.voice||[]).map((k,n)=>`<button class="o7-mini" data-say="${esc(k)}">▶ Note ${n+1}</button>`).join("") +
-      '<button class="o7-mini" data-cuts>🔎 Find End Zone views</button><button class="o7-mini" data-board>▦ Diagram</button><button class="o7-mini" data-study>📚 Study</button>' + (i.snap && i.snap[ui.angle] !== undefined ? `<button class="o7-mini" data-gosnap="${i.snap[ui.angle]}">Snap at ${fmtT(Math.max(0, i.snap[ui.angle] - (segment()||{start:0}).start))}</button>` : "") + '<button class="o7-mini" data-export>⬇ Export video</button><button class="o7-mini" data-compare>⇆ Compare</button>';
+      '<button class="o7-mini" data-cuts>🔎 Find End Zone views</button><button class="o7-mini" data-board>▦ Diagram</button><button class="o7-mini" data-study>📚 Study</button>' + (i.snap && i.snap[ui.angle] !== undefined ? `<button class="o7-mini" data-gosnap="${i.snap[ui.angle]}">Snap at ${fmtT(Math.max(0, i.snap[ui.angle] - (segment()||{start:0}).start))}</button>` : "") + '<button class="o7-mini" data-export>⬇ Export video</button><button class="o7-mini" data-removeplay>✕ Remove play</button><button class="o7-mini" data-compare>⇆ Compare</button>';
   }
+  studio.addEventListener("click", e=>{ const b = e.target.closest("[data-removeplay]"); if(!b) return;
+    if(!b.dataset.sure){ b.dataset.sure = 1; b.textContent = "Click again to remove"; return; }
+    const m = metaNow(), c = activeClip(); if(!m || !c) return;
+    m.hiddenClips = [...(m.hiddenClips || []), c.id]; saveState(); activeClipId = (clipsAll()[0] || {}).id || null; renderVideoPane(m); showToast("Play removed from this player"); });
   let recorder = null, exporting = false;
   async function voice(){
     if(recorder){ recorder.stop(); return; }
@@ -4538,13 +4673,13 @@ loadPackagedSharedFilmManifest();
       v.crossOrigin = "anonymous"; v.muted = true; v.src = shownVideo.currentSrc;
       await new Promise((ok, no)=>{ v.onloadedmetadata = ok; v.onerror = ()=>no(new Error("Video could not be loaded")); });
       v.currentTime = g.start; await new Promise(ok=>{ v.onseeked = ok; });
-      const out = document.createElement("canvas"); out.width = v.videoWidth; out.height = v.videoHeight;
+      const out = document.createElement("canvas"); out.width = Math.min(1280, v.videoWidth); out.height = Math.round(out.width * v.videoHeight / v.videoWidth);
       const ctx = out.getContext("2d"), k = out.width / (canvas.width || out.width), parts = [];
-      const draw = ()=>{ ctx.drawImage(v, 0, 0); shapesAt(clipInfoOf(m, c.id).draw, v.currentTime, true).forEach(d=>{ ctx.save(); ctx.scale(k,k); shapeOn(ctx, d, out.width/k, out.height/k); ctx.restore(); }); };
-      draw(); const rec = new MediaRecorder(out.captureStream(30), { mimeType:clipType() }); rec.ondataavailable = e=>parts.push(e.data);
+      const draw = ()=>{ ctx.drawImage(v, 0, 0, out.width, out.height); shapesAt(clipInfoOf(m, c.id).draw, v.currentTime, true).forEach(d=>{ ctx.save(); ctx.scale(k,k); shapeOn(ctx, d, out.width/k, out.height/k); ctx.restore(); }); };
+      draw(); const rec = new MediaRecorder(out.captureStream(30), { mimeType:clipType(), videoBitsPerSecond:6000000 }); rec.ondataavailable = e=>parts.push(e.data);
       const done = new Promise(ok=>{ rec.onstop = ok; });
-      showToast("Exporting in real time. Keep the app open"); rec.start(); await v.play();
-      await new Promise(ok=>{ const tick = ()=>{ draw(); if(v.currentTime >= g.end || v.ended){ ok(); return; } setTimeout(tick, 33); }; tick(); });
+      showToast("Exporting in real time. Keep the app open"); rec.start(1000); await v.play();
+      await new Promise(ok=>{ const tick = ()=>{ draw(); if(v.currentTime >= g.end || v.ended){ ok(); return; } v.requestVideoFrameCallback(tick); }; v.requestVideoFrameCallback(tick); v.onended = ok; });
       v.pause(); rec.stop(); await done;
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(parts, { type:clipType() })); a.download = `${player().name} ${String(c.label||"play").split(":")[0]}.${ext(clipType())}`; a.click();
     }catch(e){ showToast("Export failed: " + e.message); }
@@ -4605,10 +4740,11 @@ loadPackagedSharedFilmManifest();
   // which drawings show at this moment: timed ones grow in and then disappear, followers move between clicks
   function shapesAt(list, now, playing){
     return (list||[]).flatMap(d=>{
+      if(d.hide) return [];
       if(d.s === "f"){
         const k = d.keys; if(now < k[0][0] - .1 || now > k[k.length-1][0] + .5) return [];
         const b = k.find(x=>x[0] >= now) || k[k.length-1], a = k[Math.max(0, k.indexOf(b) - 1)], f = b[0] > a[0] ? Math.min(1, Math.max(0, (now - a[0]) / (b[0] - a[0]))) : 1;
-        const x = a[1] + (b[1]-a[1])*f, y = a[2] + (b[2]-a[2])*f; const [rx,ry] = d.size || [.03,.015]; return [{ ...d, s:d.look || "c", p:[x-rx, y-ry, x+rx, y+ry] }];
+        const x = a[1] + (b[1]-a[1])*f, y = a[2] + (b[2]-a[2])*f; const [rx,ry] = d.size || [.03,.015]; return [{ ...d, s:d.look || "c", tracked:true, p:[x-rx, y-ry, x+rx, y+ry] }];
       }
       if(d.from !== undefined) return now >= d.from - .05 ? [d] : [];
       if(d.t0 === undefined) return playing ? [] : [d];
@@ -4857,35 +4993,89 @@ loadPackagedSharedFilmManifest();
   function openFocus(){
     const m = metaNow(), c = activeClip(), src = videoBox.querySelector("video"); if(!m || !c || !src){ showToast("Open a video clip first"); return; }
     const g = segment() || { start:0, end:src.duration };
-    zoomer.innerHTML = `<div class="o7-rep-bar"><span style="margin-right:auto">Drag a box around the matchup on the left</span><button class="btn" data-x>Close</button></div><div class="o7-two"><div style="position:relative"><video muted playsinline></video><i class="o7-sel"></i></div><div><canvas width="640" height="360" style="width:100%"></canvas></div></div>
-      <div class="o7-rep-bar"><button class="btn primary" data-pp>Play / pause</button><button class="btn" data-step="-1">−1 frame</button><button class="btn" data-step="1">+1 frame</button><select data-rate><option value="1">1x</option><option value="0.5">0.5x</option><option value="0.25">0.25x</option></select><input type="range" data-time min="${g.start}" max="${g.end}" step="0.03" style="flex:1"></div>`;
-    const v = zoomer.querySelector("video"), cv = zoomer.querySelector("canvas"), sel = zoomer.querySelector(".o7-sel"), slider = zoomer.querySelector("[data-time]");
-    let area = [.3,.3,.4,.4], from = null, path = null, focusTracks = [], job = 0; const note = zoomer.querySelector(".o7-rep-bar span");
-    v.src = src.currentSrc; v.onloadedmetadata = ()=>{ v.currentTime = src.currentTime; };
+    zoomer.innerHTML = `<div class="o7-rep-bar"><span style="margin-right:auto">Click each player you want to follow (or drag a box around them), then press Follow</span><button class="btn" data-x>Close</button></div><div class="o7-two"><div style="position:relative"><video muted playsinline></video><div class="o7-dots"></div></div><div><canvas width="640" height="360" style="width:100%"></canvas></div></div>
+      <div class="o7-rep-bar"><button class="btn primary" data-go>Follow</button><button class="btn" data-hand>Follow by clicking</button><button class="btn" data-clear>Start again</button><button class="btn" data-sbs>⬇ Export side by side</button><span data-fix></span></div>
+      <div class="o7-rep-bar"><button class="btn" data-pp>Play / pause</button><button class="btn" data-step="-1">−1 frame</button><button class="btn" data-step="1">+1 frame</button><select data-rate><option value="1">1x</option><option value="0.5">0.5x</option><option value="0.25">0.25x</option></select><input type="range" data-time min="${g.start}" max="${g.end}" step="0.03" style="flex:1"></div>`;
+    const v = zoomer.querySelector("video"), cv = zoomer.querySelector("canvas"), dots = zoomer.querySelector(".o7-dots"), slider = zoomer.querySelector("[data-time]"), note = zoomer.querySelector(".o7-rep-bar span");
+    let paths = [], picks = [], down = null, waiting = null, fixing = null, hand = false, busy = false, view = [.5,.5,.5], masking = false; const masks = [];
+    v.crossOrigin = "anonymous"; v.src = src.currentSrc; v.onloadedmetadata = ()=>{ v.currentTime = src.currentTime; };
     const at = e => { const r = v.getBoundingClientRect(); return [(e.clientX-r.left)/r.width, (e.clientY-r.top)/r.height]; };
-    v.onpointerdown = e => { v.pause(); path = null; job++; from = at(e); v.setPointerCapture(e.pointerId); };
-    v.onpointermove = e => { if(!from) return; const p = at(e), w = Math.max(.08, Math.abs(p[0]-from[0])); area = [Math.min(p[0],from[0]), Math.min(p[1],from[1]), w, w]; };
-    v.onpointerup = async () => { if(!from) return; from = null; const mine = ++job, box = [...area], t0 = v.currentTime;
-      try{ const copy = await loadCopy(src.currentSrc), players = await playersIn(copy, t0, box);
-        if(!players.length){ note.textContent = "No players inside the box. Draw it around them"; return; }
-        const all = await follow(copy, t0, g.end, players, null, n=>{ if(mine === job) note.textContent = `Locking on ${players.length}: ${n}%`; });
-        if(mine !== job) return;
-        const cx = box[0]+box[2]/2, cy = box[1]+box[3]/2;
-        const mid = a => a.sort((p,q)=>p-q)[a.length>>1];
-        focusTracks = all.map((track,n)=>track.map(([t],j)=>[t, cx + (track[j][1]-track[0][1]), cy + (track[j][2]-track[0][2])]));
-        const longest = all.reduce((a,k)=>k.length > a.length ? k : a);
-        path = longest.map(([t],j)=>{ const on = focusTracks.map(k=>k[j]).filter(Boolean); return [t, mid(on.map(k=>k[1])), mid(on.map(k=>k[2]))]; });
-        note.textContent = `WR/CB matchup locked: ${players.length} independent players. Press play`; }catch(e){ note.textContent = "The box cannot follow this video"; } };
+    const boxAt = p => [p[0]-.014, p[1]-.042, p[0]+.014, p[1]+.042];
+    // where a player is at time t, between saved points
+    const where = (k, t) => { const n = k.findIndex(x=>x[0] >= t); if(n === 0) return k[0].slice(1); if(n < 0) return k[k.length-1].slice(1); const a = k[n-1], b = k[n], f = (t-a[0])/((b[0]-a[0])||1); return [a[1]+(b[1]-a[1])*f, a[2]+(b[2]-a[2])*f]; };
+    const fixButtons = () => { zoomer.querySelector("[data-fix]").innerHTML = paths.map((_,n)=>`<button class="btn" data-one="${n}">Fix player ${n+1}</button>`).join(""); };
+    const ask = (t, n) => new Promise(done=>{ v.pause(); v.currentTime = t; note.textContent = `Lost player ${n+1}. Click him, or press Start again`; waiting = done; });
+    async function run(starts, from, keep){
+      busy = true; v.pause();
+      try{
+        const found = await follow(await loadCopy(src.currentSrc), from, g.end, starts.map(boxAt), ask, pct=>{ if(!waiting) note.textContent = `Following: ${pct}%`; });
+        found.forEach((k,n)=>{ found[n] = k.map((q,i)=>{ const near = k.slice(Math.max(0,i-3), i+4), avg = j=>near.reduce((a,z)=>a+z[j],0)/near.length; return [q[0], avg(1), avg(2)]; }); });
+        if(keep === undefined) paths = found; else paths[keep] = [...paths[keep].filter(k=>k[0] < from - .01), ...found[0]];
+        v.currentTime = from; note.textContent = "Press Play. If one drifts, pause and press Fix for that player";
+      }catch(e){ note.textContent = "Could not follow this video: " + e.message; }
+      busy = false; picks = []; fixButtons();
+    }
+    v.onpointerdown = e => { down = at(e); };
+    v.onpointerup = async e => {
+      const p = at(e), start = down; down = null; if(!start) return;
+      if(waiting){ const done = waiting; waiting = null; done(p); return; }
+      if(busy) return;
+      if(fixing !== null){ const n = fixing; fixing = null; run([p], v.currentTime, n); return; }
+      if(hand){
+        paths[hand.n].push([v.currentTime, ...p]);
+        if(++hand.n < hand.count){ note.textContent = `Now click player ${hand.n+1}`; return; }
+        hand.n = 0;
+        if(v.currentTime >= g.end - .05){ hand = false; v.currentTime = g.start; note.textContent = "Saved. Press Play"; fixButtons(); }
+        else { v.currentTime = Math.min(g.end, v.currentTime + .5); note.textContent = "Click player 1"; }
+        return;
+      }
+      if(Math.hypot(p[0]-start[0], p[1]-start[1]) > .04){
+        note.textContent = "Looking for players…";
+        const x = Math.min(p[0],start[0]), y = Math.min(p[1],start[1]);
+        try{ const boxes = await playersIn(await loadCopy(src.currentSrc), v.currentTime, [x, y, Math.abs(p[0]-start[0]), Math.abs(p[1]-start[1])]);
+          picks = boxes.slice(0,4).map(b=>[(b[0]+b[2])/2, (b[1]+b[3])/2]); }catch(err){ picks = []; }
+        note.textContent = picks.length ? `Found ${picks.length}. Click to add any missed, then press Follow` : "None found in that box. Click each player instead";
+      } else { picks.push(p); note.textContent = `${picks.length} player(s) marked. Press Follow`; }
+    };
     const draw = () => { if(!zoomer.open) return;
-      const f = shapesAt((clipInfoOf(m, c.id).draw||[]).filter(d=>d.s === "f"), v.currentTime, true)[0], [x,y,w,h] = area;
-      const g2 = path && shapesAt([{ s:"f", keys:path, size:[w/2,h/2] }], Math.min(v.currentTime, path[path.length-1][0]), true)[0], on = g2 || (!from && f);
-      const cx = on ? (on.p[0]+on.p[2])/2 : x + w/2, cy = on ? (on.p[1]+on.p[3])/2 : y + h/2;
-      Object.assign(sel.style, { left:(cx-w/2)*100+"%", top:(cy-h/2)*100+"%", width:w*100+"%", height:h*100+"%" });
-      if(v.videoWidth) cv.getContext("2d").drawImage(v, (cx-w/2)*v.videoWidth, (cy-h/2)*v.videoHeight, w*v.videoWidth, h*v.videoHeight, 0, 0, 640, 360);
+      const now = paths.length && !hand ? paths.map(k=>where(k, v.currentTime)) : picks;
+      dots.innerHTML = now.map((p,n)=>`<b style="left:${p[0]*100}%;top:${p[1]*100}%">${n+1}</b>`).join("");
+      if(v.videoWidth){
+        // the close-up widens when players separate, so nobody leaves it
+        let want = [.5,.5,1];
+        if(now.length){ const xs = now.map(p=>p[0]), ys = now.map(p=>p[1]), lx = Math.min(...xs), hx = Math.max(...xs), ly = Math.min(...ys), hy = Math.max(...ys);
+          want = [(lx+hx)/2, (ly+hy)/2, Math.min(1, Math.max(.22, hx-lx+.1, hy-ly+.16))]; }
+        view = view.map((n,k)=>k === 2 && want[2] > n ? want[2] : Math.abs(want[k]-n) < .025 ? n : n + (want[k]-n) * .08);
+        const s = view[2], x = Math.min(1-s, Math.max(0, view[0]-s/2)), y = Math.min(1-s, Math.max(0, view[1]-s/2));
+        cv.getContext("2d").drawImage(v, x*v.videoWidth, y*v.videoHeight, s*v.videoWidth, s*v.videoHeight, 0, 0, 640, 360);
+        now.forEach((p,n)=>{ const have = masks[n], vw = v.videoWidth, vh = v.videoHeight;
+          if(window.official7?.cutout && !masking && (!have || Math.abs(have.at - v.currentTime) > .05)){ masking = true; const at = v.currentTime;
+            bodyMask(v, boxAt(p)).then(m=>{ masks[n] = { ...m, at, p }; }).catch(e=>{ masks[n] = { at }; note.textContent = "Outline failed: " + e.message; }).finally(()=>{ masking = false; }); }
+          if(have?.shape && Math.abs(have.at - v.currentTime) < .6){ const kx = 640/(s*vw), ky = 360/(s*vh), mx = have.sx + (p[0]-have.p[0])*vw, my = have.sy + (p[1]-have.p[1])*vh;
+            edge(cv.getContext("2d"), have.shape, (mx-x*vw)*kx, (my-y*vh)*ky, have.side*kx, have.side*ky, "#ffd23f"); } });
+      }
       if(v.currentTime >= g.end && !v.paused) v.pause(); slider.value = v.currentTime; requestAnimationFrame(draw); };
+    const reset = () => { if(waiting){ waiting(null); waiting = null; } paths = []; picks = []; fixing = null; hand = false; fixButtons(); note.textContent = "Click each player you want to follow"; };
+    zoomer.onclose = () => { v.pause(); if(waiting){ waiting(null); waiting = null; } };
     zoomer.onclick = e => { const b = e.target.closest("button"); if(!b) return;
-      if(b.hasAttribute("data-x")){ v.pause(); zoomer.close(); } else if(b.hasAttribute("data-pp")){ if(v.paused){ if(v.currentTime >= g.end - .05) v.currentTime = g.start; v.play(); } else v.pause(); } else { v.pause(); v.currentTime += Number(b.dataset.step)/30; } };
+      if(b.hasAttribute("data-x")) zoomer.close();
+      else if(b.hasAttribute("data-clear")) reset();
+      else if(b.hasAttribute("data-go")){ if(!picks.length || busy) note.textContent = busy ? "Still working" : "Click a player first"; else run([...picks], v.currentTime); }
+      else if(b.hasAttribute("data-hand")){ if(!picks.length){ note.textContent = "Click the players first, then Follow by clicking"; return; } v.pause(); paths = picks.map(p=>[[v.currentTime, ...p]]); hand = { n:0, count:picks.length }; picks = []; v.currentTime = Math.min(g.end, v.currentTime + .5); note.textContent = "Click player 1"; }
+      else if(b.dataset.one){ v.pause(); fixing = Number(b.dataset.one); note.textContent = `Click where player ${fixing+1} really is`; }
+      else if(b.hasAttribute("data-pp")){ if(v.paused){ if(v.currentTime >= g.end - .05) v.currentTime = g.start; v.play(); } else v.pause(); }
+      else if(b.dataset.step){ v.pause(); v.currentTime += Number(b.dataset.step)/30; } };
     zoomer.oninput = e => { if(e.target === slider){ v.pause(); v.currentTime = Number(slider.value); } else v.playbackRate = Number(e.target.value); };
+    zoomer.querySelector("[data-sbs]").onclick = async e => { const b = e.target; if(b.disabled) return; b.disabled = true;
+      try{ const out = document.createElement("canvas"); out.width = 1920; out.height = 540; const x = out.getContext("2d"), parts = [];
+        const frame = ()=>{ x.drawImage(v, 0, 0, 960, 540); x.drawImage(cv, 960, 0, 960, 540); const r = v.getBoundingClientRect(); x.strokeStyle = "#ffd23f"; x.lineWidth = 3;
+          [...dots.children].forEach(d=>{ const q = d.getBoundingClientRect(); x.strokeRect((q.left-r.left)/r.width*960, (q.top-r.top)/r.height*540, q.width/r.width*960, q.height/r.height*540); }); };
+        v.pause(); await seekTo(v, g.start); frame(); const rec = new MediaRecorder(out.captureStream(30), { mimeType:clipType(), videoBitsPerSecond:8000000 }); rec.ondataavailable = ev=>parts.push(ev.data);
+        const done = new Promise(ok=>{ rec.onstop = ok; }); b.textContent = "Recording…"; rec.start(1000); await v.play();
+        await new Promise(ok=>{ const tick = ()=>{ frame(); if(!zoomer.open || v.paused || v.currentTime >= g.end) return ok(); setTimeout(tick, 33); }; tick(); });
+        v.pause(); rec.stop(); await done; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(parts, { type:clipType() })); a.download = `${player().name} focus.${ext(clipType())}`; a.click();
+      }catch(err){ note.textContent = "Export failed: " + err.message; }
+      b.disabled = false; b.textContent = "⬇ Export side by side"; };
     zoomer.showModal(); draw();
   }
   /* ---------- snap for the clip on screen only ---------- */
@@ -4936,7 +5126,7 @@ loadPackagedSharedFilmManifest();
   // searched only one small box, so acceleration and camera pans caused drift.
   function locate(d, W, H, T, px, py){
     const speed = Math.hypot(T.vx || 0, T.vy || 0), grow = Math.min(4, 1 + speed / 28);
-    const sxr = Math.max(T.rx * grow, T.rx + 12), syr = Math.max(T.ry * grow, T.ry + 16);
+    const sxr = Math.round(Math.max(T.rx * grow, T.rx + 12) * tune.search), syr = Math.round(Math.max(T.ry * grow, T.ry + 16) * tune.search);
     let best = null, total = 0; const step = speed > 18 ? 2 : 1;
     for(let b=Math.max(0,Math.round(py)-syr);b<=Math.min(H-1,Math.round(py)+syr);b+=step) for(let a=Math.max(0,Math.round(px)-sxr);a<=Math.min(W-1,Math.round(px)+sxr);a+=step){
       if(!isPlayerPixel(d,W,H,a,b)) continue;
@@ -4953,7 +5143,67 @@ loadPackagedSharedFilmManifest();
     }
     return { x:mass?x/mass:best.x, y:mass?y/mass:best.y, mass, confidence:Math.min(1,(best.score*.7)+(total/Math.max(1,(sxr*syr)))*8) };
   }
+  const tune = { search:1, unsure:18 };
+  /* ---------- body scanner: a person detector finds players, jersey colour and movement pick yours ---------- */
   async function follow(v, start, end, boxes, onLost, progress){
+    if(!window.official7?.detectPlayers) return followColour(v, start, end, boxes, onLost, progress);
+    const VW = v.videoWidth, VH = v.videoHeight, net = document.createElement("canvas"); net.width = net.height = 416;
+    const nx = net.getContext("2d", { willReadFrequently:true }), small = document.createElement("canvas"); small.width = 480; small.height = 270;
+    const sx = small.getContext("2d", { willReadFrequently:true });
+    const frame = () => { sx.drawImage(v, 0, 0, 480, 270); return sx.getImageData(0,0,480,270).data; };
+    // players in a square of the picture, enlarged so distant bodies can be read
+    async function scan(cx, cy, side){
+      const left = cx - side/2, top = cy - side/2, k = 416/side;
+      nx.fillStyle = "#727272"; nx.fillRect(0,0,416,416); nx.drawImage(v, left, top, side, side, 0, 0, 416, 416);
+      const data = nx.getImageData(0,0,416,416).data;
+      return (await window.official7.detectPlayers(data)).map(p=>{
+        const [a,b,c,d] = p.box, look = new Float32Array(128); let n = 0;
+        // jersey and pants colours, ignoring grass
+        for(let y=Math.max(0,Math.round(b+(d-b)*.18)); y<Math.min(416,b+(d-b)*.75); y+=2) for(let x=Math.max(0,Math.round(a+(c-a)*.25)); x<Math.min(416,c-(c-a)*.25); x+=2){
+          const q = (y*416+x)*4; if(isGrass(data,q)) continue; look[(data[q]>>6)*16 + (data[q+1]>>6)*4 + (data[q+2]>>6)]++; n++; }
+        return { x:left + (a+c)/2/k, y:top + (b+d)/2/k, h:(d-b)/k, score:p.score, look:look.map(z=>z/(n||1)) };
+      });
+    }
+    const alike = (a, b) => a.reduce((s,z,k)=>s + Math.sqrt(z*b[k]), 0);
+    await seekTo(v, start); let prev = frame();
+    const list = [];
+    for(const [x1,y1,x2,y2] of boxes){
+      const x = (x1+x2)/2*VW, y = (y1+y2)/2*VH, found = await scan(x, y, Math.max(180, (y2-y1)*VH*3));
+      const near = found.sort((p,q)=>Math.hypot(p.x-x,p.y-y)-Math.hypot(q.x-x,q.y-y))[0];
+      const hit = near && Math.hypot(near.x-x, near.y-y) < Math.max(near.h, 30) ? near : null;
+      list.push({ x:hit ? hit.x : x, y:hit ? hit.y : y, h:hit ? hit.h : Math.max(30,(y2-y1)*VH*.6), look:hit?.look, first:hit?.look, vx:0, vy:0, lost:0, live:true, keys:[[start, (hit?hit.x:x)/VW, (hit?hit.y:y)/VH]] });
+    }
+    for(let t = start + .066; t <= end && list.some(T=>T.live); t += .066){
+      progress(Math.round((t-start)/(end-start)*100));
+      await seekTo(v, t); const now = frame(), [dx,dy] = cameraShift(prev, now, 480, 270); prev = now;
+      const camX = dx*VW/480, camY = dy*VH/270, taken = [];
+      for(const [index, T] of list.entries()){
+        if(!T.live) continue;
+        const px = T.x + camX + T.vx, py = T.y + camY + T.vy, reach = T.h*(1 + Math.min(T.lost,8)*.25);
+        let best = null;
+        for(const p of await scan(px, py, Math.min(VH, Math.max(160, reach*5)))){
+          const off = Math.hypot(p.x-px, p.y-py)/reach, same = T.look ? Math.max(alike(p.look, T.look), alike(p.look, T.first)) : .6, size = Math.min(p.h,T.h)/Math.max(p.h,T.h);
+          if(off > 1.3 || same < .45 || size < .55 || taken.some(q=>Math.hypot(q.x-p.x,q.y-p.y) < p.h*.25)) continue;
+          const value = same*.5 + Math.exp(-off*off*1.6)*.35 + size*.15;
+          if(!best || value > best.value) best = { ...p, value, same };
+        }
+        if(best && best.value > .5){
+          T.vx = (best.x - T.x - camX)*.6 + T.vx*.4; T.vy = (best.y - T.y - camY)*.6 + T.vy*.4; T.x = best.x; T.y = best.y; T.h = T.h*.85 + best.h*.15; T.lost = 0; taken.push(best);
+          if(!T.first) T.first = T.look = best.look; else if(best.same > .75) T.look = T.look.map((z,k)=>z*.85 + best.look[k]*.15);
+        } else {
+          // not sure: coast on his last movement and never jump to someone else
+          T.x = px; T.y = py; T.vx *= .85; T.vy *= .85; T.lost++;
+        }
+        if(T.lost > tune.unsure || T.x < 0 || T.y < 0 || T.x > VW || T.y > VH){
+          const point = onLost && await onLost(t, index); if(!point){ T.live = false; continue; }
+          await seekTo(v, t); T.x = point[0]*VW; T.y = point[1]*VH; T.vx = T.vy = T.lost = 0;
+        }
+        T.keys.push([t, T.x/VW, T.y/VH]);
+      }
+    }
+    return list.map(T=>T.keys);
+  }
+  async function followColour(v, start, end, boxes, onLost, progress){
     const W = 960, H = Math.round(W * v.videoHeight / v.videoWidth), cv = document.createElement("canvas"); cv.width = W; cv.height = H;
     const ctx = cv.getContext("2d", { willReadFrequently:true });
     const read = async t => { await seekTo(v, t); ctx.drawImage(v, 0, 0, W, H); return ctx.getImageData(0,0,W,H).data; };
@@ -4974,8 +5224,8 @@ loadPackagedSharedFilmManifest();
           const dx = found.x - T.x - T.camX, dy = found.y - T.y - T.camY;
           T.vx = dx*.52 + T.vx*.48; T.vy = dy*.52 + T.vy*.48; T.x = T.x + T.camX + dx*.72; T.y = T.y + T.camY + dy*.72; T.lost = 0; T.weak = found.confidence < .16 ? T.weak+1 : 0; T.confidence = found.confidence; T.mass = T.mass*.82 + found.mass*.18;
         } else { T.x = px; T.y = py; T.vx *= .92; T.vy *= .92; T.lost++; T.weak++; }
-        if(T.lost > 18 || T.x < -T.rx || T.y < -T.ry || T.x > W+T.rx || T.y > H+T.ry){
-          const point = onLost && await onLost(t); if(!point){ T.live = false; continue; }
+        if(T.lost > tune.unsure || T.x < -T.rx || T.y < -T.ry || T.x > W+T.rx || T.y > H+T.ry){
+          const point = onLost && await onLost(t, list.indexOf(T)); if(!point){ T.live = false; continue; }
           T.x = point[0]*W; T.y = point[1]*H; T.vx = T.vy = T.camX = T.camY = T.lost = T.weak = 0; prev = await read(t); T.model = colourModel(prev, W, H, Math.round(T.x), Math.round(T.y), T.rx, T.ry); const reset=locate(prev,W,H,T,T.x,T.y); T.mass = reset.mass || 1; T.confidence=reset.confidence||.5;
         }
         T.keys.push([t, T.x/W, T.y/H]);
@@ -5002,7 +5252,7 @@ loadPackagedSharedFilmManifest();
   let tracking = false;
   async function track(){
     const m = metaNow(), c = activeClip(), live = videoBox.querySelector("video"); if(tracking || !m || !c || !live) return;
-    const i = cinfo(m, c.id), ring = [...(i.draw||[])].reverse().find(d=>/^(c|s|h\d?)$/.test(d.s));
+    const i = cinfo(m, c.id), ring = [...(i.draw||[])].reverse().find(d=>d.s !== "f" && d.s !== "t" && d.s !== "n" && d.s !== "k" && d.s !== "y" && d.s !== "r:" && Array.isArray(d.p) && d.p.length >= 4);
     if(!ring){ showToast("Draw a tight circle around the player first"); return; }
     tracking = true; live.pause(); const start = live.currentTime, end = (segment() || { end:live.duration }).end;
     const ask = t => new Promise(done=>{
@@ -5012,12 +5262,12 @@ loadPackagedSharedFilmManifest();
       canvas.addEventListener("pointerdown", pickIt, true); tools.addEventListener("click", stop, true);
     });
     try{
-      const [keys] = await follow(await loadCopy(live.currentSrc), start, end, [ring.p], ask, n=>showToast(`Following the player: ${n}%`));
+      const [keys] = await follow(await loadCopy(live.currentSrc), start, end, [ring.p], ask, progress);
       const at = keys[keys.length-1].slice(1), [x1,y1,x2,y2] = ring.p;
-      i.draw = [...i.draw.filter(d=>d !== ring), { s:"f", spotlightId:ring.spotlightId || nextSpotlightId(i.draw), label:ring.label || "Spotlight", look:ring.s, size:[Math.abs(x2-x1)/2, Math.abs(y2-y1)/2], col:ring.col, w:ring.w, keys, p:[...at, ...at], confidence:1, correctionKeys:[] }];
+      i.draw = [...i.draw.filter(d=>d !== ring), { s:"f", spotlightId:ring.spotlightId || nextSpotlightId(i.draw), label:ring.label || "Spotlight", look:ring.s, size:[Math.abs(x2-x1)/2, Math.abs(y2-y1)/2], col:ring.col, w:ring.w, keys, p:[...at, ...at], confidence:1, correctionKeys:[], sourceShape:ring.s }];
       saveState(); drawing = false; renderTools(); live.currentTime = start; showToast("Tracking saved. Press play");
     }catch(e){ showToast("Could not track: " + e.message); }
-    tracking = false;
+    progress(100); tracking = false;
   }
   /* ---------- 11 v 11 from players marked on the frame (sideline view) ---------- */
   function fieldFromMarks(marks, los){
@@ -5240,11 +5490,40 @@ loadPackagedSharedFilmManifest();
     const c = activeClip(), m = metaNow(); if(!c || !c.end || !m) return null;
     const marks = clipInfoOf(m, c.id).marks || {}, start = marks[ui.angle] ?? c.start;
     const later = Object.values(marks).filter(t=>t > start + 0.1);
-    return { start, end: later.length ? Math.min(...later) : c.end };
+    const end = later.length ? Math.min(...later) : c.end, cut = (clipInfoOf(m, c.id).cut||{})[ui.angle];
+    return { start, end: cut > start ? Math.min(cut, end) : end };
   }
+  const gameSel = document.createElement("select"); gameSel.className = "o7-games"; gameSel.setAttribute("aria-label","Game"); videoBox.before(gameSel);
+  setInterval(()=>{ if(!videoBox.offsetParent || document.activeElement === gameSel) return; const names = [...new Set(clipsEvery().map(gameOf))], html = '<option value="">All games</option>' + names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join(""); if(gameSel.dataset.h !== html){ gameSel.dataset.h = html; gameSel.innerHTML = html; gameSel.value = names.includes(window.o7game) ? window.o7game : ""; } }, 700);
+  gameSel.addEventListener("change", ()=>{ window.o7game = gameSel.value; gameSel.blur(); activeClipId = (clipsAll()[0] || {}).id || null; renderVideoPane(metaNow()); });
+  // full screen can only show what is inside the video slot, so tracking progress lives there
+  const meter = document.createElement("div"); meter.className = "o7-meter"; meter.hidden = true; meter.innerHTML = "<i></i><b></b>"; $("#o7-video-slot").appendChild(meter);
+  const progress = n => { meter.hidden = n >= 100; meter.querySelector("i").style.width = n + "%"; meter.querySelector("b").textContent = `Tracking player ${n}%`; };
+  // hold the mouse on a player: the ring fills, then he is boxed and tracked
+  const scan = document.createElement("button"); scan.className = "o7-mini"; scan.textContent = "◎ Scan player";
+  const cutBtn = document.createElement("button"); cutBtn.className = "o7-mini"; cutBtn.textContent = "✂ Cut from here";
+  const uncut = document.createElement("button"); uncut.className = "o7-mini"; uncut.textContent = "Undo cut";
+  const setCut = at => { const m = metaNow(), c = activeClip(), g = segment(); if(!m || !c || !g) return; if(at && at <= g.start + .5){ showToast("Move further into the play first"); return; }
+    const i = cinfo(m, c.id); i.cut = { ...(i.cut||{}), [ui.angle]:at }; saveState(); syncBar(); showToast(at ? "Play now ends here" : "Cut removed"); };
+  cutBtn.onclick = ()=>{ const v = videoBox.querySelector("video"); if(v){ v.pause(); setCut(v.currentTime); } };
+  uncut.onclick = ()=>setCut(0);
+  scan.onclick = ()=>{ const v = videoBox.querySelector("video"); if(!v) return; v.pause(); showToast("Press and hold on the player");
+    const r = v.getBoundingClientRect(), host = $("#o7-video-slot"), h = host.getBoundingClientRect(), pad = document.createElement("div"), ring = document.createElement("div"); let timer;
+    pad.style.cssText = `position:absolute;left:${r.left-h.left}px;top:${r.top-h.top}px;width:${r.width}px;height:${r.height}px;z-index:70;cursor:crosshair`; ring.className = "o7-ring"; ring.hidden = true; pad.appendChild(ring); host.appendChild(pad);
+    const stop = ()=>{ clearTimeout(timer); ring.hidden = true; };
+    pad.onpointerup = pad.onpointerleave = stop;
+    pad.onpointerdown = e=>{ const x = (e.clientX-r.left)/r.width, y = (e.clientY-r.top)/r.height; ring.style.left = x*100+"%"; ring.style.top = y*100+"%"; ring.hidden = false;
+      timer = setTimeout(async ()=>{ const m = metaNow(), c = activeClip(); pad.remove(); if(!m || !c) return; showToast("Reading his body…");
+        try{ const copy = await loadCopy(v.currentSrc); await seekTo(copy, v.currentTime);
+          const found = await bodyMask(copy, [x-.02, y-.05, x+.02, y+.05]); if(!found){ showToast("No body found there. Hold on the middle of the player"); return; }
+          const i = cinfo(m, c.id); i.draw = [...(i.draw||[]), { s:"body", col:"#ffd23f", w:3, p:found.box }]; saveState(); paint(); track();
+        }catch(err){ showToast("Scan failed: " + err.message); } }, 900); };
+  };
   const bar = document.createElement("div"); bar.className = "o7-seek"; bar.hidden = true;
   bar.innerHTML = '<button class="o7-mini" data-pp>Play</button><div class="o7-track"><input type="range" min="0" step="0.01" value="0" aria-label="Position in this play"><button class="o7-snapmark" title="Go to the snap" hidden></button></div><span></span><button class="o7-mini" data-snap>⏱ Find snap</button><button class="o7-mini" data-focus>🔍 Focus</button><button class="o7-mini" data-full>Full screen</button>';
   videoBox.after(bar);
+  bar.append(cutBtn, uncut);
+  $(".o7-tools").addEventListener("click", e=>{ if(e.target.dataset.tool !== "body") return; e.stopPropagation(); scan.onclick(); }, true);
   const slider = bar.querySelector("input");
   const clock = t => `${Math.floor(t/60)}:${(t%60).toFixed(1).padStart(4,"0")}`;
   function syncBar(){

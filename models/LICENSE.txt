@@ -1,0 +1,4 @@
+yolox_tiny.onnx: YOLOX by Megvii, Apache License 2.0
+https://github.com/Megvii-BaseDetection/YOLOX
+
+u2netp.onnx: U-2-Net (Apache License 2.0), https://github.com/xuebinqin/U-2-Net

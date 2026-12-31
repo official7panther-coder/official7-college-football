@@ -20,6 +20,10 @@ ipcMain.handle("official7:save-pdf-report", async (event, html, name) => {
   }
 });
 ipcMain.handle("official7:drive-backup", (event, json) => { assertTrustedSender(event); return drive.backup(json); });
+ipcMain.handle("official7:detect-players", (event, frame) => {
+  assertTrustedSender(event);
+  return require("./lib/player-detector").detectPlayers(frame);
+});
 ipcMain.handle("official7:drive-connect", (event) => { assertTrustedSender(event); return drive.connect(); });
 ipcMain.handle("official7:drive-upload", (event, filePath, name) => { assertTrustedSender(event); return drive.upload(filePath, name); });
 const { autoUpdater } = require("electron-updater");
@@ -257,3 +261,5 @@ app.on("activate", () => {
 app.on("window-all-closed", () => {
   if (process.platform !== "darwin") app.quit();
 });
+
+require("electron").ipcMain.handle("official7:cutout", (event, data) => require("./lib/player-cutout").cutout(data));
